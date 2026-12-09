@@ -41,10 +41,12 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <link rel="icon" type="image/png" href="media/favicon-32x32.png">
+    <link rel="preload" href="fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
     <style>
 /* ==========================================================================
    R.M.C portfolio - "engineering drawing sheet"
-   Dot-matrix ground with a live ASCII layer, drafting-blue ink, mono
+   Dot-matrix ground with a live ASCII layer, drafting-blue ink, small caps
    annotations, instrument-dial portrait, title-block footer.
 
    STYLESHEET MAP (in order)
@@ -64,6 +66,29 @@
 /* --------------------------------------------------------------------------
    1. Design tokens & base
    -------------------------------------------------------------------------- */
+/* Typography: two open-licence families (SIL OFL), served from the fonts/ folder
+   next to this page so no visitor data goes to a font CDN.
+     Funnel Display  titles: the name, section headings, card and sheet titles
+     Host Grotesk    everything else: running text, buttons, labels, dates, numbers
+   Both are variable fonts: one file covers every weight from 300 to 800. */
+@font-face {
+  font-family: "Funnel Display";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("fonts/funnel-display-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: "Host Grotesk";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("fonts/host-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
 :root {
   --ink: #0b1d30;
   --ink-soft: #45607f;
@@ -87,9 +112,15 @@
   --modal-bg: #ffffff;
   --card-shadow: 0 14px 30px rgba(16, 42, 74, 0.14);
   --card-shadow-hover: 0 22px 40px rgba(16, 42, 74, 0.22);
-  /* Two families only: SF Pro for titles and body, SF Mono for captions and labels */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Cascadia Mono", "Roboto Mono", monospace;
+  /* Two families, both self-hosted (see @font-face above). The plain sans-serif at the end
+     is only the safety net: it shows while a file loads and covers Korean characters. */
+  --font-display: "Funnel Display", "Host Grotesk", sans-serif;   /* titles */
+  --font-sans: "Host Grotesk", sans-serif;                        /* running text and buttons */
+  --font-label: "Host Grotesk", sans-serif;                       /* small caps labels, dates, numbers */
+  /* Letter-spacing has two settings and nothing in between: small capitals get a
+     little air, titles are set slightly tight. All other text is left as drawn. */
+  --track-caps: 0.06em;
+  --track-title: -0.02em;
 }
 
 [data-bs-theme="dark"] {
@@ -146,6 +177,10 @@ body::before {
 
 ::selection { background: var(--accent); color: var(--accent-contrast); }
 
+/* dates, counts and ratings line up in columns without a monospaced font */
+.timeline-date, .rev-date, .rev-no, .pub-meta, .tb-value,
+.sg-bar-val, .sg-ov-num, .sg-axis, .sg-p-rate, .sg-count { font-variant-numeric: tabular-nums; }
+
 /* plain links follow the accent so no default blue remains */
 a { color: var(--accent); }
 
@@ -177,10 +212,10 @@ button:focus-visible,
 [data-bs-theme="dark"] .site-nav { box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35); }
 
 .site-nav .navbar-brand {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-weight: 700;
   font-size: 1rem;
-  letter-spacing: 0.22em;
+  letter-spacing: var(--track-caps);
   color: var(--ink);
 }
 
@@ -189,10 +224,10 @@ button:focus-visible,
 .site-nav .nav-link {
   border-radius: 999px;
   color: var(--ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-weight: 500;
   font-size: 0.78rem;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   transition: background 220ms ease, color 220ms ease, transform 220ms ease;
 }
@@ -256,10 +291,10 @@ button:focus-visible,
   align-items: center;
   gap: 0.9rem;
   margin-bottom: 1.1rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.74rem;
   font-weight: 500;
-  letter-spacing: 0.3em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -273,9 +308,9 @@ button:focus-visible,
 }
 
 .hero .display-1 {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.022em;
+  letter-spacing: var(--track-title);
   line-height: 1.02;
   text-wrap: balance;
 }
@@ -312,9 +347,9 @@ button:focus-visible,
 
 .section-heading {
   margin-bottom: 2rem;            /* the same gap under every section title */
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: var(--track-title);
   text-wrap: balance;
 }
 
@@ -367,12 +402,12 @@ hr.title-spacer::after  { right: 0; }
 .scroll-cue:focus-visible { opacity: 1; color: var(--accent); }
 
 .scroll-cue-label {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
   font-weight: 500;
-  letter-spacing: 0.34em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
-  padding-left: 0.34em;
+  padding-left: var(--track-caps);
 }
 
 .scroll-cue svg {
@@ -444,7 +479,7 @@ hr.title-spacer::after  { right: 0; }
    after every step so it converges on every engine, including mobile WebKit */
 .circular-text {
   fill: var(--ink);
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-size: 7px;
   font-weight: 600;
   transition: fill 0.5s ease;
@@ -487,10 +522,10 @@ hr.title-spacer::after  { right: 0; }
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-contrast);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   box-shadow: 0 10px 22px var(--accent-glow);
   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
@@ -590,10 +625,10 @@ hr.title-spacer::after  { right: 0; }
   color: var(--ink);
   padding: 0.68rem 1.25rem;
   border-radius: 999px;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.82rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background 260ms ease, color 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
   box-shadow: 0 10px 24px rgba(16, 42, 74, 0.14);
@@ -638,11 +673,11 @@ hr.title-spacer::after  { right: 0; }
   bottom: 0;
   left: 0;
   color: #fff;
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-size: clamp(1.2rem, 2.3vw, 1.95rem);
   font-weight: 700;
   line-height: 1.08;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-title);
   text-align: left;
   padding: 2.75rem 1.25rem 1.1rem;
   background: linear-gradient(transparent, rgba(5, 11, 17, 0.92));
@@ -666,7 +701,6 @@ hr.title-spacer::after  { right: 0; }
   font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
 }
 
 .blur-on-hover::before { content: attr(data-location); top: 0.9rem; }
@@ -697,7 +731,6 @@ hr.title-spacer::after  { right: 0; }
   font-size: 0.72rem;
   font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.01em;
   color: #fff;
   padding: 0.3rem 0.68rem;
   border: 1px solid rgba(255, 255, 255, 0.35);
@@ -739,10 +772,10 @@ hr.title-spacer::after  { right: 0; }
   gap: 1rem;
   padding-bottom: 0.6rem;
   border-bottom: 1px solid var(--rule);
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -782,10 +815,10 @@ hr.title-spacer::after  { right: 0; }
 .pub-item:last-child { border-bottom: 0; }
 
 .pub-kind {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -805,10 +838,9 @@ hr.title-spacer::after  { right: 0; }
   align-items: center;
   gap: 0.4rem 0.8rem;
   margin-top: 0.3rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.7rem;
   font-weight: 500;
-  letter-spacing: 0.05em;
   color: var(--ink-soft);
 }
 
@@ -853,10 +885,10 @@ hr.title-spacer::after  { right: 0; }
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   white-space: nowrap;
   justify-self: end;
@@ -899,10 +931,10 @@ hr.title-spacer::after  { right: 0; }
   border: 1px solid var(--accent);
   border-radius: 999px;
   color: var(--accent);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   text-decoration: none;
   vertical-align: middle;
@@ -917,16 +949,15 @@ hr.title-spacer::after  { right: 0; }
 }
 
 .hero-interests {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.86rem;
-  letter-spacing: 0.08em;
   color: var(--ink-soft);
   margin: 1rem 0 0.3rem;
 }
 
 .edu-line {
   display: inline-block;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.82rem;
   border-left: 3px solid var(--accent);
   padding: 0.45rem 0.8rem;
@@ -987,13 +1018,13 @@ hr.title-spacer::after  { right: 0; }
   color: var(--ink-soft);
 }
 
-/* small mono label, the same voice as the title block's */
+/* small caps label, the same voice as the title block's */
 .sg-flabel,
 .sg-p-label {
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -1063,10 +1094,10 @@ hr.title-spacer::after  { right: 0; }
   border: 0;
   background: none;
   color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1091,10 +1122,10 @@ hr.title-spacer::after  { right: 0; }
 .sg-lv-name {
   display: block;
   margin-bottom: 0.2rem;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink);
 }
@@ -1212,10 +1243,9 @@ hr.title-spacer::after  { right: 0; }
 }
 
 .sg-d0 .sg-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
   fill: var(--sg-halo);
   stroke: none;
 }
@@ -1291,9 +1321,8 @@ hr.title-spacer::after  { right: 0; }
   bottom: 0.65rem;
   max-width: calc(100% - 12rem);
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.62rem;
-  letter-spacing: 0.06em;
   line-height: 1.5;
   color: var(--ink-soft);
   pointer-events: none;
@@ -1353,9 +1382,8 @@ hr.title-spacer::after  { right: 0; }
 
 .sg-count {
   margin-left: auto;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.68rem;
-  letter-spacing: 0.08em;
   color: var(--ink-soft);
 }
 
@@ -1382,7 +1410,7 @@ hr.title-spacer::after  { right: 0; }
   padding-top: 0.45rem;
   padding-bottom: 0.35rem;
   background: var(--sg-halo);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.64rem;
   color: var(--ink-soft);
 }
@@ -1446,7 +1474,7 @@ hr.title-spacer::after  { right: 0; }
 @keyframes sgGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 .sg-bar-val {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.74rem;
   font-weight: 600;
   text-align: right;
@@ -1484,20 +1512,20 @@ hr.title-spacer::after  { right: 0; }
   align-items: center;
   gap: 0.45rem;
   padding-right: 2.4rem;
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-soft);
 }
 
 .sg-p-title {
   margin: 0.45rem 0 0.35rem;
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 700;
-  letter-spacing: -0.012em;
+  letter-spacing: var(--track-title);
   line-height: 1.2;
 }
 
@@ -1518,7 +1546,7 @@ hr.title-spacer::after  { right: 0; }
   flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem 0.65rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.74rem;
   color: var(--ink-soft);
 }
@@ -1556,16 +1584,15 @@ hr.title-spacer::after  { right: 0; }
 .sg-ov-row:focus-visible { background: var(--accent-glow); }
 
 .sg-ov-num {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.72rem;
   color: var(--ink-soft);
 }
 
 .sg-credit {
   margin: 0.9rem 0 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.64rem;
-  letter-spacing: 0.04em;
   line-height: 1.6;
   color: var(--ink-soft);
 }
@@ -1596,7 +1623,7 @@ hr.title-spacer::after  { right: 0; }
   .sg-filters .sg-chip, .sg-clear { flex: 0 0 auto; white-space: nowrap; }
   .sg-levels { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .sg-levels li { display: grid; grid-template-columns: 9.7rem minmax(0, 1fr); gap: 0.5rem; padding: 0; border-left: 0; }
-  .sg-lv-name { margin: 0.1rem 0 0; letter-spacing: 0.08em; }
+  .sg-lv-name { margin: 0.1rem 0 0; }
   .sg-bar, .sg-axis { grid-template-columns: minmax(0, 8.6rem) minmax(0, 1fr) 1.9rem; gap: 0.55rem; }
   .sg-hint { position: static; max-width: none; margin: 0.5rem 0.1rem 0; }
 }
@@ -1645,16 +1672,16 @@ hr.title-spacer::after  { right: 0; }
 .rev-row:first-child { border-top: 0; }
 
 .rev-no {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-weight: 600;
   color: var(--accent);
 }
 
 .rev-date {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.7rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--ink-soft);
@@ -1699,7 +1726,7 @@ hr.title-spacer::after  { right: 0; }
 
 .tb-title {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.05rem;
 }
@@ -1727,10 +1754,10 @@ hr.title-spacer::after  { right: 0; }
 .tb-cell:nth-last-child(-n+2) { border-bottom: 0; }
 
 .tb-label {
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -1741,9 +1768,9 @@ hr.title-spacer::after  { right: 0; }
   margin: 0;
   padding: 0.8rem 1.4rem;
   border-top: 1px solid var(--rule);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.7rem;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-soft);
   text-align: center;
@@ -1771,10 +1798,10 @@ hr.title-spacer::after  { right: 0; }
 }
 
 .modal-title {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.35rem;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-title);
   display: flex;
   align-items: center;
 }
@@ -1849,10 +1876,10 @@ hr.title-spacer::after  { right: 0; }
   align-items: center;
   gap: 0.8em;
   margin: 2.5rem 0 0.9rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: var(--track-caps);
   line-height: 1.4;
   text-transform: uppercase;
   color: var(--accent);
@@ -1955,10 +1982,10 @@ hr.title-spacer::after  { right: 0; }
 #updatesModal .timeline-date {
   display: block;
   margin-bottom: 0.25rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--accent);
 }
@@ -2131,9 +2158,8 @@ html,
    -------------------------------------------------------------------------- */
 .fig-caption {
   margin-top: 0.6rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.78rem;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
@@ -2166,10 +2192,10 @@ html,
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-contrast);
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -2177,7 +2203,7 @@ html,
 .media-slot > * { grid-column: 2; }
 
 .media-slot code {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.74rem;
   color: var(--ink-soft);
 }
@@ -2192,9 +2218,9 @@ html,
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-contrast);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.8rem;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   text-decoration: none;
   transition: top 200ms ease;
@@ -2238,7 +2264,7 @@ html,
   .hero { min-height: auto; padding: 3.5rem 1rem 1rem; }
   .hero .display-1 { font-size: clamp(2.4rem, 13vw, 4rem); }
   .hero .display-6 { font-size: 1.08rem; }
-  .hero-eyebrow { font-size: 0.62rem; letter-spacing: 0.22em; gap: 0.6rem; }
+  .hero-eyebrow { font-size: 0.62rem; gap: 0.6rem; }
   .hero-eyebrow::before, .hero-eyebrow::after { width: 22px; }
   .name-frame { padding: 0.85rem 1.2rem 1rem; }
   .name-frame::before { border-radius: 22px; }
@@ -3529,7 +3555,7 @@ html,
               { name: 'CATIA', r: 4, d: 'Laid out the 2023 battery box in CATIA and taught the basics to freshmen.', u: ['bb23', 'sem'] },
               { name: 'Siemens NX', r: 4 },
               { name: 'PTC Creo', r: 4 },
-              { name: 'Fusion 360', r: 5 },
+              { name: 'Fusion 360', r: 5, u: ['dg'] },
               { name: 'Parametric modelling', r: 4, d: 'Models driven by a few key dimensions, so changing one number regenerates the whole part.', u: ['dg'] }
             ] },
             { name: 'Mechanisms', d: 'Linkages and moving parts: the centre of my research.', kids: [
@@ -3549,7 +3575,9 @@ html,
 
           { name: 'Fabrication', color: 2, d: 'Turning a model into a real part, by printer, laser or grinder.', kids: [
             { name: '3D Printing', kids: [
-              { name: 'FDM printing', r: 4, d: 'Gripper parts, battery-box holsters and most of my prototypes.', u: ['dg', 'bb23', 'sdl'] },
+              { name: 'FFF printing', f: 'FFF printing (also called FDM)', r: 4, d: 'Filament printing: gripper parts, battery-box holsters and most of my prototypes.', u: ['dg', 'bb23', 'sdl'] },
+              { name: 'SLA printing', f: 'SLA (resin) printing', r: 4 },
+              { name: 'SLS printing', f: 'SLS (powder) printing', r: 3 },
               { name: 'Design for 3D printing', r: 4, d: 'Designing a part so it prints with no molds or tooling. The gripper is ready in under a day.', u: ['dg'] },
               { name: 'Rapid prototyping', r: 5, d: 'Short loops from a CAD change to a part in hand.', u: ['dg', 'sdl'] }
             ] },
@@ -3576,7 +3604,7 @@ html,
               { name: 'Experiment procedures', f: 'Automated experiment procedure design', r: 3, d: 'Working out the steps of an experiment so that a robot arm can run them.', u: ['sdl'] },
               { name: 'Robot-friendly design', r: 3.5, d: 'Reworking equipment a person sets up by hand so the robot can install and remove it.', u: ['sdl'] }
             ] },
-            { name: 'Robot arm operation', r: 4, d: 'Running the robot arm my end-effectors are mounted on.', u: ['sdl'] }
+            { name: 'Robot arm operation', r: 4, d: 'Running the robot arm my end-effectors are mounted on.', u: ['dg', 'sdl'] }
           ] },
 
           { name: 'Electronics', color: 4, d: 'Circuits, boards and high-voltage safety, learned over two Formula Student seasons.', kids: [
@@ -3587,7 +3615,7 @@ html,
             ] },
             { name: 'Soldering', r: 4, d: 'Assembled and tested every panel on the 2023 car by hand.', u: ['pcb23'] },
             { name: 'Microcontrollers', kids: [
-              { name: 'Arduino', r: 4, d: 'The brain of the brachiating robot and of the Hearo bracelet.', u: ['brach', 'hearo'] },
+              { name: 'Arduino', r: 4, d: 'The brain of the brachiating robot and of the Hearo bracelet. Also used on the agri-gripper.', u: ['dg', 'brach', 'hearo'] },
               { name: 'Servo control', r: 3.5, d: 'Stepping each servo through the phases of a swing with a motor controller.', u: ['brach'] },
               { name: 'Linear actuators', r: 3, d: 'One small linear actuator drives all three arms of the gripper.', u: ['dg'] }
             ] },
@@ -3606,13 +3634,14 @@ html,
           ] },
 
           { name: 'Software', color: 5, d: 'Code for robots, for analysis, and for this website.', kids: [
-            { name: 'C++', r: 3.5, d: 'Arduino firmware for the brachiating robot.', u: ['brach'] },
-            { name: 'MATLAB', r: 3 },
+            { name: 'C++', r: 3.5, d: "Controls the linear actuator that opens and closes the agri-gripper. Also the brachiating robot's Arduino firmware.", u: ['dg', 'brach'] },
+            { name: 'MATLAB', r: 3, d: 'Used in my automation control, finite element method and numerical analysis courses.' },
             { name: 'Python', r: 2.5 },
             { name: 'Web', kids: [
               { name: 'HTML / CSS', r: 3.5, d: 'Learned in my free time in the Air Force. This site is the result.', u: ['web'] },
               { name: 'JavaScript', r: 2.5, u: ['web'] },
-              { name: 'Bootstrap', r: 3, d: 'Helped me organise the code and add effects.', u: ['web'] }
+              { name: 'Bootstrap', r: 3, d: 'Helped me organise the code and add effects.', u: ['web'] },
+              { name: 'AI-assisted coding', r: 3, d: 'After learning the basics by hand, I built the rest of this site with AI.', u: ['web'] }
             ] },
             { name: 'Robot Learning', kids: [
               { name: 'VLA models', r: 1, d: "Learning to control the lab's robot arm with vision-language-action models.", u: ['sdl'] },
@@ -3622,7 +3651,7 @@ html,
             { name: 'Data & Office', kids: [
               { name: 'Excel modelling', r: 4, d: "A small Excel program that visualised each motor's displacement and grip strength.", u: ['brach'] },
               { name: 'Geometric modelling', r: 3.5, d: "Built a geometric model of the gripper's scissor linkage and found the single closed-form curve that links its ratio to the opening.", u: ['dg'] },
-              { name: 'PowerPoint', r: 4, u: ['ksme', 'sem'] }
+              { name: 'PowerPoint', r: 4, u: ['dg', 'ksme', 'sem'] }
             ] }
           ] },
 
@@ -3787,14 +3816,15 @@ html,
           n.el = g; n.text = t;
         });
 
-        /* size the drawing to its longest spoke, whatever font the visitor has */
-        (function () {
+        /* size the drawing to its longest spoke; runs again once the web fonts have loaded */
+        function sizeDrawing() {
           var reach = 0;
           try {
             skills.forEach(function (n) { reach = Math.max(reach, RING[n.depth] + n.rad + 6 + n.text.getComputedTextLength()); });
           } catch (e) { reach = 0; }
           if (reach > RING[3]) EXTENT = Math.ceil(reach) + 16;
-        })();
+        }
+        sizeDrawing();
 
         /* ---------- Filters, selection, hover ---------- */
         var state = { view: 'graph', sort: 'hi', disc: {}, proj: {}, lvl: {}, sel: null, hover: null };
@@ -4200,6 +4230,9 @@ html,
         /* ---------- Start ---------- */
         renderPanel();
         fit();
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () { sizeDrawing(); if (isFit) fit(); });
+        }
         if (motionOK && 'IntersectionObserver' in window) {
           svg.classList.add('is-armed');
           var seen = new IntersectionObserver(function (entries) {
@@ -4274,7 +4307,7 @@ html,
           strength = parseFloat(token('--field-strength', '1')) || 1;
           atlas.width = GLYPHS.length * S;               /* resizing also resets the context */
           atlas.height = TIERS * S;
-          actx.font = '600 ' + (11 * dpr).toFixed(1) + 'px ' + token('--font-mono', 'monospace');
+          actx.font = '600 ' + (11 * dpr).toFixed(1) + 'px ' + token('--font-label', 'sans-serif');
           actx.textAlign = 'center';
           actx.textBaseline = 'middle';
           for (var t = 0; t < TIERS; t++) {
@@ -4492,6 +4525,9 @@ html,
         })(1600);
 
         resize();
+
+        /* redraw the glyphs once the web font has arrived */
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildAtlas);
 
         /* allocate the bitmap and upload the atlas while the page is idle, so the
            first ping or mouse move doesn't pay for it */
