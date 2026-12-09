@@ -970,15 +970,17 @@ hr.title-spacer::after  { right: 0; }
    A radial tree (Ryan > discipline > skill > sub-skill) that blooms open when
    it scrolls into view, with a bars view, filters and a detail panel.
    The skills, ratings and logic live in the "SKILL GRAPH" script near the
-   end of the file. Discipline colors are --sg-1 to --sg-6 below.
+   end of the file. Discipline colors are --sg-1 to --sg-6 below: one
+   six-color muted set, the same on the light and the dark sheet, ordered so
+   neighbours on the circle are as far apart as the set allows.
    -------------------------------------------------------------------------- */
 .sg {
-  --sg-1: #257de0;                /* Mechanical */
-  --sg-2: #f47230;                /* Fabrication */
-  --sg-3: #00b894;                /* Robotics */
-  --sg-4: #f2a600;                /* Electronics */
-  --sg-5: #6a4ce2;                /* Software */
-  --sg-6: #008a17;                /* Communication */
+  --sg-1: #547a8a;                /* Mechanical */
+  --sg-2: #a3a66a;                /* Fabrication */
+  --sg-3: #927ba8;                /* Robotics */
+  --sg-4: #d19a63;                /* Electronics */
+  --sg-5: #719b91;                /* Software */
+  --sg-6: #c77b78;                /* Communication */
   --sg-halo: #f1f5fb;             /* the sheet behind the labels */
   padding: 1.25rem 1.4rem 1rem;
   border: 1px solid var(--rule);
@@ -989,12 +991,12 @@ hr.title-spacer::after  { right: 0; }
 }
 
 [data-bs-theme="dark"] .sg {
-  --sg-1: #338ced;
-  --sg-2: #e76624;
-  --sg-3: #00a888;
-  --sg-4: #d28e05;
-  --sg-5: #9887ef;
-  --sg-6: #0aac23;
+  --sg-1: #547a8a;
+  --sg-2: #a3a66a;
+  --sg-3: #927ba8;
+  --sg-4: #d19a63;
+  --sg-5: #719b91;
+  --sg-6: #c77b78;
   --sg-halo: #0c1b2f;
 }
 
@@ -2334,12 +2336,12 @@ html,
 
     <!-- ==================== HERO (title, actions, portrait dial, about modal) ==================== -->
     <header class="container text-center hero" id="top">
-      <p class="hero-eyebrow">Mechanical Engineering Portfolio &#183; Seoul, KR</p>
+      <p class="hero-eyebrow">Mechanical Engineering Portfolio, Seoul, KR</p>
       <div class="name-frame">
         <h1 class="display-1">Ryan Minkyu Chung</h1>
       </div>
       <p class="display-6">Mechanical Engineering student at Korea University, building thoughtful machines and systems.</p>
-      <p class="hero-interests">Research interests &#8212; Compliant Mechanisms &#183; Deployable Structures &#183; Robotic Manipulation</p>
+      <p class="hero-interests">Research interests &#8212; Compliant Mechanisms, Deployable Structures, Robotic Manipulation</p>
       <div class="d-flex justify-content-center flex-wrap gap-3 mt-1">
         <button type="button" class="btn updates-btn" data-bs-toggle="modal" data-bs-target="#updatesModal">
           <i class="bi bi-newspaper" aria-hidden="true"></i><span>Updates &amp; News</span>
@@ -2373,7 +2375,7 @@ html,
               <defs>
                 <path id="heroRingPath" fill="none" d="M 50,50 m -35,0 a 35,35 0 1,1 70,0 a 35,35 0 1,1 -70,0"/>
               </defs>
-              <text class="circular-text" xml:space="preserve"><textPath href="#heroRingPath" startOffset="0">RYAN MINKYU CHUNG &#183; CLICK TO LEARN ABOUT ME &#183; </textPath></text>
+              <text class="circular-text" xml:space="preserve"><textPath href="#heroRingPath" startOffset="0">RYAN MINKYU CHUNG / CLICK TO LEARN ABOUT ME / </textPath></text>
             </svg>
             <span class="image-container">
               <img fetchpriority="high" decoding="async" src="media/about_me_photo 2.0.jpg" alt="Ryan Minkyu Chung portrait">
@@ -2412,14 +2414,14 @@ html,
                     <defs>
                       <path id="modalRingPath" fill="none" d="M 50,50 m -35,0 a 35,35 0 1,1 70,0 a 35,35 0 1,1 -70,0"/>
                     </defs>
-                    <text class="circular-text" xml:space="preserve"><textPath href="#modalRingPath" startOffset="0">RYAN MINKYU CHUNG &#183; MECH. ENGINEER &#183; TRAVELER &#183; </textPath></text>
+                    <text class="circular-text" xml:space="preserve"><textPath href="#modalRingPath" startOffset="0">RYAN MINKYU CHUNG / MECH. ENGINEER / TRAVELER / </textPath></text>
                   </svg>
                   <div class="image-container">
                     <img loading="lazy" decoding="async" src="media/inner about me photo.jpg" alt="Ryan Minkyu Chung portrait">
                   </div>
                 </div>
                 <div class="about-me-text">
-                  <p><span class="edu-line">B.S. Mechanical Engineering, Korea University &#8212; GPA 4.17/4.5 (3.88/4.00) &#183; Expected Feb 2027 (7-semester early graduation)</span></p>
+                  <p><span class="edu-line">B.S. Mechanical Engineering, Korea University &#8212; GPA 4.17/4.5 (3.88/4.00), expected Feb 2027 (7-semester early graduation)</span></p>
                   <p>I was born in Washington, D.C. in 2003, where I spent my childhood surrounded by Smithsonian Museums. My parents would take me to explore museums on the weekends, and it was during these visits that I developed a deep passion for science and technology. The National Air and Space Museum, in particular, sparked my interest in robotics, aviation, basically all things that autonomously move.</p>
                   <p>In 2014, my family moved to Seoul, South Korea, where I faced the challenge of adapting to a new culture and education system. However, I quickly found my footing, making friends with like-minded peers who shared my interests. Throughout my middle and high school years, I remained committed to nurturing my passion for technology.</p>
                   <p>This drive and determination led me to pursue a degree in Mechanical Engineering at Korea University, where I continue to expand my knowledge and skills in the field. My journey so far has been shaped by a curiosity for innovation and a desire to create technologies that make a meaningful impact on society.</p>
@@ -2527,7 +2529,7 @@ html,
       <div class="container">
         <div class="row justify-content-center">
           <div class="col-lg-8 col-12 mb-4">
-            <div class="blur-on-hover has-dock" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalDG" data-location="MEKATEKA &#183; Independent research" data-date="Jan 2026 - Present">
+            <div class="blur-on-hover has-dock" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalDG" data-location="MEKATEKA, independent research" data-date="Jan 2026 - Present">
               <img loading="lazy" decoding="async" src="media/AG_cover.jpg" alt="Deployable agri-gripper">
               <div class="overlay-text"><span class="tag-row"><span class="tag">Robotics</span><span class="tag">Deployable Structures</span><span class="tag">CAD</span><span class="tag">3D Printing</span></span>Deployable Agri-Gripper</div>
             </div>
@@ -2542,17 +2544,17 @@ html,
               <ul class="pub-list">
                 <li class="pub-item">
                   <span class="pub-kind">Paper</span>
-                  <span class="pub-body">R. M. Chung et al., &#8220;A parametrically scalable compliant gripper for fruit harvesting: Mold-free additive manufacturing with reduced material and process waste&#8221;<span class="pub-meta">IJ-PEMGT &#183; 2026<a class="pub-btn" href="https://drive.google.com/file/d/1-P-cxjxBw9ptroi5lK6ZzIkiCHFYMHXt/view?usp=sharing" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Preprint</a></span></span>
+                  <span class="pub-body">R. M. Chung et al., &#8220;A parametrically scalable compliant gripper for fruit harvesting: Mold-free additive manufacturing with reduced material and process waste&#8221;<span class="pub-meta">IJ-PEMGT, 2026<a class="pub-btn" href="https://drive.google.com/file/d/1-P-cxjxBw9ptroi5lK6ZzIkiCHFYMHXt/view?usp=sharing" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Preprint</a></span></span>
                   <span class="pub-status is-open">Under review</span>
                 </li>
                 <li class="pub-item">
                   <span class="pub-kind">Patent</span>
-                  <span class="pub-body">Korean patent application for the gripper<span class="pub-meta">No. 10-2026-0219607 &#183; Filed Nov 6, 2026</span></span>
+                  <span class="pub-body">Korean patent application for the gripper<span class="pub-meta">No. 10-2026-0219607, filed Nov 6, 2026</span></span>
                   <span class="pub-status is-open">Pending</span>
                 </li>
                 <li class="pub-item">
                   <span class="pub-kind">Talk</span>
-                  <span class="pub-body">KSME Annual Conference 2026<button type="button" class="pub-photo" data-bs-toggle="modal" data-bs-target="#modalKSME" aria-label="See photos from the KSME talk" title="See photos from the talk"><i class="bi bi-image" aria-hidden="true"></i></button><span class="pub-meta">Jeju ICC &#183; Nov 11, 2026</span></span>
+                  <span class="pub-body">KSME Annual Conference 2026<button type="button" class="pub-photo" data-bs-toggle="modal" data-bs-target="#modalKSME" aria-label="See photos from the KSME talk" title="See photos from the talk"><i class="bi bi-image" aria-hidden="true"></i></button><span class="pub-meta">Jeju ICC, Nov 11, 2026</span></span>
                   <span class="pub-status">Oral Presentation</span>
                 </li>
               </ul>
@@ -2561,7 +2563,7 @@ html,
         </div>
         <div class="row justify-content-center">
           <div class="col-lg-8 col-12 mb-4">
-            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalABLE" data-location="MEKATEKA &#183; Nationally funded project" data-date="Jun 2026 - Present">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalABLE" data-location="MEKATEKA, nationally funded project" data-date="Jun 2026 - Present">
               <img loading="lazy" decoding="async" src="media/ablelabs_cover.jpeg" alt="Self-driving lab hardware">
               <div class="overlay-text"><span class="tag-row"><span class="tag">Robotics</span><span class="tag">Lab Automation</span><span class="tag">Gripper Design</span></span>Self-Driving Lab</div>
             </div>
@@ -2706,7 +2708,7 @@ html,
             <div class="modal-body">
               <p>Hearo is a concept for a bracelet that helps deaf and hard-of-hearing people catch the sounds that matter. We came up with it for the Republic of Korea Air Force (ROKAF) National Startup Competition (공군창업경진대회), as a team of active-duty airmen.</p>
               <p>The idea came from our own lives. During noisy activities like shooting practice, it's hard to hear anyone calling you, and we wanted a fix. Hearo uses an Arduino Nano BLE Sense, which has a microphone built in, running a custom sound-recognition AI we set up to pick out specific sounds, like the wearer's name. When it hears one, the bracelet vibrates and shows which direction the sound came from.</p>
-              <div class="media-slot" data-kind="Video"><strong>HRO-1 &#183; The demo</strong><span>The Arduino picking up a name and buzzing, even as a rough phone clip. It turns &#8220;concept&#8221; into &#8220;we got it working&#8221;.</span><code>media/hearo/hro_demo.mp4</code></div>
+              <div class="media-slot" data-kind="Video"><strong>HRO-1: The demo</strong><span>The Arduino picking up a name and buzzing, even as a rough phone clip. It turns &#8220;concept&#8221; into &#8220;we got it working&#8221;.</span><code>media/hearo/hro_demo.mp4</code></div>
               <p>Being in the military shaped the whole project. We had limited internet, hardly any materials, and only our evening free time. So we didn't chase a polished prototype. We put the effort where it could count: getting the sound recognition to work, a realistic manufacturing plan, and a profit model, including the government policies and subsidies that could support it down the road.</p>
               <figure class="sheet-fig">
                 <img loading="lazy" decoding="async" src="media/hearo/hro_cad.png" class="rounded" alt="Hearo bracelet CAD model" width="500">
@@ -2780,7 +2782,7 @@ html,
               <p>For my MECH300 class, my team and I were assigned to design and build a robot that could cross a jungle gym with sporadically missing bars. It was my time building a machine without any guidance, so I immediately knew it was going to be a challenging task.</p>
               <p>Brachiation is a form of transportation for apes; think of Tarzan swinging from branch to branch, one arm after the other. Thinking that this was the most efficient way of traversing a jungle gym, I came up with a moving mechanism and persuaded my fellow teammates.</p>
               <p>My team and I decided to make the body and grippers out of lightweight acrylic and Arduino with servo motors for the powertrain mechanism. I designed the powertrain and gearbox so that a minimum amount of motors and gears were used to reduce weight and prevent gear slip. Using Excel, my team and I made a simple program that visualized each motor's angular displacement and grip strength.</p>
-              <div class="media-slot" data-kind="Render"><strong>BR-1 &#183; The mechanism</strong><span>CAD or an exploded view of the gearbox and grippers, so the reader can see how the swing works before the numbers.</span><code>media/brachiation/br_cad.png</code></div>
+              <div class="media-slot" data-kind="Render"><strong>BR-1: The mechanism</strong><span>CAD or an exploded view of the gearbox and grippers, so the reader can see how the swing works before the numbers.</span><code>media/brachiation/br_cad.png</code></div>
               <figure class="sheet-fig">
                 <img loading="lazy" decoding="async" src="media/brachiation/br_excel.png" class="rounded" alt="Powertrain calculations in Excel" width="800">
                 <figcaption class="fig-caption">Powertrain calculations visualized in Excel.</figcaption>
@@ -2820,7 +2822,7 @@ html,
                 <img loading="lazy" decoding="async" src="media/eoul23 pcb/23pcb_parts.jpg" class="rounded" alt="PCB panels with their parts" width="400">
                 <figcaption class="fig-caption">PCB panels with their corresponding parts</figcaption>
               </figure>
-              <div class="media-slot" data-kind="Figure"><strong>PCB-1 &#183; The schematic</strong><span>The RTDS schematic or board layout exported from EasyEDA. A reviewer wants to see the circuit, not only the finished board.</span><code>media/eoul23 pcb/23pcb_rtds_schematic.png</code></div>
+              <div class="media-slot" data-kind="Figure"><strong>PCB-1: The schematic</strong><span>The RTDS schematic or board layout exported from EasyEDA. A reviewer wants to see the circuit, not only the finished board.</span><code>media/eoul23 pcb/23pcb_rtds_schematic.png</code></div>
               <figure class="sheet-fig">
                 <img loading="lazy" decoding="async" src="media/eoul23 pcb/23pcb_tsalpcb.jpg" class="rounded" alt="TSAL PCB panel" width="600">
                 <figcaption class="fig-caption">TSAL panel</figcaption>
@@ -2881,8 +2883,8 @@ html,
                 <figcaption class="fig-caption">Our team dissecting the previous year's battery box.</figcaption>
               </figure>
               <p>For the battery box itself, I took part in the build and used CATIA to arrange the components so that everything fit in the space we had and the heat had somewhere to go. Racecars shake a lot, so I also designed and 3D-printed custom holsters for the parts inside the box, to keep the sensitive circuitry from rattling loose over a race.</p>
-              <div class="media-slot" data-kind="Render"><strong>BB-1 &#183; The layout</strong><span>A CATIA screenshot of the battery box with the components placed. This is the engineering in this project, so show it.</span><code>media/23eoul bb/23bb_catia.png</code></div>
-              <div class="media-slot" data-kind="Photo"><strong>BB-2 &#183; The printed holsters</strong><span>One of the 3D-printed holsters, in your hand or installed in the box.</span><code>media/23eoul bb/23bb_holster.jpg</code></div>
+              <div class="media-slot" data-kind="Render"><strong>BB-1: The layout</strong><span>A CATIA screenshot of the battery box with the components placed. This is the engineering in this project, so show it.</span><code>media/23eoul bb/23bb_catia.png</code></div>
+              <div class="media-slot" data-kind="Photo"><strong>BB-2: The printed holsters</strong><span>One of the 3D-printed holsters, in your hand or installed in the box.</span><code>media/23eoul bb/23bb_holster.jpg</code></div>
               <figure class="sheet-fig">
                 <img loading="lazy" decoding="async" src="media/23eoul bb/23bb_motorgif.gif" class="rounded" alt="Test driving the main motor">
                 <figcaption class="fig-caption">Test driving the main motor.</figcaption>
@@ -2971,7 +2973,7 @@ html,
               <p>E-Safe Solutions (이세이프솔루션즈) is a Korea University startup club founded by Eoulsure members. Building E-Formula racecars taught us high-voltage safety the hard way: BMS, IMD, BSPD, and TSAL circuits. We wanted to turn that know-how into a product.</p>
               <p>The product is a set of pre-verified high-voltage DC shutdown-circuit modules, sold together with electrical-safety consulting. The point is that a small lab or hardware startup can pass electrical safety certification without designing every protection circuit from scratch.</p>
               <p>After an idea pitching presentation, the team was awarded Korea University's startup funding to build a working prototype, and combined its BMS, insulation-monitoring (IMD), and deadman-switch designs into one module, the IMSDC (Integrated Monitor and Shutdown Circuitry). I joined in September 2025 with hands-on circuit-design experience from Formula racing. I worked on the safety modules and handled the team's partnerships.</p>
-              <div class="media-slot" data-kind="Photo"><strong>ES-1 &#183; The module</strong><span>The IMSDC prototype board, or a block diagram of what goes in and what it shuts down.</span><code>media/esafe_imsdc.jpg</code></div>
+              <div class="media-slot" data-kind="Photo"><strong>ES-1: The module</strong><span>The IMSDC prototype board, or a block diagram of what goes in and what it shuts down.</span><code>media/esafe_imsdc.jpg</code></div>
               <figure class="sheet-fig">
                 <img loading="lazy" decoding="async" src="media/esafe_slide.png" class="rounded" alt="E-Safe Solutions pitch slide" width="500">
                 <figcaption class="fig-caption">A slide we used in the pitching presentation.</figcaption>
@@ -3153,7 +3155,7 @@ html,
             <ul class="rev-list">
               <li class="rev-row is-projected">
                 <span class="rev-no">E</span>
-                <span class="rev-date">Feb 2027 &#183; Projected</span>
+                <span class="rev-date">Feb 2027, projected</span>
                 <span class="rev-desc"><strong>B.S. Mechanical Engineering, Korea University.</strong> Seven-semester early graduation; prospective graduate student in mechanical/aerospace engineering.</span>
               </li>
               <li class="rev-row is-current">
@@ -3576,8 +3578,8 @@ html,
           { name: 'Fabrication', color: 2, d: 'Turning a model into a real part, by printer, laser or grinder.', kids: [
             { name: '3D Printing', kids: [
               { name: 'FFF printing', f: 'FFF printing (also called FDM)', r: 4, d: 'Filament printing: gripper parts, battery-box holsters and most of my prototypes.', u: ['dg', 'bb23', 'sdl'] },
-              { name: 'SLA printing', f: 'SLA (resin) printing', r: 4 },
-              { name: 'SLS printing', f: 'SLS (powder) printing', r: 3 },
+              { name: 'SLA printing', f: 'SLA (resin) printing', r: 4, u: ['dg'] },
+              { name: 'SLS printing', f: 'SLS (powder) printing', r: 3, u: ['dg'] },
               { name: 'Design for 3D printing', r: 4, d: 'Designing a part so it prints with no molds or tooling. The gripper is ready in under a day.', u: ['dg'] },
               { name: 'Rapid prototyping', r: 5, d: 'Short loops from a CAD change to a part in hand.', u: ['dg', 'sdl'] }
             ] },
@@ -3888,7 +3890,7 @@ html,
         host.querySelector('[data-group="lvl"]').appendChild(clearBtn);
 
         host.querySelector('.sg-levels').innerHTML = LEVELS.map(function (l) {
-          return '<li><span class="sg-lv-name">Lv ' + l.n + ' · ' + esc(l.name) + '</span><span class="sg-lv-text">' + esc(l.text) + '</span></li>';
+          return '<li><span class="sg-lv-name">Lv ' + l.n + ': ' + esc(l.name) + '</span><span class="sg-lv-text">' + esc(l.text) + '</span></li>';
         }).join('');
 
         function levelName(r) {
@@ -3922,7 +3924,7 @@ html,
             root.kids.forEach(function (d) {
               var l = under(d).filter(function (x) { return x.rating != null; });
               h += '<button type="button" class="sg-ov-row" data-id="' + d.id + '"><i class="sg-swatch" style="--c:' + cvar(d) + '" aria-hidden="true"></i>' +
-                '<span>' + esc(d.name) + '</span><span class="sg-ov-num">' + under(d).length + (l.length ? ' · avg ' + mean(l).toFixed(1) : '') + '</span></button>';
+                '<span>' + esc(d.name) + '</span><span class="sg-ov-num">' + under(d).length + (l.length ? ', avg ' + mean(l).toFixed(1) : '') + '</span></button>';
             });
             panel.innerHTML = h;
             return;
@@ -4110,8 +4112,8 @@ html,
         }, { passive: false });
 
         host.querySelector('.sg-hint').textContent = coarse
-          ? 'Tap a discipline to zoom in · pinch to zoom · tap Ryan to reset'
-          : 'Click a discipline to zoom in · drag to pan · Ctrl/⌘ + scroll to zoom';
+          ? 'Tap a discipline to zoom in, pinch to zoom, tap Ryan to reset'
+          : 'Click a discipline to zoom in, drag to pan, Ctrl/⌘ + scroll to zoom';
 
         /* ---------- Bloom ---------- */
         var bloomTimer = 0;
