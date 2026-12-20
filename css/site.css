@@ -2351,3 +2351,130 @@ html,
   gap: inherit;
   pointer-events: none;
 }
+
+/* --------------------------------------------------------------------------
+   19. Project pages (projects/*.html): each project's detail sheet as its
+   own page. The sheet keeps the modal's classes (.modal-content,
+   .modal-title, .modal-body), so it looks the same as the old pop-up.
+   -------------------------------------------------------------------------- */
+a.blur-on-hover {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.project-main {
+  max-width: 1140px;
+  padding-top: 6.5rem;
+  padding-bottom: 4rem;
+}
+
+.project-back { margin-bottom: 1.4rem; }
+
+.project-sheet { overflow: hidden; }
+
+.project-head {
+  padding: 1.6rem 1.4rem 1.2rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.project-head .modal-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+  line-height: 1.15;
+}
+
+.project-meta {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.project-cover {
+  margin: 0;
+  border-bottom: 1px solid var(--rule);
+  background: #101820;
+}
+
+.project-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  object-fit: cover;
+}
+
+.project-sheet .modal-body { padding: 2rem 1.4rem 2.5rem; }
+
+/* running text keeps to a readable column, photo rows use the full width */
+.project-sheet .modal-body > p,
+.project-sheet .modal-body > .sheet-h,
+.project-sheet .modal-body > .sheet-clip,
+.project-sheet .modal-body > .media-slot {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.project-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.project-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--modal-bg);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-pager-link:hover,
+.project-pager-link:focus-visible {
+  border-color: var(--accent);
+  color: var(--ink);
+  transform: translateY(-3px);
+}
+
+.project-pager-link.is-next { text-align: right; align-items: flex-end; }
+
+.project-pager-dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.project-pager-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+@media (max-width: 575.98px) {
+  .project-main { padding-top: 5.5rem; }
+  .project-pager { grid-template-columns: 1fr; }
+  .project-pager-link.is-next { text-align: left; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-pager-link { transition: none; }
+  .project-pager-link:hover,
+  .project-pager-link:focus-visible { transform: none; }
+}

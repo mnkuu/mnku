@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-VP3X74JS60"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-VP3X74JS60');
+    </script>
+    <title>2023 Eoulsure E-Formula Racecar — PCB &#8212; Ryan Minkyu Chung</title>
+    <meta name="description" content="As part of Eoulsure (어울수레), Korea University&#x27;s Formula Student racing team, I spent the 2023 season on our E-Formula racecar&#x27;s electrical systems. For...">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://ryanmchung.com/projects/eoul23-pcb.html">
+    <meta property="og:title" content="2023 Eoulsure E-Formula Racecar — PCB &#8212; Ryan Minkyu Chung">
+    <meta property="og:description" content="As part of Eoulsure (어울수레), Korea University&#x27;s Formula Student racing team, I spent the 2023 season on our E-Formula racecar&#x27;s electrical systems. For...">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#e3ecf7">
+    <script>
+      /* Set the theme before first paint so dark-mode visitors never see a light
+         flash: the saved choice, else the system setting. Storage can be blocked
+         (private windows), so it is only ever read and written inside try. */
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('site-theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-bs-theme', t);
+        /* author's view: index.html?draft shows the media-slot placeholders */
+        if (/[?&]draft(?:[=&]|$)/.test(window.location.search)) document.documentElement.classList.add('draft');
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#050d1a' : '#e3ecf7');
+      })();
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="icon" type="image/png" href="../media/favicon-32x32.png">
+    <link rel="preload" href="../fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../css/site.css">
+  </head>
+  <body class="project-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- ==================== SHEET BACKGROUND (decorative; styles: "Sheet background") ==================== -->
+    <div class="sheet-bg" aria-hidden="true">
+      <div class="sheet-light"></div>
+      <div class="sheet-grain"></div>
+    </div>
+
+    <!-- ==================== NAVIGATION ==================== -->
+    <nav class="navbar navbar-expand-md site-nav px-3" aria-label="Primary navigation">
+      <a class="navbar-brand" href="../index.html">RMC</a>
+      <div class="d-flex align-items-center gap-2 ms-auto order-md-last">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4.6"/><line x1="12" y1="19.4" x2="12" y2="22"/><line x1="2" y1="12" x2="4.6" y2="12"/><line x1="19.4" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="6.8" y2="6.8"/><line x1="17.2" y1="17.2" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="6.8" y2="17.2"/><line x1="17.2" y1="6.8" x2="19.1" y2="4.9"/></svg>
+        </button>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteNav" aria-controls="siteNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+      <div class="collapse navbar-collapse" id="siteNav">
+        <ul class="navbar-nav ms-auto align-items-md-center gap-md-2 me-md-2">
+          <li class="nav-item"><a class="nav-link" href="../index.html#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="../index.html#research">Research</a></li>
+          <li class="nav-item"><a class="nav-link" href="../index.html#projects">Projects</a></li>
+          <li class="nav-item"><a class="nav-link" href="../index.html#skills">Skills</a></li>
+          <li class="nav-item"><a class="nav-link" href="../index.html#contact">Contact</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- This page is generated from the project's detail sheet: edit the text and figures inside .modal-body below. -->
+    <main class="container project-main" id="main">
+      <a class="btn updates-btn project-back" href="../index.html#projects"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Back to projects</span></a>
+      <article class="modal-content project-sheet">
+        <header class="project-head">
+          <p class="project-meta">Korea University &#183; Dec 2022 - Sep 2023</p>
+          <h1 class="modal-title">2023 Eoulsure E-Formula Racecar &#8212; PCB</h1>
+        </header>
+        <figure class="project-cover">
+          <img fetchpriority="high" decoding="async" src="../media/eoul23-pcb/cover.webp" alt="2023 E-Formula racecar PCBs" width="1140" height="800">
+        </figure>
+        <div class="modal-body">
+          <p>As part of Eoulsure (어울수레), Korea University's Formula Student racing team, I spent the 2023 season on our E-Formula racecar's electrical systems. For the electrical safety examination, my teammate (YDS) and I designed and built a set of custom PCB panels.</p>
+          <p>The main one was the RTDS (Ready to Drive Sound) circuit. It takes the signals from the brake sensor and the activation button and sets off a loud alarm, so everyone nearby knows the car is ready to move. Simple on paper, but choosing the parts and laying out the board so those signals come through reliably took a lot of care. We assembled and tested every panel ourselves.</p>
+          <figure class="sheet-fig">
+            <img loading="lazy" decoding="async" src="../media/eoul23-pcb/parts.webp" class="rounded" alt="PCB panels with their parts" width="400" height="533">
+            <figcaption class="fig-caption">PCB panels with their corresponding parts</figcaption>
+          </figure>
+          <div class="media-slot" data-kind="Figure"><strong>PCB-1: The schematic</strong><span>The RTDS schematic or board layout exported from EasyEDA. A reviewer wants to see the circuit, not only the finished board.</span><code>media/eoul23-pcb/rtds-schematic.png</code></div>
+          <figure class="sheet-fig">
+            <img loading="lazy" decoding="async" src="../media/eoul23-pcb/tsal-pcb.webp" class="rounded" alt="TSAL PCB panel" width="600" height="267">
+            <figcaption class="fig-caption">TSAL panel</figcaption>
+          </figure>
+          <!-- TODO(verify): reworded. The old text said the TSAL shows the car is "ready to drive";
+               by the usual Formula Student rules it shows the high-voltage system is active. Check KSAE's wording. -->
+          <p>The board above is for the TSAL (Tractive System Active Light), the warning light that tells everyone around the car that the high-voltage system is live. It's connected to the motor controller and the battery management system.</p>
+          <figure class="sheet-fig">
+            <img loading="lazy" decoding="async" src="../media/eoul23-pcb/tsal.webp" class="rounded" alt="TSAL light in action" width="400" height="532">
+            <figcaption class="fig-caption">TSAL light in action</figcaption>
+          </figure>
+          <p>We built plenty of other PCBs too, mostly by trial and error: make one, find out it doesn't meet the safety regulations, go back to square one. We gave it everything and made it to the KSAE competition, but a group of undergraduates building an electric car with no electrical engineers and no professional guidance has its limits, and we didn't pass the safety inspection. Still, it felt like the work had paid off when our successors passed the electrical safety examination in 2024.</p>
+          <figure class="sheet-fig">
+            <img loading="lazy" decoding="async" src="../media/eoul23-pcb/solder.webp" class="rounded" alt="Soldering a PCB" width="400" height="533">
+            <figcaption class="fig-caption">Soldering skills increased exponentially.</figcaption>
+          </figure>
+          <figure class="sheet-fig">
+            <video class="rounded w-100" src="../media/eoul23-pcb/final-run.mp4" poster="../media/eoul23-pcb/final-run-poster.jpg" width="400" height="225" controls muted loop playsinline preload="none" aria-label="The car running in 2024"></video>
+            <figcaption class="fig-caption">Our car finally running in 2024 (30-second clip).</figcaption>
+          </figure>
+          <p>The lesson that stuck with me: even the smallest component needs countless hours of attention and feedback before it earns its place in the machine. And the joy of finally watching your thought move from idea to paper and then from paper to reality feels like nothing else in this world.</p>
+
+        </div>
+      </article>
+      <nav class="project-pager" aria-label="More projects">
+        <a class="project-pager-link is-prev" href="brachiation.html"><span class="project-pager-dir"><i class="bi bi-arrow-left" aria-hidden="true"></i>Previous</span><span class="project-pager-title">Two-handed Brachiating Robot</span></a>
+        <a class="project-pager-link is-next" href="eoul23-battery-box.html"><span class="project-pager-dir">Next<i class="bi bi-arrow-right" aria-hidden="true"></i></span><span class="project-pager-title">2023 E-Formula Racecar — Battery Box</span></a>
+      </nav>
+    </main>
+
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <div class="cursor-ring" aria-hidden="true"><span class="cursor-disc"></span></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/ink-field.js"></script>
+  </body>
+</html>

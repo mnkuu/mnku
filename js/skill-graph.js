@@ -16,18 +16,18 @@
   if (!host || !document.createElementNS) return;
 
   var PROJECTS = {
-    dg:    { name: 'Deployable Agri-Gripper',     modal: '#modalDG' },
-    sdl:   { name: 'Self-Driving Lab',            modal: '#modalABLE' },
-    ksme:  { name: 'KSME 2026 talk',              modal: '#modalKSME' },
-    hearo: { name: 'Hearo',                       modal: '#modalHearo' },
-    mlo:   { name: 'Military Liaison Office',     modal: '#modalMLO' },
-    brach: { name: 'Brachiating Robot',           modal: '#modalJGS' },
-    pcb23: { name: "E-Formula '23 PCBs",          modal: '#modal23EoulPCB' },
-    bb23:  { name: "E-Formula '23 Battery Box",   modal: '#modal23EoulBB' },
-    ef22:  { name: "E-Formula '22",               modal: '#modal22Eoul' },
-    esafe: { name: 'E-Safe Solutions',            modal: '#modalESafe' },
-    sem:   { name: 'Team seminars',               modal: '#modaleoulmini' },
-    web:   { name: 'This website',                modal: '#modalWeb' }
+    dg:    { name: 'Deployable Agri-Gripper',     page: 'projects/deployable-gripper.html' },
+    sdl:   { name: 'Self-Driving Lab',            page: 'projects/self-driving-lab.html' },
+    ksme:  { name: 'KSME 2026 talk',              page: 'projects/ksme-2026.html' },
+    hearo: { name: 'Hearo',                       page: 'projects/hearo.html' },
+    mlo:   { name: 'Military Liaison Office',     page: 'projects/mlo.html' },
+    brach: { name: 'Brachiating Robot',           page: 'projects/brachiation.html' },
+    pcb23: { name: "E-Formula '23 PCBs",          page: 'projects/eoul23-pcb.html' },
+    bb23:  { name: "E-Formula '23 Battery Box",   page: 'projects/eoul23-battery-box.html' },
+    ef22:  { name: "E-Formula '22",               page: 'projects/eoul22.html' },
+    esafe: { name: 'E-Safe Solutions',            page: 'projects/esafe.html' },
+    sem:   { name: 'Team seminars',               page: 'projects/eoul-seminars.html' },
+    web:   { name: 'This website',                page: 'projects/website.html' }
   };
 
   var LEVELS = [
@@ -443,7 +443,7 @@
 
     if (n.usedAll.length) {
       h += '<span class="sg-p-label">Used in</span><div class="sg-chips">' + n.usedAll.map(function (key) {
-        return '<button type="button" class="sg-chip" data-proj="' + key + '" title="Open the project sheet">' + esc(PROJECTS[key].name) +
+        return '<button type="button" class="sg-chip" data-proj="' + key + '" title="Open the project page">' + esc(PROJECTS[key].name) +
           '<i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>';
       }).join('') + '</div>';
     }
@@ -706,8 +706,7 @@
     } else if (b.getAttribute('data-act') === 'clear') {
       select(null);
     } else if (b.hasAttribute('data-proj')) {
-      var sheet = document.querySelector(PROJECTS[b.getAttribute('data-proj')].modal);
-      if (sheet && window.bootstrap && window.bootstrap.Modal) window.bootstrap.Modal.getOrCreateInstance(sheet).show();
+      window.location.href = PROJECTS[b.getAttribute('data-proj')].page;
     } else if (b.hasAttribute('data-id') && byId[b.getAttribute('data-id')]) {
       select(byId[b.getAttribute('data-id')], panel.contains(b) ? 'panel' : 'bars');
     }
