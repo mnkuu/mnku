@@ -382,8 +382,7 @@ hr.title-spacer::after  { right: 0; }
 
 /* --------------------------------------------------------------------------
    4. Portrait dial (hero button + about-me modal)
-   The ring is two stacked SVGs: a static tick bezel (.ring-base) and a
-   rotating name ring (.ring-text). Rotating the whole svg element keeps
+   The ring is a rotating name ring (.ring-text) around the portrait. Rotating the whole svg element keeps
    the spin perfectly centered on every browser, including mobile Safari.
    -------------------------------------------------------------------------- */
 .btnSwitch {
@@ -412,9 +411,6 @@ hr.title-spacer::after  { right: 0; }
   height: 100%;
   pointer-events: none;
 }
-
-.ring-track { stroke: var(--tick-faint); transition: stroke 0.5s ease; }
-.ring-marks { stroke: var(--tick);       transition: stroke 0.5s ease; }
 
 .ring-text {
   animation: rotate 32s linear infinite;
@@ -462,9 +458,6 @@ hr.title-spacer::after  { right: 0; }
 }
 
 .btnSwitch:hover .image-container { transform: translate(-50%, -50%) scale(1.02); }
-
-.btnSwitch:hover .ring-marks,
-.btnSwitch:focus-visible .ring-marks { stroke: var(--accent); }
 
 /* Always-visible affordance under the dial; the whole dial is one button */
 .dial-badge {

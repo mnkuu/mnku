@@ -42,17 +42,16 @@
   var TREE = [
     { name: 'Mechanical', color: 1, d: 'Designing parts and mechanisms, from the first sketch to a CAD model that can be built.', kids: [
       { name: 'CAD', d: '3D modelling across five packages.', kids: [
-        { name: 'SolidWorks', r: 4, d: "Certified SOLIDWORKS Associate (CSWA) since Aug 2025. I also taught it in the team's CAD seminars.", u: ['sem'] },
+        { name: 'SolidWorks', r: 4, d: 'Certified SOLIDWORKS Associate (CSWA) since Aug 2025.' },
         { name: 'CATIA', r: 4, d: 'Laid out the 2023 battery box in CATIA and taught the basics to freshmen.', u: ['bb23', 'sem'] },
-        { name: 'Siemens NX', r: 4 },
-        { name: 'PTC Creo', r: 4 },
-        { name: 'Fusion 360', r: 5, u: ['dg'] },
+        { name: 'Siemens NX', r: 4, d: 'A+ in the CAD course at Korea University.' },
+        { name: 'PTC Creo', r: 4, d: 'A+ in the CAD course at Korea University.' },
+        { name: 'Fusion 360', r: 5, d: 'My main CAD tool at the MEKATEKA lab, used on every project there.', u: ['dg', 'sdl'] },
         { name: 'Parametric modelling', r: 4, d: 'Models driven by a few key dimensions, so changing one number regenerates the whole part.', u: ['dg'] }
       ] },
       { name: 'Mechanisms', d: 'Linkages and moving parts: the centre of my research.', kids: [
-        { name: 'Scissor linkages', r: 4.5, d: 'Three scissor linkages, set 120° apart and driven by one linear actuator, are the core of the agri-gripper.', u: ['dg'] },
         { name: 'Compliant mechanisms', r: 3.5, d: 'Parts that flex where a joint would otherwise go. The subject of the gripper paper.', u: ['dg'] },
-        { name: 'Deployable structures', r: 4, d: 'Structures that fold small and open wide. The gripper goes from about 150 mm down to 5 mm.', u: ['dg'] },
+        { name: 'Deployable structures', f: 'Scissor linkages & deployable structures', r: 4, d: 'Structures that fold small and open wide. Three scissor linkages, set 120° apart and driven by one linear actuator, take the agri-gripper from about 150 mm down to 5 mm.', u: ['dg'] },
         { name: 'Kinematics', r: 3.5, d: "Working out how a linkage's geometry maps to its motion.", u: ['dg', 'brach'] },
         { name: 'Gear trains', r: 3, d: "Designed the brachiating robot's gearbox with as few motors and gears as possible.", u: ['brach'] },
         { name: 'Passive mechanisms', r: 3.5, d: 'Locks and releases a robot arm can work with a plain push or pull, with no extra actuator.', u: ['sdl'] }
@@ -60,23 +59,23 @@
       { name: 'Analysis', kids: [
         { name: 'FEA (COMSOL)', r: 2.5 },
         { name: 'Sizing calculations', r: 3.5, d: 'Motor angles and grip strength for the brachiating robot, worked out and plotted in Excel.', u: ['brach'] },
-        { name: 'Packaging & layout', r: 3, d: 'Fitting components into a tight volume and leaving the heat somewhere to go, as in the battery box.', u: ['bb23'] }
+        { name: 'Packaging & layout', r: 3.5, d: 'Fitting components into a tight volume and leaving the heat somewhere to go, as in the battery box and the brachiating robot.', u: ['bb23', 'brach'] }
       ] }
     ] },
 
     { name: 'Fabrication', color: 2, d: 'Turning a model into a real part, by printer, laser or grinder.', kids: [
       { name: '3D Printing', kids: [
         { name: 'FFF printing', f: 'FFF printing (also called FDM)', r: 4, d: 'Filament printing: gripper parts, battery-box holsters and most of my prototypes.', u: ['dg', 'bb23', 'sdl'] },
-        { name: 'SLA printing', f: 'SLA (resin) printing', r: 4, u: ['dg'] },
-        { name: 'SLS printing', f: 'SLS (powder) printing', r: 3, u: ['dg'] },
-        { name: 'Design for 3D printing', r: 4, d: 'Designing a part so it prints with no molds or tooling. The gripper is ready in under a day.', u: ['dg'] },
+        { name: 'SLA printing', f: 'SLA (resin) printing', r: 4, d: 'Used to evaluate print-in-place fidelity for the agri-gripper.', u: ['dg'] },
+        { name: 'SLS printing', f: 'SLS (powder) printing', r: 3, d: 'Used to evaluate print-in-place fidelity for the agri-gripper.', u: ['dg'] },
+        { name: 'Design for 3D printing', r: 4, d: 'Print-in-place design: parts that print with no molds or tooling. The gripper is ready in under a day.', u: ['dg'] },
         { name: 'Rapid prototyping', r: 5, d: 'Short loops from a CAD change to a part in hand.', u: ['dg', 'sdl'] }
       ] },
-      { name: 'Laser cutting', r: 3 },
+      { name: 'Laser cutting', r: 3, d: "Used on the 2023 Formula Student racecar.", u: ['bb23', 'pcb23'] },
       { name: 'Metalwork', kids: [
         { name: 'Welding', r: 2.5, d: 'Learned on the 2022 racecar chassis.', u: ['ef22'] },
-        { name: 'Grinding & cutting', r: 3, d: 'A summer of cutting pipe and plate for the 2022 chassis.', u: ['ef22'] },
-        { name: 'Power tools', r: 3.5, d: 'Drills, grinders and their safety rules. Later I taught them to freshmen.', u: ['ef22', 'sem'] }
+        { name: 'Grinding & cutting', r: 4, d: 'A summer of cutting pipe and plate for the 2022 chassis.', u: ['ef22'] },
+        { name: 'Power tools', r: 4, d: 'Drills, grinders and their safety rules. Later I taught them to freshmen.', u: ['ef22', 'sem'] }
       ] }
     ] },
 
@@ -88,60 +87,59 @@
         { name: 'Error-tolerant grasps', r: 4, d: "Closing from every side pulls the fruit to the centre even when the robot's aim is off.", u: ['dg'] }
       ] },
       { name: 'Grasp Testing', kids: [
-        { name: 'Force & pull-out tests', f: 'Force measurement & pull-out tests', r: 3.5, d: 'Grip force per strip peaked at 4.16 N, below the damage thresholds for our target crops, and the grip held against a 19.4 N pull.', u: ['dg'] },
-        { name: 'Field testing', r: 3, d: 'An orchard trial with no camera feedback: a peach picked with no visible damage.', u: ['dg'] }
+        { name: 'Force & pull-out tests', f: 'Force measurement & pull-out tests', r: 4, d: 'Grip force per strip peaked at 4.16 N, below the damage thresholds for our target crops, and the grip held against a 19.4 N pull.', u: ['dg'] },
+        { name: 'Field testing', r: 4, d: 'An orchard trial with no camera feedback: a peach picked with no visible damage.', u: ['dg'] }
       ] },
       { name: 'Lab Automation', kids: [
         { name: 'Experiment procedures', f: 'Automated experiment procedure design', r: 3, d: 'Working out the steps of an experiment so that a robot arm can run them.', u: ['sdl'] },
         { name: 'Robot-friendly design', r: 3.5, d: 'Reworking equipment a person sets up by hand so the robot can install and remove it.', u: ['sdl'] }
       ] },
-      { name: 'Robot arm operation', r: 4, d: 'Running the robot arm my end-effectors are mounted on.', u: ['dg', 'sdl'] }
+      { name: 'Robot arm operation', r: 4, d: 'Running the robot arm my end-effectors are mounted on, mainly by joint-coordinate articulation. Now learning other ways to drive it.', u: ['dg', 'sdl'] }
     ] },
 
     { name: 'Electronics', color: 4, d: 'Circuits, boards and high-voltage safety, learned over two Formula Student seasons.', kids: [
       { name: 'PCB Design', kids: [
         { name: 'EasyEDA', r: 3.5, d: "The tool I drew the 2023 racecar's boards in.", u: ['pcb23'] },
-        { name: 'Schematic design', r: 3.5, d: 'Choosing parts and routing signals so they arrive reliably, as on the RTDS board.', u: ['pcb23'] },
-        { name: 'Board layout', r: 3, u: ['pcb23'] }
+        { name: 'Schematic & layout', f: 'Schematic design & board layout', r: 3.5, d: 'Choosing parts and routing signals so they arrive reliably, as on the RTDS board.', u: ['pcb23'] }
       ] },
       { name: 'Soldering', r: 4, d: 'Assembled and tested every panel on the 2023 car by hand.', u: ['pcb23'] },
       { name: 'Microcontrollers', kids: [
-        { name: 'Arduino', r: 4, d: 'The brain of the brachiating robot and of the Hearo bracelet. Also used on the agri-gripper.', u: ['dg', 'brach', 'hearo'] },
-        { name: 'Servo control', r: 3.5, d: 'Stepping each servo through the phases of a swing with a motor controller.', u: ['brach'] },
-        { name: 'Linear actuators', r: 3, d: 'One small linear actuator drives all three arms of the gripper.', u: ['dg'] }
+        { name: 'Arduino', r: 4, d: 'Arduino Uno and Nano: the brain of the brachiating robot and of the Hearo bracelet. Also used on the agri-gripper.', u: ['dg', 'brach', 'hearo'] },
+        { name: 'Servo control', r: 4, d: 'Stepping each servo through the phases of a swing with a motor controller.', u: ['brach'] },
+        { name: 'Linear actuators', r: 4, d: 'One small linear actuator drives all three arms of the gripper.', u: ['dg'] }
       ] },
       { name: 'EV Safety', d: 'The safety circuits a Formula Student electric car has to carry.', kids: [
         { name: 'RTDS circuit', r: 3.5, d: 'Ready-to-drive sound: the brake signal plus the start button sets off the alarm.', u: ['pcb23'] },
         { name: 'TSAL circuit', r: 3.5, d: 'Tractive-system-active light, tied to the motor controller and the BMS.', u: ['pcb23'] },
         { name: 'Shutdown circuits', r: 3, d: 'The chain of circuits that cuts high voltage when something goes wrong.', u: ['pcb23', 'esafe'] },
         { name: 'BMS integration', r: 2.5, u: ['bb23', 'esafe'] },
-        { name: 'Insulation monitoring', r: 2.5, u: ['esafe'] }
+        { name: 'Insulation monitoring', r: 3.5, u: ['esafe'] }
       ] },
       { name: 'HV / LV Systems', kids: [
-        { name: 'Battery box build', r: 3, d: "Took part in building the 2023 car's battery box.", u: ['bb23'] },
-        { name: 'Wiring & harness', r: 3, u: ['bb23'] },
+        { name: 'Battery box build', r: 3.5, d: "Took part in building the 2023 car's battery box.", u: ['bb23'] },
+        { name: 'Wiring & harness', r: 4, d: 'Designed the fasteners and containers for the wiring.', u: ['bb23'] },
         { name: 'Safety regulations', r: 4, d: 'Building boards to the Formula Student electrical safety rules, mostly by trial and error.', u: ['pcb23'] }
       ] }
     ] },
 
     { name: 'Software', color: 5, d: 'Code for robots, for analysis, and for this website.', kids: [
-      { name: 'C++', r: 3.5, d: "Controls the linear actuator that opens and closes the agri-gripper. Also the brachiating robot's Arduino firmware.", u: ['dg', 'brach'] },
-      { name: 'MATLAB', r: 3, d: 'Used in my automation control, finite element method and numerical analysis courses.' },
-      { name: 'Python', r: 2.5 },
+      { name: 'C++', r: 4, d: "Controls the linear actuator that opens and closes the agri-gripper. Also the brachiating robot's Arduino firmware.", u: ['dg', 'brach'] },
+      { name: 'MATLAB', r: 3.5, d: 'Used in my automation control, finite element method and numerical analysis courses (A in numerical analysis).' },
+      { name: 'Python', r: 3.5, d: 'Data-analytics coursework at Korea University, and work at the MEKATEKA lab.' },
       { name: 'Web', kids: [
-        { name: 'HTML / CSS', r: 3.5, d: 'Learned in my free time in the Air Force. This site is the result.', u: ['web'] },
-        { name: 'JavaScript', r: 2.5, u: ['web'] },
-        { name: 'Bootstrap', r: 3, d: 'Helped me organise the code and add effects.', u: ['web'] },
+        { name: 'HTML / CSS', r: 3.5, d: 'Learned in my free time in the Air Force. That was the starting point of this site.', u: ['web'] },
+        { name: 'JavaScript', r: 2, u: ['web'] },
+        { name: 'Bootstrap', r: 3.5, d: 'Helped me organise the code and add effects.', u: ['web'] },
         { name: 'AI-assisted coding', r: 3, d: 'After learning the basics by hand, I built the rest of this site with AI.', u: ['web'] }
       ] },
       { name: 'Robot Learning', kids: [
         { name: 'VLA models', r: 1, d: "Learning to control the lab's robot arm with vision-language-action models.", u: ['sdl'] },
         { name: 'Pi-Zero', r: 1, u: ['sdl'] },
-        { name: 'TinyML audio', r: 2, d: "Sound recognition on an Arduino Nano BLE Sense that picks out sounds like the wearer's name.", u: ['hearo'] }
+        { name: 'TinyML audio', r: 2, d: "A concept product: sound recognition on an Arduino Nano BLE Sense that picks out sounds like the wearer's name, validated on a public sound dataset rather than recorded voice data.", u: ['hearo'] }
       ] },
       { name: 'Data & Office', kids: [
         { name: 'Excel modelling', r: 4, d: "A small Excel program that visualised each motor's displacement and grip strength.", u: ['brach'] },
-        { name: 'Geometric modelling', r: 3.5, d: "Built a geometric model of the gripper's scissor linkage and found the single closed-form curve that links its ratio to the opening.", u: ['dg'] },
+        { name: 'Geometric modelling', r: 4.5, d: "Built a geometric model of the gripper's scissor linkage and found the single closed-form curve that links its ratio to the opening.", u: ['dg'] },
         { name: 'PowerPoint', r: 4, u: ['dg', 'ksme', 'sem'] }
       ] }
     ] },
@@ -150,26 +148,25 @@
       { name: 'Writing', kids: [
         { name: 'Manuscript & figures', f: 'Journal manuscript & scientific figure design', r: 3.5, d: 'Wrote my first journal paper, under review at IJ-PEMGT, and designed its figures.', u: ['dg'] },
         { name: 'Patent application', r: 3, d: "I wrote the invention description (발명내용 설명서) that the gripper's patent evaluation was based on. Korean application filed Nov 2026.", u: ['dg'] },
-        { name: 'Literature review', r: 3.5, d: "I host my lab's literature review meetings." }
+        { name: 'Literature review', r: 3.5, d: "I regularly host my lab's literature review meetings." }
       ] },
       { name: 'Presenting', kids: [
         { name: 'Conference talks', r: 3.5, d: 'Oral presentation at the KSME Annual Conference 2026, Jeju ICC.', u: ['ksme'] },
-        { name: 'Pitching', r: 2, d: 'Pitched Hearo to a panel of judges: 10th of 441 teams.', u: ['hearo'] }
+        { name: 'Pitching', r: 2, d: 'Pitched Hearo to the judges of the ROK Air Force startup competition: 10th of 441 teams.', u: ['hearo'] }
       ] },
       { name: 'Languages', kids: [
-        { name: 'English', r: 5, d: 'IELTS 8.5, TOEIC 990.', u: ['mlo'] },
-        { name: 'Korean', r: 5 },
+        { name: 'English', r: 5, d: 'Born and raised in Maryland. IELTS 8.5, TOEIC 990.', u: ['mlo'] },
+        { name: 'Korean', r: 5, d: 'Secondary and post-secondary education in Seoul.' },
         { name: 'Interpretation', r: 4.5, d: 'Korean-English military interpreter for the ROK Air Force.', u: ['mlo'] },
         { name: 'Military protocol', r: 4, d: 'Protocol for visiting foreign officers and Korean officials at Incheon Airport.', u: ['mlo'] }
       ] },
       { name: 'Mentoring', kids: [
-        { name: 'CAD seminars', r: 4, d: 'Weekly CATIA and SolidWorks seminars for freshmen.', u: ['sem'] },
+        { name: 'CAD seminars', r: 4, d: 'Weekly CATIA seminars for freshmen.', u: ['sem'] },
         { name: 'Circuits seminar', r: 3.5, d: 'My own seminar on circuit basics and the lessons of the 2023 season.', u: ['sem'] },
         { name: 'Team leadership', r: 3.5, d: 'Co-led the circuitry team on the 2023 racecar.', u: ['pcb23'] }
       ] },
       { name: 'Business', kids: [
-        { name: 'Business planning', r: 2, d: 'A manufacturing plan and profit model for Hearo.', u: ['hearo'] },
-        { name: 'Partnerships', r: 3, d: 'Handled partnerships for E-Safe Solutions.', u: ['esafe'] }
+        { name: 'Business planning', r: 2, d: 'A manufacturing plan and profit model for Hearo.', u: ['hearo'] }
       ] }
     ] }
   ];

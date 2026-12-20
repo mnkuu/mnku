@@ -2,18 +2,19 @@
    Every 14px cell holds a heat value that only ever cools:
      - the red dot heats the cells along its path, harder the faster it moves
      - a click (or a tap on touch screens) sends a ring of heat outward
-     - every few seconds the paper pings a small blue ring on its own
+     - (the paper no longer pings rings on its own)
    Hot cells scramble dense glyphs in signal red; as they cool they settle
    through  + x = *,  then flow strokes  - \ | /  pointing along the motion,
    then  :  and a dot in drafting blue, and vanish. Glyphs are pre-drawn
    into a small sprite atlas, so a frame is a few hundred image copies,
    and the loop sleeps whenever the field is empty.
-   Under the ink runs the sea: packets of waves that roll in from points off
-   every edge of the screen, cross it and leave, while new ones set out from
-   somewhere else. Their crests are drawn in grey  .  -  ~  and where two
-   crests meet the peak turns red. The pointer sets the water around it
-   ringing. The sea draws at most 30 frames a second, and stops while the
-   tab is hidden or a detail sheet is open. */
+   Under the ink runs the sea: water lies in the top right corner and its
+   waves wash toward the bottom left like surf on a beach. Three foam lines
+   rush forward, then slowly draw back, each a beat behind the one before.
+   Foam is drawn in grey  ~  -  over a scatter of dots for the water, and the
+   leading edge carries a few red flecks at its furthest reach. The water
+   draws back from the pointer. The sea draws at most 30 frames a second,
+   and stops while the tab is hidden or a detail sheet is open. */
 (function () {
   if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
@@ -42,7 +43,7 @@
   var dim = 1, dimTarget = 1;
   var running = false, lastT = 0, needResize = false;
   var GREY = TIERS, inkLive = false;                                /* atlas row for the sea's grey ink */
-  var waves = [], seaT = 0, lastSea = 0, stir = 0, mx = -1e4, my = -1e4;
+  var seaS = new Float32Array(0), seaP = new Float32Array(0), seaLen = 1, seaT = 0, lastSea = 0, stir = 0, mx = -1e4, my = -1e4;
 
   function modalOpen() { return document.body.classList.contains('modal-open'); }
 
@@ -104,39 +105,37 @@
     }
     var s = Math.max(8, Math.round(CELL * dpr));
     if (!atlasReady || s !== S || dpr !== oldDpr) { S = s; buildAtlas(); }
-    waves.forEach(function (w) { measureWave(w); });
+    measureSea();
   }
 
   /* ---------- the sea ---------- */
-  /* a packet of a few crests, setting out from a point off one edge of the screen */
-  function spawnWave(lead) {
-    var side = Math.floor(Math.random() * 4), far = 0.25 + Math.random() * 0.5, along = Math.random();
-    var reach = Math.max(W, H) * far;
-    var w = {
-      x: side === 0 ? -reach : side === 1 ? W + reach : along * W,
-      y: side === 2 ? -reach : side === 3 ? H + reach : along * H,
-      k: Math.PI * 2 / (70 + Math.random() * 60),  /* wavelength 70-130 px */
-      v: 70 + Math.random() * 50,                  /* px per second */
-      wid: 80 + Math.random() * 90,                /* packet half-width */
-      amp: 0.75 + Math.random() * 0.25
-    };
-    measureWave(w);
-    w.front = w.dmin - 2.5 * w.wid - (lead || 0);
-    waves.push(w);
-  }
-
-  /* distance from the wave's source to every cell, worked out once */
-  function measureWave(w) {
-    var n = cols * rows, d = new Float32Array(n), lo = Infinity, hi = 0;
+  /* each cell's place on the beach: s runs from the top right corner (open
+     water, 0) to the bottom left (shore, seaLen); p runs along the shore */
+  function measureSea() {
+    var n = cols * rows, dx = -W, dy = H, len = Math.sqrt(dx * dx + dy * dy) || 1;
+    dx /= len; dy /= len; seaLen = len;
+    seaS = new Float32Array(n); seaP = new Float32Array(n);
     for (var r = 0, i = 0; r < rows; r++) {
-      var dy = r * CELL + CELL / 2 - w.y;
+      var y = r * CELL + CELL / 2;
       for (var c = 0; c < cols; c++, i++) {
-        var dx = c * CELL + CELL / 2 - w.x, v = Math.sqrt(dx * dx + dy * dy);
-        d[i] = v; if (v < lo) lo = v; if (v > hi) hi = v;
+        var x = c * CELL + CELL / 2 - W;
+        seaS[i] = x * dx + y * dy;
+        seaP[i] = -x * dy + y * dx;
       }
     }
-    w.d = d; w.dmin = lo; w.dmax = hi;
   }
+
+  /* how far a foam line has run up the beach: a quick rush, then a slow draw-back */
+  function surge(ph) {
+    ph -= Math.floor(ph);
+    if (ph < 0.3) { var a = ph / 0.3; return 1 - (1 - a) * (1 - a); }
+    var b = (ph - 0.3) / 0.7; return 1 - b * b * (3 - 2 * b);
+  }
+
+  /* three foam lines, front to back: where each rests, how far it runs, its lag */
+  var FOAM = [{ at: 0.5, run: 0.2, lag: 0 }, { at: 0.36, run: 0.11, lag: 0.3 }, { at: 0.24, run: 0.08, lag: 0.6 }];
+  var PERIOD = 7.5;                                /* seconds per wave */
+  var edges = [0, 0, 0];
 
   function seaOn() { return !document.hidden && !modalOpen() && cols > 0; }
 
@@ -253,45 +252,46 @@
       if (rad >= q.max) ripples.splice(k, 1);
     }
 
-    /* 3. move the sea: packets travel on, finished ones are replaced from another side */
-    var sea = seaOn();
+    /* 3. move the sea: where each foam line has run to this frame */
+    var sea = seaOn() && seaS.length === cols * rows;
     if (sea) {
       seaT += dt;
-      stir *= Math.pow(0.3, dt);
-      for (k = waves.length - 1; k >= 0; k--) {
-        waves[k].front += waves[k].v * dt;
-        if (waves[k].front - 2.5 * waves[k].wid > waves[k].dmax) { waves.splice(k, 1); spawnWave(Math.random() * 400); }
-      }
+      stir *= Math.pow(0.4, dt);
+      for (k = 0; k < FOAM.length; k++) edges[k] = seaLen * (FOAM[k].at + FOAM[k].run * surge(seaT / PERIOD - FOAM[k].lag));
     }
 
     /* 4. cool every cell (dh/dt = -(0.3 + 1.05h), a little over a second
           from hot to gone) and draw the ones still warm */
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     var live = false, alpha = -1, k1 = dt * 0.3, k2 = dt * 1.05, clock = now / 75;
-    var nw = sea ? waves.length : 0, sig = 2 * 120 * 120, mr = 150;
+    var sig = 2 * 120 * 120, tick4 = (seaT * 3) | 0, reach = surge(seaT / PERIOD);
     for (var r = 0; r < rows; r++) {
       var py = Math.round(r * CELL * dpr);
       for (var c = 0, i = r * cols; c < cols; c++, i++) {
         var h = heat[i];
         if (h === 0) {
-          if (!nw) continue;
-          /* sea height here: each packet is a cosine under a bell around its front */
-          var e = 0;
-          for (var q = 0; q < nw; q++) {
-            var wv = waves[q], off = wv.d[i] - wv.front;
-            if (off > 2.5 * wv.wid || off < -2.5 * wv.wid) continue;
-            e += wv.amp * Math.cos(wv.k * off) * Math.exp(-off * off / (wv.wid * wv.wid));
-          }
-          if (stir > 0.05) {                           /* the water rings around the pointer */
+          if (!sea) continue;
+          var ps = seaP[i], ss = seaS[i];
+          if (stir > 0.05) {                           /* the water draws back from the pointer */
             var ddx = c * CELL + CELL / 2 - mx, ddy = r * CELL + CELL / 2 - my, dd = ddx * ddx + ddy * ddy;
-            if (dd < mr * mr * 4) { var dm = Math.sqrt(dd); e += stir * 0.8 * Math.cos(dm * 0.08 - seaT * 7) * Math.exp(-dd / sig); }
+            if (dd < 4 * sig) ss += stir * 70 * Math.exp(-dd / sig);
           }
-          if (e < 0.3) continue;
-          var sg = e < 0.45 ? 0 : e < 0.62 ? 2 : TILDE, red = e > 1.2;   /* red only where two crests meet */
-          var sa = red ? 0.7 : Math.min(0.5, 0.12 + (e - 0.3) * 0.6);
+          var sg = -1, sa = 0, row = GREY;
+          for (var q = 0; q < 3; q++) {
+            /* a ragged edge that wanders along the shore */
+            var d = edges[q] + 26 * Math.sin(ps * 0.011 + seaT * 0.35 + q * 2.1) + 11 * Math.sin(ps * 0.029 - seaT * 0.6 + q) - ss;
+            if (d < 0) continue;
+            if (d < 24) { sg = TILDE; sa = 0.72 - q * 0.12; if (!q && reach > 0.9 && (seed[i] & 7) === 0) row = TIERS - 1; break; }
+            if (d < 52) { sg = 2; sa = 0.48 - q * 0.08; break; }
+          }
+          if (sg < 0) {
+            /* open water behind the front line: a sparse shimmer of dots */
+            if (edges[0] - ss < 0 || ((seed[i] + tick4 * 37) & 7) !== 0) continue;
+            sg = 0; sa = 0.34;
+          }
           sa = Math.round(sa * strength * 32) / 32;
           if (sa !== alpha) { ctx.globalAlpha = sa; alpha = sa; }
-          ctx.drawImage(atlas, sg * S, (red ? TIERS - 1 : GREY) * S, S, S, Math.round(c * CELL * dpr), py, S, S);
+          ctx.drawImage(atlas, sg * S, row * S, S, S, Math.round(c * CELL * dpr), py, S, S);
           continue;
         }
         h -= k1 + k2 * h;
@@ -348,20 +348,7 @@
   /* new theme, new inks */
   new MutationObserver(buildAtlas).observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
 
-  /* the paper's own heartbeat: a soft blue ping every few seconds, centred
-     on a cell so its starburst comes out symmetric */
-  (function ping(delay) {
-    setTimeout(function () {
-      if (!document.hidden && !modalOpen() && cols) {
-        var c = Math.floor(cols * (0.08 + Math.random() * 0.84)), r = Math.floor(rows * (0.12 + Math.random() * 0.76));
-        ripple((c + 0.5) * CELL, (r + 0.5) * CELL, false);
-      }
-      ping(3800 + Math.random() * 4200);
-    }, delay);
-  })(1600);
-
   resize();
-  for (var w0 = 0; w0 < 4; w0++) spawnWave(w0 * 450);
   document.addEventListener('visibilitychange', function () { if (seaOn()) wake(); });
   new MutationObserver(function () { if (seaOn()) wake(); })
     .observe(document.body, { attributes: true, attributeFilter: ['class'] });
