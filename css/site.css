@@ -364,53 +364,7 @@ hr.title-spacer::after {
 hr.title-spacer::before { left: 0; }
 hr.title-spacer::after  { right: 0; }
 
-/* --------------------------------------------------------------------------
-   3. Scroll cue: a dimension arrow under the hero
-   -------------------------------------------------------------------------- */
-.scroll-cue {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1.2rem;
-  color: var(--ink);
-  opacity: 0.65;
-  text-decoration: none;
-  transition: opacity 200ms ease, color 200ms ease;
-}
-
-.scroll-cue:hover,
-.scroll-cue:focus-visible { opacity: 1; color: var(--accent); }
-
-.scroll-cue-label {
-  font-family: var(--font-label);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
-  padding-left: var(--track-caps);
-}
-
-.scroll-cue svg {
-  width: 14px;
-  height: 40px;
-  display: block;
-  animation: cueBob 2.2s ease-in-out infinite;
-}
-
-.scroll-cue line,
-.scroll-cue polyline {
-  stroke: currentColor;
-  stroke-width: 1.6;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-@keyframes cueBob {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(7px); }
-}
+/* 3. (Scroll cue removed) */
 
 /* --------------------------------------------------------------------------
    4. Portrait dial (hero button + about-me modal)
@@ -1692,7 +1646,7 @@ hr.title-spacer::after  { right: 0; }
 #contact { padding-bottom: 3rem; }
 
 .title-block {
-  max-width: 860px;
+  max-width: none;   /* as wide as the project rows and the skill graph */
   margin: 0 auto;
   border: 1px solid var(--rule);
   border-radius: 14px;
@@ -2174,7 +2128,6 @@ html,
 .blur-on-hover:active { transform: translateY(-2px) scale(0.985); transition-duration: 100ms; }
 .btnSwitch:active .image-container { transform: translate(-50%, -50%) scale(0.985); transition-duration: 120ms; }
 .modal .btn-close:active { transform: scale(0.9); }
-.scroll-cue:active { opacity: 1; }
 
 .modal.fade .modal-dialog {
   transform: translateY(16px) scale(0.97);

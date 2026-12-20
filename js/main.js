@@ -705,3 +705,40 @@ document.addEventListener('DOMContentLoaded', function () {
   }, { threshold: 0.5 });
   Array.prototype.forEach.call(clips, function (clip) { io.observe(clip); });
 })();
+
+/* ---------- Back button closes a sheet ----------
+   Opening a sheet adds a history entry (index.html#modalHearo), so the
+   browser's back button, or a back swipe on a phone, closes the sheet and
+   leaves the visitor where they were on the page, instead of leaving the
+   site. A link to index.html#modalHearo opens that sheet directly. */
+(function () {
+  if (!window.bootstrap || !window.history || !history.pushState) return;
+  var closingByBack = false;
+
+  document.querySelectorAll('.modal[id]').forEach(function (m) {
+    m.addEventListener('shown.bs.modal', function () {
+      if (!(history.state && history.state.sheet === m.id)) history.pushState({ sheet: m.id }, '', '#' + m.id);
+    });
+    m.addEventListener('hidden.bs.modal', function () {
+      if (closingByBack) { closingByBack = false; return; }
+      if (history.state && history.state.sheet === m.id) history.back();   /* closed with the X, Esc or a click outside */
+    });
+  });
+
+  window.addEventListener('popstate', function () {
+    var open = document.querySelector('.modal.show');
+    var want = history.state && history.state.sheet;
+    if (open && open.id !== want) {
+      closingByBack = true;
+      bootstrap.Modal.getOrCreateInstance(open).hide();
+    } else if (!open && want && document.getElementById(want)) {
+      bootstrap.Modal.getOrCreateInstance(document.getElementById(want)).show();
+    }
+  });
+
+  var linked = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (linked && linked.classList.contains('modal')) {
+    history.replaceState(null, '', location.pathname + location.search);
+    bootstrap.Modal.getOrCreateInstance(linked).show();
+  }
+})();
