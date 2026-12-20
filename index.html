@@ -262,14 +262,12 @@
     <hr class="title-spacer">
 
     <!-- ==================== RESEARCH ==================== -->
-    <!-- PROJECT PAGES. Each card links to its own page in projects/ (projects/hearo.html and so on);
-         edit a project's story there, inside its .modal-body.
-         MEDIA SLOTS. The <div class="media-slot"> boxes on those pages mark where a photo, clip or
-         figure belongs. Visitors never see them; open the page with ?draft (projects/hearo.html?draft)
-         to show them. Paths on a project page start with ../ (../media/hearo/demo.mp4). To fill one, replace the whole div with
+    <!-- MEDIA SLOTS. The <div class="media-slot"> boxes inside the detail sheets (here and in the
+         project sections) mark where a photo, clip or figure belongs. Visitors never see them;
+         open the page as index.html?draft to show them. To fill one, replace the whole div with
          a figure:
            <figure class="sheet-fig sheet-clip">
-             <video class="rounded" src="../media/..." controls muted loop playsinline preload="metadata"></video>
+             <video class="rounded" src="media/..." controls muted loop playsinline preload="metadata"></video>
              <figcaption class="fig-caption">One line on what to look at.</figcaption>
            </figure>
          For a photo or a figure, leave out sheet-clip and put
@@ -281,13 +279,13 @@
       <div class="container">
         <div class="row justify-content-center">
           <div class="col-lg-8 col-12 mb-4">
-            <a class="blur-on-hover has-dock" href="projects/deployable-gripper.html" data-location="MEKATEKA, independent research" data-date="Jan 2026 - Present">
+            <div class="blur-on-hover has-dock" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalDG" data-location="MEKATEKA, independent research" data-date="Jan 2026 - Present">
               <img loading="lazy" decoding="async" src="media/deployable-gripper/cover.webp" alt="Deployable agri-gripper" width="665" height="376">
               <div class="overlay-text"><span class="tag-row"><span class="tag">Robotics</span><span class="tag">Deployable Structures</span><span class="tag">CAD</span><span class="tag">3D Printing</span></span>Deployable Agri-Gripper</div>
-            </a>
+            </div>
             <!-- Output dock: what this project has produced, tucked under its card.
                  One <li class="pub-item"> per output; give its status is-open while it is still in progress.
-                 An <a class="pub-photo"> after an output's name links to a page of photos (see projects/ksme-2026.html). -->
+                 A <button class="pub-photo"> after an output's name opens photos of it (see #modalKSME). -->
             <div class="pub-dock" role="group" aria-label="Outputs of the Deployable Agri-Gripper project">
               <div class="pub-dock-head">
                 <span class="pub-dock-title">Outputs</span>
@@ -306,7 +304,7 @@
                 </li>
                 <li class="pub-item">
                   <span class="pub-kind">Talk</span>
-                  <span class="pub-body">KSME Annual Conference 2026<a class="pub-photo" href="projects/ksme-2026.html" aria-label="See photos from the KSME talk" title="See photos from the talk"><i class="bi bi-image" aria-hidden="true"></i></a><span class="pub-meta">Jeju ICC, Nov 11, 2026</span></span>
+                  <span class="pub-body">KSME Annual Conference 2026<button type="button" class="pub-photo" data-bs-toggle="modal" data-bs-target="#modalKSME" aria-label="See photos from the KSME talk" title="See photos from the talk"><i class="bi bi-image" aria-hidden="true"></i></button><span class="pub-meta">Jeju ICC, Nov 11, 2026</span></span>
                   <span class="pub-status">Oral Presentation</span>
                 </li>
               </ul>
@@ -315,10 +313,111 @@
         </div>
         <div class="row justify-content-center">
           <div class="col-lg-8 col-12 mb-4">
-            <a class="blur-on-hover" href="projects/self-driving-lab.html" data-location="MEKATEKA, nationally funded project" data-date="Jun 2026 - Present">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalABLE" data-location="MEKATEKA, nationally funded project" data-date="Jun 2026 - Present">
               <img loading="lazy" decoding="async" src="media/self-driving-lab/cover.webp" alt="Self-driving lab hardware" width="1206" height="669">
               <div class="overlay-text"><span class="tag-row"><span class="tag">Robotics</span><span class="tag">Lab Automation</span><span class="tag">Gripper Design</span></span>Self-Driving Lab</div>
-            </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Research modals. Both sheets share one format: a lede, then short labelled parts
+           (<h6 class="sheet-h">) with a paragraph or two each, and media between them. -->
+      <!-- Agri-gripper sheet. The numbers come from the manuscript abstract and the KSME deck as of
+           Nov 2026: check them against the final paper before publishing (the opening is quoted as
+           about 150 mm here; earlier drafts said 138.6 mm). -->
+      <div class="modal fade" id="modalDG" tabindex="-1" aria-labelledby="modalDGLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modalDGLabel">Deployable Agri-Gripper</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p class="sheet-lede">A 3D-printed robot end-effector for harvesting produce without bruising it. It opens to about 150 mm, closes down to 5 mm, and wraps around the fruit from three sides using a single linear actuator.</p>
+
+              <h6 class="sheet-h">How it works</h6>
+              <p>It works like a bird's talon: no careful aiming, it just closes from every side at once. Three scissor linkages, set 120&#176; apart, are driven by one small linear actuator, and the only thing that touches the fruit is a soft silicone strip lining each arm. Because it closes from all sides, it pulls the fruit to the center even when the robot's aim is off.</p>
+              <div class="row g-3 justify-content-center sheet-figs">
+                <figure class="col-md-6 sheet-fig">
+                  <img loading="lazy" decoding="async" src="media/deployable-gripper/open.webp" class="rounded w-100" alt="Deployable gripper, open" width="1600" height="1067">
+                  <figcaption class="fig-caption">Wide open: about 150 mm across.</figcaption>
+                </figure>
+                <figure class="col-md-6 sheet-fig">
+                  <img loading="lazy" decoding="async" src="media/deployable-gripper/closed.webp" class="rounded w-100" alt="Deployable gripper, closed" width="1600" height="1067">
+                  <figcaption class="fig-caption">Fully closed: down to 5 mm. Same gripper, same linear actuator.</figcaption>
+                </figure>
+              </div>
+
+              <h6 class="sheet-h">One number to resize it</h6>
+              <p>My main contribution is the gripper's data-driven reparameterization process. The ratio between the two halves of each scissor linkage decides how wide the gripper opens, and that relationship fits in one closed-form curve. To fit a new crop, you look up the size distribution, read the aperture of the gripper off the curve, change the parameter in the CAD model, and print. No molds, no tooling, and a finished gripper in under a day.</p>
+              
+              <h6 class="sheet-h">Results, and what's next</h6>
+              <p>In testing, each strip applied a grip force of at most 4.16 N, below the damage thresholds reported for our target crops, while the grip held against a 19.4 N pull. The area where an off-center grasp still works is up to 8.9 times that of a commercial parallel gripper, and in an orchard trial with no camera feedback it picked a peach with no visible damage. The paper is under review, a Korean patent is pending, and next I want to take the same scissor-linkage ideas toward wider applications, like deployable space structures and biomedical stents.</p>
+              <!-- The clip plays by itself while it is on screen (script: "Clips in detail sheets").
+                   To move it, move this whole <figure>. -->
+              <figure class="sheet-fig sheet-clip">
+                <video class="rounded" src="media/deployable-gripper/demo.mp4" controls muted loop playsinline preload="metadata" aria-label="Video of the deployable gripper in action"></video>
+                <figcaption class="fig-caption">The gripper in action.</figcaption>
+              </figure>
+              <p class="sheet-links"><a class="pub-btn" href="https://drive.google.com/file/d/1-P-cxjxBw9ptroi5lK6ZzIkiCHFYMHXt/view?usp=sharing" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Read the preprint</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Photos from the KSME talk, opened by the picture button in the gripper's output dock.
+           The .sheet-row lines its photos up at one height; add another <figure> to add a photo. -->
+      <div class="modal fade" id="modalKSME" tabindex="-1" aria-labelledby="modalKSMELabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modalKSMELabel">KSME Annual Conference 2026</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <div class="sheet-row">
+                <figure class="sheet-fig">
+                  <img loading="lazy" decoding="async" src="media/ksme-2026/slide.webp" class="rounded w-100" alt="RMC presenting at the KSME Annual Conference 2026" width="1600" height="866">
+                  <figcaption class="fig-caption">Presenting the gripper at Jeju ICC, Nov 11, 2026.</figcaption>
+                </figure>
+                <figure class="sheet-fig">
+                  <img loading="lazy" decoding="async" src="media/ksme-2026/talk.webp" class="rounded w-100" alt="RMC at the KSME Annual Conference 2026" width="1440" height="1080">
+                  <figcaption class="fig-caption">First rodeo</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Self-driving lab sheet, kept general on purpose. Before adding detail or media, check
+           with your PI what is cleared to show: this is a funded project with partners. -->
+      <div class="modal fade" id="modalABLE" tabindex="-1" aria-labelledby="modalABLELabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modalABLELabel">Self-Driving Lab</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p class="sheet-lede">I design the hardware a robot arm needs to run automated bio-engineering experiments. Multifunctional end-effectors so the robot can do the handling a person normally would.</p>
+
+              <h6 class="sheet-h">What's a self-driving lab?</h6>
+              <p>Pretty much what it sounds like. Robots run the experiments, software looks at the results and decides what to try next, and the loop keeps going while everyone is idle.</p>
+              <p>The software gets most of the attention, but a lot of what holds these labs back is plain mechanical. A person picks something up, uses a tool and clicks a part into place without thinking about it. A robot arm needs every one of those moves designed for it.</p>
+             
+              <h6 class="sheet-h">What I work on</h6>
+              <p>My main job is the robot's hand: a multi-functional gripper that can do more than one job without stopping to swap tools. Every tool change costs time and is one more thing that can go wrong, so the fewer the better.</p>
+              <p>I also design the parts around it, so that equipment someone would normally set up by hand can be installed and removed by the robot itself. For example, 96-well plates and spin coater lids.</p>
+                           <figure class="sheet-fig sheet-clip">
+                <video class="rounded" src="media/self-driving-lab/demo.mp4" controls muted loop playsinline preload="metadata" aria-label="Prototype of the SDL gripper using VLA to pick and place a well plate to its designated location"></video>
+                <figcaption class="fig-caption">SDL gripper using VLA to pick and place a well plate to its designated location</figcaption>
+              </figure>
+              <h6 class="sheet-h">What I'm learning</h6>
+              <p>While designing the end-effector, I'm learning how to manipulate the robot arm it's attached to using VLA.</p>
+              <p>More details will go up here as the project moves along!.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -326,7 +425,7 @@
 
     <hr class="title-spacer">
 
-    <!-- ==================== SELECTED PROJECTS (cards; each opens its page in projects/) ==================== -->
+    <!-- ==================== SELECTED PROJECTS (cards + their modals) ==================== -->
     <section id="projects" class="pt-3">
       <div class="text-center">
         <h2 class="display-6 section-heading">selected projects</h2>
@@ -336,16 +435,71 @@
       <div class="container">
         <div class="row">
           <div class="col-md-6 col-12 mb-4">
-            <a class="blur-on-hover" href="projects/hearo.html" data-location="Korea Economic Daily HQ" data-date="Mar 2024 - Jul 2024">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalHearo" data-location="Korea Economic Daily HQ" data-date="Mar 2024 - Jul 2024">
               <img loading="lazy" decoding="async" src="media/hearo/cover.webp" alt="Hearo wearable bracelet" width="1600" height="838">
               <div class="overlay-text"><span class="tag-row"><span class="tag">Startup</span><span class="tag">CAD</span><span class="tag">Pitching</span></span>ROKAF National Startup Competition</div>
-            </a>
+            </div>
           </div>
           <div class="col-md-6 col-12 mb-4">
-            <a class="blur-on-hover" href="projects/mlo.html" data-location="Incheon International Airport" data-date="Jan 2024 - Oct 2025">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalMLO" data-location="Incheon International Airport" data-date="Jan 2024 - Oct 2025">
               <img loading="lazy" decoding="async" src="media/mlo/cover.webp" alt="Military Liaison Office" width="1600" height="1600">
               <div class="overlay-text"><span class="tag-row"><span class="tag">Interpretation</span><span class="tag">Protocol</span></span>Military Liaison Office</div>
-            </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 1 modals -->
+      <div class="modal fade" id="modalHearo" tabindex="-1" aria-labelledby="modalHearoLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modalHearoLabel">Hearo</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p>Hearo is a concept for a bracelet that helps deaf and hard-of-hearing people catch the sounds that matter. We came up with it for the Republic of Korea Air Force (ROKAF) National Startup Competition (공군창업경진대회), as a team of active-duty airmen.</p>
+              <p>The idea came from our own lives. During noisy activities like shooting practice, it's hard to hear anyone calling you, and we wanted a fix. Hearo uses an Arduino Nano BLE Sense, which has a microphone built in, running a custom sound-recognition AI we set up to pick out specific sounds, like the wearer's name. When it hears one, the bracelet vibrates and shows which direction the sound came from.</p>
+              <div class="media-slot" data-kind="Video"><strong>HRO-1: The demo</strong><span>The Arduino picking up a name and buzzing, even as a rough phone clip. It turns &#8220;concept&#8221; into &#8220;we got it working&#8221;.</span><code>media/hearo/demo.mp4</code></div>
+              <p>Being in the military shaped the whole project. We had limited internet, hardly any materials, and only our evening free time. So we didn't chase a polished prototype. We put the effort where it could count: getting the sound recognition to work, a realistic manufacturing plan, and a profit model, including the government policies and subsidies that could support it down the road.</p>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/hearo/cad.webp" class="rounded" alt="Hearo bracelet CAD model" width="500" height="425">
+                <figcaption class="fig-caption">A CAD model of the bracelet, made under limited conditions</figcaption>
+              </figure>
+              <p>We wrote a business plan and pitched it to a panel of judges, who liked the approach and where it could go. We made the top 13 teams and were invited to the award ceremony at &#8220;The Korea Economic Daily (한국경제신문사)&#8221; headquarters in Seoul.</p>
+              <div class="row g-3 justify-content-center sheet-figs">
+                <figure class="col-md-6 sheet-fig">
+                  <img loading="lazy" decoding="async" src="media/hearo/news.webp" class="rounded w-100" alt="Online news coverage of the ceremony" width="696" height="677">
+                  <figcaption class="fig-caption">A screenshot of South Korea's online news on the day of the ceremony.</figcaption>
+                </figure>
+                <figure class="col-md-6 sheet-fig">
+                  <img loading="lazy" decoding="async" src="media/hearo/award.webp" class="rounded" alt="Award ceremony" width="400" height="533">
+                  <figcaption class="fig-caption">We placed in 10th out of 441 teams and were awarded Honorable Mention (장려상). That's me when I was an Airman First Class (일등병).</figcaption>
+                </figure>
+              </div>
+              <p>It was my first taste of building something as a business and not only as a gadget: who makes it, what it costs, and who pays for it. It also showed me how much you can get done with a microcontroller and your evenings.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal fade" id="modalMLO" tabindex="-1" aria-labelledby="modalMLOLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modalMLOLabel">Military Liaison Office</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p>For my Korean military service, I decided to put my English skills to good use. I applied for the Korean-English military interpreter (어학병) enlistment program for the Republic of Korea Air Force.</p>
+              <p>After a translation and interpretation test as well as a series of interviews, I was officially recruited as an airman starting January of 2024. After basic training, I was stationed at one of the biggest international airports on the globe, Incheon International Airport (ICN).</p>
+              <p>My main role was to assist the Chief of Military Protocol when high-ranking foreign military officials required English translation aid and protocol. I also conducted protocol for Korean officials on their way to and from their business trips. Spending my time here, I experienced international diplomacy firsthand and had the honor of making countless precious memories talking to diplomats and generals coming to Korea from across the world.</p>
+              <p>P.S. Spending about a year and a half inside an airport, it feels like you're Tom Hanks from the movie 'The Terminal' (2004).</p>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/mlo/sunset.webp" class="rounded" alt="Sunset at Incheon International Airport" width="500" height="375">
+                <figcaption class="fig-caption">The beautiful sunset of ICN Airport</figcaption>
+              </figure>
+            </div>
           </div>
         </div>
       </div>
@@ -354,16 +508,95 @@
       <div class="container">
         <div class="row">
           <div class="col-md-6 col-12 mb-4">
-            <a class="blur-on-hover" href="projects/brachiation.html" data-location="Korea University" data-date="Jul 2023 - Dec 2023">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalJGS" data-location="Korea University" data-date="Jul 2023 - Dec 2023">
               <img loading="lazy" decoding="async" src="media/brachiation/cover.webp" alt="Two-handed brachiating robot" width="1093" height="748">
               <div class="overlay-text"><span class="tag-row"><span class="tag">C++</span><span class="tag">Mechanism Design</span></span>Two-handed Brachiating Robot</div>
-            </a>
+            </div>
           </div>
           <div class="col-md-6 col-12 mb-4">
-            <a class="blur-on-hover" href="projects/eoul23-pcb.html" data-location="Korea University" data-date="Dec 2022 - Sep 2023">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modal23EoulPCB" data-location="Korea University" data-date="Dec 2022 - Sep 2023">
               <img loading="lazy" decoding="async" src="media/eoul23-pcb/cover.webp" alt="2023 E-Formula racecar PCBs" width="1140" height="800">
               <div class="overlay-text"><span class="tag-row"><span class="tag">PCB Design</span><span class="tag">Soldering</span><span class="tag">Formula Student</span></span>2023 E-Formula Racecar &#8212; PCB</div>
-            </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2 modals -->
+      <div class="modal fade" id="modalJGS" tabindex="-1" aria-labelledby="modalJGSLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modalJGSLabel">Brachiating Robot</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p>For my MECH300 class, my team and I were assigned to design and build a robot that could cross a jungle gym with sporadically missing bars. It was my first time building a machine without any guidance, so I immediately knew it was going to be a challenging task.</p>
+              <p>Brachiation is a form of transportation for apes; think of Tarzan swinging from branch to branch, one arm after the other. Thinking that this was the most efficient way of traversing a jungle gym, I came up with a moving mechanism and persuaded my fellow teammates.</p>
+              <p>My team and I decided to make the body and grippers out of lightweight acrylic and Arduino with servo motors for the powertrain mechanism. I designed the powertrain and gearbox so that a minimum amount of motors and gears were used to reduce weight and prevent gear slip. Using Excel, my team and I made a simple program that visualized each motor's angular displacement and grip strength.</p>
+              <div class="media-slot" data-kind="Render"><strong>BR-1: The mechanism</strong><span>CAD or an exploded view of the gearbox and grippers, so the reader can see how the swing works before the numbers.</span><code>media/brachiation/cad.png</code></div>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/brachiation/excel.webp" class="rounded" alt="Powertrain calculations in Excel" width="800" height="353">
+                <figcaption class="fig-caption">Powertrain calculations visualized in Excel.</figcaption>
+              </figure>
+              <p>With my knowledge of C++ and Arduino, I used a motor controller to control each motor's precise movement for each phase of brachiation. I also designed and arranged the circuitry as symmetrically as possible so that there was no unnecessary shear force while the robot progressed.</p>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/brachiation/code.webp" class="rounded" alt="Servo motor C++ code" width="400" height="508">
+                <figcaption class="fig-caption">Servo motor C++ code</figcaption>
+              </figure>
+              <p>After four months of brainstorming and building, our team was able to get the shortest crossing time out of all of the competing teams.</p>
+              <div class="row g-3 justify-content-center sheet-figs">
+                <figure class="col-md-6 sheet-fig">
+                  <video class="rounded w-100" src="media/brachiation/test-drive.mp4" poster="media/brachiation/test-drive-poster.jpg" width="400" height="711" controls muted loop playsinline preload="none" aria-label="Brachiation test drive"></video>
+                  <figcaption class="fig-caption">Brachiation test drive.</figcaption>
+                </figure>
+                <figure class="col-md-6 sheet-fig">
+                  <img loading="lazy" decoding="async" src="media/brachiation/award.webp" class="rounded w-100" alt="Brachiating robot award ceremony" width="1200" height="1600">
+                  <figcaption class="fig-caption">Final product and award (최우수상, 1st place)</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal fade" id="modal23EoulPCB" tabindex="-1" aria-labelledby="modal23EoulPCBLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modal23EoulPCBLabel">2023 Eoulsure E-Formula Racecar &#8212; PCB</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p>As part of Eoulsure (어울수레), Korea University's Formula Student racing team, I spent the 2023 season on our E-Formula racecar's electrical systems. For the electrical safety examination, my teammate (YDS) and I designed and built a set of custom PCB panels.</p>
+              <p>The main one was the RTDS (Ready to Drive Sound) circuit. It takes the signals from the brake sensor and the activation button and sets off a loud alarm, so everyone nearby knows the car is ready to move. Simple on paper, but choosing the parts and laying out the board so those signals come through reliably took a lot of care. We assembled and tested every panel ourselves.</p>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/eoul23-pcb/parts.webp" class="rounded" alt="PCB panels with their parts" width="400" height="533">
+                <figcaption class="fig-caption">PCB panels with their corresponding parts</figcaption>
+              </figure>
+              <div class="media-slot" data-kind="Figure"><strong>PCB-1: The schematic</strong><span>The RTDS schematic or board layout exported from EasyEDA. A reviewer wants to see the circuit, not only the finished board.</span><code>media/eoul23-pcb/rtds-schematic.png</code></div>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/eoul23-pcb/tsal-pcb.webp" class="rounded" alt="TSAL PCB panel" width="600" height="267">
+                <figcaption class="fig-caption">TSAL panel</figcaption>
+              </figure>
+              <!-- TODO(verify): reworded. The old text said the TSAL shows the car is "ready to drive";
+                   by the usual Formula Student rules it shows the high-voltage system is active. Check KSAE's wording. -->
+              <p>The board above is for the TSAL (Tractive System Active Light), the warning light that tells everyone around the car that the high-voltage system is live. It's connected to the motor controller and the battery management system.</p>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/eoul23-pcb/tsal.webp" class="rounded" alt="TSAL light in action" width="400" height="532">
+                <figcaption class="fig-caption">TSAL light in action</figcaption>
+              </figure>
+              <p>We built plenty of other PCBs too, mostly by trial and error: make one, find out it doesn't meet the safety regulations, go back to square one. We gave it everything and made it to the KSAE competition, but a group of undergraduates building an electric car with no electrical engineers and no professional guidance has its limits, and we didn't pass the safety inspection. Still, it felt like the work had paid off when our successors passed the electrical safety examination in 2024.</p>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/eoul23-pcb/solder.webp" class="rounded" alt="Soldering a PCB" width="400" height="533">
+                <figcaption class="fig-caption">Soldering skills increased exponentially.</figcaption>
+              </figure>
+              <figure class="sheet-fig">
+                <video class="rounded w-100" src="media/eoul23-pcb/final-run.mp4" poster="media/eoul23-pcb/final-run-poster.jpg" width="400" height="225" controls muted loop playsinline preload="none" aria-label="The car running in 2024"></video>
+                <figcaption class="fig-caption">Our car finally running in 2024 (30-second clip).</figcaption>
+              </figure>
+              <p>The lesson that stuck with me: even the smallest component needs countless hours of attention and feedback before it earns its place in the machine. And the joy of finally watching your thought move from idea to paper and then from paper to reality feels like nothing else in this world.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -372,16 +605,79 @@
       <div class="container">
         <div class="row">
           <div class="col-md-6 col-12 mb-4">
-            <a class="blur-on-hover" href="projects/eoul23-battery-box.html" data-location="Korea University" data-date="Dec 2022 - Sep 2023">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modal23EoulBB" data-location="Korea University" data-date="Dec 2022 - Sep 2023">
               <img loading="lazy" decoding="async" src="media/eoul23-battery-box/cover.webp" alt="2023 E-Formula racecar battery box" width="1200" height="1600">
               <div class="overlay-text"><span class="tag-row"><span class="tag">Battery Systems</span><span class="tag">Formula Student</span></span>2023 E-Formula Racecar &#8212; Battery Box</div>
-            </a>
+            </div>
           </div>
           <div class="col-md-6 col-12 mb-4">
-            <a class="blur-on-hover" href="projects/eoul22.html" data-location="Korea University" data-date="Mar 2022 - Sep 2022">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modal22Eoul" data-location="Korea University" data-date="Mar 2022 - Sep 2022">
               <img loading="lazy" decoding="async" src="media/eoul22/cover.webp" alt="2022 E-Formula racecar" width="1600" height="1200">
               <div class="overlay-text"><span class="tag-row"><span class="tag">Fabrication</span><span class="tag">Formula Student</span></span>2022 E-Formula Racecar</div>
-            </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3 modals -->
+      <div class="modal fade" id="modal23EoulBB" tabindex="-1" aria-labelledby="modal23EoulBBLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modal23EoulBBLabel">2023 Eoulsure E-Formula Racecar &#8212; Battery Box</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p>Around the winter break of 2022, our club's seniors graduated, the juniors turned their attention to the job market, and running Eoulsure, Korea University's Formula Student racing team, landed in the hands of us sophomores.</p>
+              <p>We took last year's (2022) racecar apart piece by piece, spent the winter break in study sessions, and then started designing the 2023 car. I wanted to learn something outside our school's standard M.E. curriculum, so I joined the powertrain team. Our job was to get power from the battery system to the motor, and to build the safety mechanisms that run through the whole vehicle. That threw me into high- and low-voltage electrical systems, battery management, and safety protocols, none of which a mechanical engineering student normally gets to touch.</p>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/eoul23-battery-box/dissect.webp" class="rounded" alt="Dissecting the previous battery box" width="400" height="533">
+                <figcaption class="fig-caption">Our team dissecting the previous year's battery box.</figcaption>
+              </figure>
+              <p>For the battery box itself, I took part in the build and used CATIA to arrange the components so that everything fit in the space we had and the heat had somewhere to go. Racecars shake a lot, so I also designed and 3D-printed custom holsters for the parts inside the box, to keep the sensitive circuitry from rattling loose over a race.</p>
+              <div class="media-slot" data-kind="Render"><strong>BB-1: The layout</strong><span>A CATIA screenshot of the battery box with the components placed. This is the engineering in this project, so show it.</span><code>media/eoul23-battery-box/catia.png</code></div>
+              <div class="media-slot" data-kind="Photo"><strong>BB-2: The printed holsters</strong><span>One of the 3D-printed holsters, in your hand or installed in the box.</span><code>media/eoul23-battery-box/holster.jpg</code></div>
+              <figure class="sheet-fig">
+                <video class="rounded" src="media/eoul23-battery-box/motor-test.mp4" poster="media/eoul23-battery-box/motor-test-poster.jpg" width="400" height="711" controls muted loop playsinline preload="none" aria-label="Test driving the main motor"></video>
+                <figcaption class="fig-caption">Test driving the main motor.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal fade" id="modal22Eoul" tabindex="-1" aria-labelledby="modal22EoulLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modal22EoulLabel">My Introduction to Formula Racing</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p>During my freshman year I wanted to join a club. A club where I could experience the engineering process in the flesh (and also drink beer). "Eoulsure" was the perfect fit for that mission. Eoulsure in Korean is a compound word Eoul (어울) meaning ‘getting along with’ and sure (수레, pronounced soo-re) meaning ‘wagon’ or ‘car’. As you can tell from the name, Eoulsure is a club where people interested in automobiles come together to compete in the annual Korean Student Formula Grand Prix.</p>
+              <p>We competed in the E-Formula division where the car runs on lithium batteries and a motor instead of a conventional combustion engine. E-Formula cars are generally considered more challenging than regular formula and baja cars, as there are far more safety regulations and systems that need to be implemented in the car. 2022 was the first year Eoulsure competed in E-Formula, starting from square one with no knowledge of making an electric car.</p>
+              <p>At the start of the semester, freshmen like me were not used to heavy-duty tools like grinders, welders, and drills, so we were taught how to use each tool along with its safety precautions.</p>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/eoul22/safe.webp" class="rounded" alt="Welding safety seminar" width="500" height="375">
+                <figcaption class="fig-caption">Me (in the blue hoodie) learning how to weld.</figcaption>
+              </figure>
+              <p>Summer break was when the actual building began, sophomores and juniors did the design process while we freshmen were stuck out in the garage under the scorching sun, cutting pipes and pieces of metal.</p>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/eoul22/grinder.webp" class="rounded" alt="Grinding metal" width="300" height="400">
+                <figcaption class="fig-caption">Grinder sparks often burn a hole in your shirt, so you need to be careful.</figcaption>
+              </figure>
+              <p>We went to Gunsan (군산) with our car to compete on the track. Although the process was hard (dealing with the heat was even harder), I felt fulfilled seeing my contribution in the final product. By observing over their shoulders, I learned a lot from my upperclassmen; I was glad I had chosen engineering as my career.</p>
+              <div class="row g-3 justify-content-center sheet-figs">
+                <figure class="col-md-3 sheet-fig">
+                  <img loading="lazy" decoding="async" src="media/eoul22/baja.webp" class="rounded" alt="Eoulsure racecar" width="300" height="400">
+                  <figcaption class="fig-caption">Racecars are cool.</figcaption>
+                </figure>
+                <figure class="col-md-6 sheet-fig">
+                  <img loading="lazy" decoding="async" src="media/eoul22/garage.webp" class="rounded w-100" alt="Overnight work in the garage" width="1440" height="1080">
+                  <figcaption class="fig-caption">In order to meet the deadline, overnight construction is inevitable.</figcaption>
+                </figure>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -389,7 +685,7 @@
 
     <hr class="title-spacer">
 
-    <!-- ==================== MINI PROJECTS (cards; each opens its page in projects/) ==================== -->
+    <!-- ==================== MINI PROJECTS (cards + their modals) ==================== -->
     <section id="mini-projects" class="pt-3">
       <div class="text-center">
         <h2 class="display-6 section-heading">mini projects</h2>
@@ -397,22 +693,97 @@
       <div class="container">
         <div class="row justify-content-center">
           <div class="col-lg-4 col-md-6 col-12 mb-4">
-            <a class="blur-on-hover" href="projects/esafe.html" data-location="Korea University" data-date="Sep 2025 - Feb 2026">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalESafe" data-location="Korea University" data-date="Sep 2025 - Feb 2026">
               <img loading="lazy" decoding="async" src="media/esafe/cover.webp" alt="E-Safe Solutions IMSDC safety module" width="1600" height="1109">
               <div class="overlay-text"><span class="tag-row"><span class="tag">PCB Design</span><span class="tag">Functional Safety</span><span class="tag">Startup</span></span>E-Safe Solutions</div>
-            </a>
+            </div>
           </div>
           <div class="col-lg-4 col-md-6 col-12 mb-4">
-            <a class="blur-on-hover" href="projects/website.html" data-location="Personal project" data-date="Feb 2025 - Mar 2025">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalWeb" data-location="Personal project" data-date="Feb 2025 - Mar 2025">
               <img loading="lazy" decoding="async" src="media/mini-projects/website-cover.webp" alt="Personal website" width="666" height="326">
               <div class="overlay-text"><span class="tag-row"><span class="tag">HTML/CSS</span><span class="tag">JavaScript</span></span>Making my own Website</div>
-            </a>
+            </div>
           </div>
           <div class="col-lg-4 col-md-6 col-12 mb-4">
-            <a class="blur-on-hover" href="projects/eoul-seminars.html" data-location="Korea University" data-date="Mar 2023 - Dec 2023">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modaleoulmini" data-location="Korea University" data-date="Mar 2023 - Dec 2023">
               <img loading="lazy" decoding="async" src="media/mini-projects/eoul-cover.webp" alt="E-Formula team seminars" width="1080" height="1440">
               <div class="overlay-text"><span class="tag-row"><span class="tag">CATIA</span><span class="tag">SolidWorks</span><span class="tag">Teaching</span></span>E-Formula Team Seminars</div>
-            </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini project modals -->
+      <div class="modal fade" id="modalESafe" tabindex="-1" aria-labelledby="modalESafeLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modalESafeLabel">E-Safe Solutions &#8212; High-Voltage DC Safety Modules</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p>E-Safe Solutions (이세이프솔루션즈) is a Korea University startup club founded by Eoulsure members. Building E-Formula racecars taught us high-voltage safety the hard way: BMS, IMD, BSPD, and TSAL circuits. We wanted to turn that know-how into a product.</p>
+              <p>The product is a set of pre-verified high-voltage DC shutdown-circuit modules, sold together with electrical-safety consulting. The point is that a small lab or hardware startup can pass electrical safety certification without designing every protection circuit from scratch.</p>
+              <p>After an idea pitching presentation, the team was awarded Korea University's startup funding to build a working prototype, and combined its BMS, insulation-monitoring (IMD), and deadman-switch designs into one module, the IMSDC (Integrated Monitor and Shutdown Circuitry). I joined in September 2025 with hands-on circuit-design experience from Formula racing. I worked on the safety modules and handled the team's partnerships.</p>
+              <div class="media-slot" data-kind="Photo"><strong>ES-1: The module</strong><span>The IMSDC prototype board, or a block diagram of what goes in and what it shuts down.</span><code>media/esafe/imsdc.jpg</code></div>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/esafe/slide.webp" class="rounded" alt="E-Safe Solutions pitch slide" width="500" height="280">
+                <figcaption class="fig-caption">A slide we used in the pitching presentation.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal fade" id="modalWeb" tabindex="-1" aria-labelledby="modalWebLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modalWebLabel">Forging my own website from scratch</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p>As a corporal in the Air Force, I had nothing to do during my free time. Of course there was always going to the gym, playing video games with my mates, but none of that was fulfilling to the mind. After deep consideration of how to spend my time, I decided to study the basics of HTML. 'Cause why not? I had nothing else to do anyway.</p>
+              <p>After experimenting with some HTML and CSS, I naturally wanted to make my own website. Rather than explaining my projects to every new person I meet, I thought it would be a good way to introduce myself and my projects in a more orderly fashion.<br>Learning Bootstrap helped me a lot in organizing code and adding effects.<br>After a certain point I started building it with AI, because it's much more efficient.<br>This website is the result of my HTML learning journey. I hope you enjoy reading.</p>
+              <p>P.S. I'm still learning so please mind the bugs!!</p>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/mini-projects/website-early.webp" class="rounded" alt="An early version of this website" width="700" height="525">
+                <figcaption class="fig-caption">Learning HTML the hard way: the early stages of my website.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal fade" id="modaleoulmini" tabindex="-1" aria-labelledby="modaleoulminiLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modaleoulminiLabel">Camaraderie in Formula Racing</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p>The moment I became a sophomore member of Eoulsure, Korea University's Formula Student racing team, I had a batch of freshmen who were eager to learn but had no idea where to start. We remembered being exactly that lost, so many of us senior members held weekly or monthly seminars to pass down what we had learned on the team.</p>
+              <p>Traditionally, the team held just one seminar: power tools, in the spring, to get freshmen ready for the heavy-duty work of summer. But as the team grew and took on more kinds of projects, we opened more specialized ones for different interests: CAD, electrical circuits, racecar dynamics, and so on. We also invited KUME alumni working in the automobile industry, at places like &#8220;Hyundai&#8221;, &#8220;Alpine Formula One Team&#8221;, and &#8220;KAI&#8221;, to give advice from an expert's point of view.</p>
+              <p>The seminars got freshmen used to the technical skills you need to build a racecar, and they did something for the team too. Sharing what we knew, across years, made it a place where anyone could ask anyone.</p>
+              <p>I helped the Chassis team run weekly CAD seminars, teaching freshmen the basics of CATIA and SolidWorks. By the end of the summer they were 3D printing basic switch boxes and fasteners.<br>I also held my own seminar on electrical circuitry, sharing what I should've done from the start and the hardships I went through along the way (2023 Grand Prix).</p>
+              <p>The hope is that when it's their turn to build a race car, they start a few steps ahead of where we did.</p>
+              <p>The pictures below are from some of the seminars I took part in as a sophomore mentor.</p>
+              <div class="row g-3 justify-content-center sheet-figs">
+                <figure class="col-md-5 sheet-fig">
+                  <img loading="lazy" decoding="async" src="media/mini-projects/cad-seminar.webp" class="rounded w-100" alt="CAD seminar with freshmen" width="1600" height="1200">
+                  <figcaption class="fig-caption">CAD seminar with freshmen</figcaption>
+                </figure>
+                <figure class="col-md-5 sheet-fig">
+                  <img loading="lazy" decoding="async" src="media/mini-projects/power-tools.webp" class="rounded w-100" alt="Power tools seminar" width="565" height="424">
+                  <figcaption class="fig-caption">Teaching how to use the drill with my back against the camera.</figcaption>
+                </figure>
+                <figure class="col-md-5 sheet-fig">
+                  <img loading="lazy" decoding="async" src="media/mini-projects/seminar.webp" class="rounded w-100" alt="Circuit basics seminar slides" width="1600" height="803">
+                  <figcaption class="fig-caption">The slides I used to teach circuit basics and my personal experiences.</figcaption>
+                </figure>
+              </div>
+            </div>
           </div>
         </div>
       </div>
