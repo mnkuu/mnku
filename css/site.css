@@ -2193,19 +2193,8 @@ hr.title-spacer.rule-wait.is-in { transform: none; }
   pointer-events: none;
 }
 
-/* Sea field (js/sea-field.js): drafting-blue swell lines under the ink field.
-   They roll on their own and bulge and ripple around the pointer. */
-.sea-field {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
 @media print {
-  .ink-field, .sea-field { display: none; }
+  .ink-field { display: none; }
 }
 
 /* --------------------------------------------------------------------------

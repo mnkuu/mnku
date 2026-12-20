@@ -7,7 +7,13 @@
    through  + x = *,  then flow strokes  - \ | /  pointing along the motion,
    then  :  and a dot in drafting blue, and vanish. Glyphs are pre-drawn
    into a small sprite atlas, so a frame is a few hundred image copies,
-   and the loop sleeps whenever the field is empty. */
+   and the loop sleeps whenever the field is empty.
+   Under the ink runs the sea: packets of waves that roll in from points off
+   every edge of the screen, cross it and leave, while new ones set out from
+   somewhere else. Their crests are drawn in grey  .  -  ~  and where two
+   crests meet the peak turns red. The pointer sets the water around it
+   ringing. The sea draws at most 30 frames a second, and stops while the
+   tab is hidden or a detail sheet is open. */
 (function () {
   if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
@@ -21,7 +27,8 @@
   var CELL = 14;                                   /* px per glyph cell */
   /* atlas columns: 0 dot, 1 colon, 2-5 flow  - \ | /  (6 = no direction),
      7-10 warm  + x = *,  11-18 hot scramble */
-  var GLYPHS = ['\u00b7', ':', '-', '\\', '|', '/', '+', '+', 'x', '=', '*', '#', '@', '%', '&', '$', '8', '0', '?'];
+  var GLYPHS = ['\u00b7', ':', '-', '\\', '|', '/', '+', '+', 'x', '=', '*', '#', '@', '%', '&', '$', '8', '0', '?', '~'];
+  var TILDE = 19;                                  /* the sea's crest glyph */
   var TIERS = 6;                                   /* color steps, drafting blue to signal red */
   var READING = 'p, li';                           /* text blocks get a gentler wake */
 
@@ -34,6 +41,8 @@
   var lastX = null, lastY = null, lastTs = 0, speed = 0;
   var dim = 1, dimTarget = 1;
   var running = false, lastT = 0, needResize = false;
+  var GREY = TIERS, inkLive = false;                                /* atlas row for the sea's grey ink */
+  var waves = [], seaT = 0, lastSea = 0, stir = 0, mx = -1e4, my = -1e4;
 
   function modalOpen() { return document.body.classList.contains('modal-open'); }
 
@@ -56,7 +65,7 @@
     var hot = rgb(token('--field-hot', '#dc143c'));
     strength = parseFloat(token('--field-strength', '1')) || 1;
     atlas.width = GLYPHS.length * S;               /* resizing also resets the context */
-    atlas.height = TIERS * S;
+    atlas.height = (TIERS + 1) * S;
     actx.font = '600 ' + (11 * dpr).toFixed(1) + 'px ' + token('--font-label', 'sans-serif');
     actx.textAlign = 'center';
     actx.textBaseline = 'middle';
@@ -67,6 +76,8 @@
         Math.round(cold[2] + (hot[2] - cold[2]) * k) + ')';
       for (var g = 0; g < GLYPHS.length; g++) actx.fillText(GLYPHS[g], g * S + S / 2, t * S + S / 2);
     }
+    actx.fillStyle = token('--ink-soft', '#45607f');
+    for (g = 0; g < GLYPHS.length; g++) actx.fillText(GLYPHS[g], g * S + S / 2, GREY * S + S / 2);
     atlasReady = true;
   }
 
@@ -93,7 +104,41 @@
     }
     var s = Math.max(8, Math.round(CELL * dpr));
     if (!atlasReady || s !== S || dpr !== oldDpr) { S = s; buildAtlas(); }
+    waves.forEach(function (w) { measureWave(w); });
   }
+
+  /* ---------- the sea ---------- */
+  /* a packet of a few crests, setting out from a point off one edge of the screen */
+  function spawnWave(lead) {
+    var side = Math.floor(Math.random() * 4), far = 0.25 + Math.random() * 0.5, along = Math.random();
+    var reach = Math.max(W, H) * far;
+    var w = {
+      x: side === 0 ? -reach : side === 1 ? W + reach : along * W,
+      y: side === 2 ? -reach : side === 3 ? H + reach : along * H,
+      k: Math.PI * 2 / (70 + Math.random() * 60),  /* wavelength 70-130 px */
+      v: 70 + Math.random() * 50,                  /* px per second */
+      wid: 80 + Math.random() * 90,                /* packet half-width */
+      amp: 0.75 + Math.random() * 0.25
+    };
+    measureWave(w);
+    w.front = w.dmin - 2.5 * w.wid - (lead || 0);
+    waves.push(w);
+  }
+
+  /* distance from the wave's source to every cell, worked out once */
+  function measureWave(w) {
+    var n = cols * rows, d = new Float32Array(n), lo = Infinity, hi = 0;
+    for (var r = 0, i = 0; r < rows; r++) {
+      var dy = r * CELL + CELL / 2 - w.y;
+      for (var c = 0; c < cols; c++, i++) {
+        var dx = c * CELL + CELL / 2 - w.x, v = Math.sqrt(dx * dx + dy * dy);
+        d[i] = v; if (v < lo) lo = v; if (v > hi) hi = v;
+      }
+    }
+    w.d = d; w.dmin = lo; w.dmax = hi;
+  }
+
+  function seaOn() { return !document.hidden && !modalOpen() && cols > 0; }
 
   /* direction of travel -> 0 '-', 1 '\', 2 '|', 3 '/' (screen y points down) */
   function quant(dx, dy) {
@@ -166,6 +211,12 @@
 
   function tick(now) {
     if (needResize) { needResize = false; resize(); }
+    var inkBusy = path.length || ripples.length || inkLive;
+    if (!inkBusy && now - lastSea < 33) {          /* the sea alone needs only 30 frames a second */
+      if (seaOn()) requestAnimationFrame(tick); else running = false;
+      return;
+    }
+    lastSea = now;
     var dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
     lastT = now;
     dim += (dimTarget - dim) * Math.min(1, dt * 8);
@@ -202,15 +253,47 @@
       if (rad >= q.max) ripples.splice(k, 1);
     }
 
-    /* 3. cool every cell (dh/dt = -(0.3 + 1.05h), a little over a second
+    /* 3. move the sea: packets travel on, finished ones are replaced from another side */
+    var sea = seaOn();
+    if (sea) {
+      seaT += dt;
+      stir *= Math.pow(0.3, dt);
+      for (k = waves.length - 1; k >= 0; k--) {
+        waves[k].front += waves[k].v * dt;
+        if (waves[k].front - 2.5 * waves[k].wid > waves[k].dmax) { waves.splice(k, 1); spawnWave(Math.random() * 400); }
+      }
+    }
+
+    /* 4. cool every cell (dh/dt = -(0.3 + 1.05h), a little over a second
           from hot to gone) and draw the ones still warm */
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     var live = false, alpha = -1, k1 = dt * 0.3, k2 = dt * 1.05, clock = now / 75;
+    var nw = sea ? waves.length : 0, sig = 2 * 120 * 120, mr = 150;
     for (var r = 0; r < rows; r++) {
       var py = Math.round(r * CELL * dpr);
       for (var c = 0, i = r * cols; c < cols; c++, i++) {
         var h = heat[i];
-        if (h === 0) continue;
+        if (h === 0) {
+          if (!nw) continue;
+          /* sea height here: each packet is a cosine under a bell around its front */
+          var e = 0;
+          for (var q = 0; q < nw; q++) {
+            var wv = waves[q], off = wv.d[i] - wv.front;
+            if (off > 2.5 * wv.wid || off < -2.5 * wv.wid) continue;
+            e += wv.amp * Math.cos(wv.k * off) * Math.exp(-off * off / (wv.wid * wv.wid));
+          }
+          if (stir > 0.05) {                           /* the water rings around the pointer */
+            var ddx = c * CELL + CELL / 2 - mx, ddy = r * CELL + CELL / 2 - my, dd = ddx * ddx + ddy * ddy;
+            if (dd < mr * mr * 4) { var dm = Math.sqrt(dd); e += stir * 0.8 * Math.cos(dm * 0.08 - seaT * 7) * Math.exp(-dd / sig); }
+          }
+          if (e < 0.3) continue;
+          var sg = e < 0.45 ? 0 : e < 0.62 ? 2 : TILDE, red = e > 1.2;   /* red only where two crests meet */
+          var sa = red ? 0.7 : Math.min(0.5, 0.12 + (e - 0.3) * 0.6);
+          sa = Math.round(sa * strength * 32) / 32;
+          if (sa !== alpha) { ctx.globalAlpha = sa; alpha = sa; }
+          ctx.drawImage(atlas, sg * S, (red ? TIERS - 1 : GREY) * S, S, S, Math.round(c * CELL * dpr), py, S, S);
+          continue;
+        }
         h -= k1 + k2 * h;
         if (h < 0.05) { heat[i] = 0; continue; }
         heat[i] = h;
@@ -225,7 +308,8 @@
       }
     }
 
-    if (live || ripples.length) requestAnimationFrame(tick);
+    inkLive = live;
+    if (live || ripples.length || sea) requestAnimationFrame(tick);
     else running = false;
   }
 
@@ -235,6 +319,8 @@
       if (e.pointerType === 'touch') return;
       if (modalOpen()) { lastX = null; path.length = 0; return; }   /* a detail sheet is open: the paper rests */
       path.push(e.clientX, e.clientY, e.timeStamp || performance.now());
+      if (mx > -1e4) stir = Math.min(1, stir + Math.sqrt((e.clientX - mx) * (e.clientX - mx) + (e.clientY - my) * (e.clientY - my)) / 150);
+      mx = e.clientX; my = e.clientY;
       wake();
     }, { passive: true });
 
@@ -275,6 +361,11 @@
   })(1600);
 
   resize();
+  for (var w0 = 0; w0 < 4; w0++) spawnWave(w0 * 450);
+  document.addEventListener('visibilitychange', function () { if (seaOn()) wake(); });
+  new MutationObserver(function () { if (seaOn()) wake(); })
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  wake();
 
   /* redraw the glyphs once the web font has arrived */
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildAtlas);
