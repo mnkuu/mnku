@@ -88,7 +88,7 @@
     <header class="container text-center hero" id="top">
       <p class="hero-eyebrow">Mechanical Engineering Portfolio, Seoul, KR</p>
       <div class="name-frame">
-        <h1 class="display-1">Ryan <span class="name-mid">Minkyu</span> Chung</h1>
+        <h1 class="display-1">Ryan Minkyu Chung</h1>
       </div>
       <p class="display-6">Mechanical Engineering student at Korea University, building thoughtful machines and systems.</p>
       <p class="hero-interests">Research interests &#8212; Compliant Mechanisms, Deployable Structures, Robotic Manipulation</p>
@@ -319,44 +319,58 @@
             </div>
           </div>
         </div>
-        <!-- Publications box: same title block as the contact box, rows like its revision history.
-             One row per paper, talk or patent, newest first, numbered as on the CV. -->
+        <!-- Publications box: the contact box's title block, one row per paper, talk or patent.
+             Newest first, numbered as on the CV. Each part of a row has its own style:
+             kind (outlined chip), status (dot; red .is-open = still in progress), title,
+             venue (italic), year, my contribution (red chip). -->
         <div class="row justify-content-center">
           <div class="col-lg-8 col-12 mb-4">
             <div class="title-block pub-block">
               <div class="tb-head">
-                <h3 class="tb-title">publications summary</h3>
+                <h3 class="tb-title">publications</h3>
+                <span class="tb-label ms-auto">As of Dec 2026</span>
               </div>
               <div class="tb-rev">
-                <div class="tb-rev-head">
-                  <span class="tb-label">Papers, talks &amp; patents</span>
-                  <span class="tb-label">As of Dec 2026</span>
-                </div>
-                <ul class="rev-list">
-                  <li class="rev-row is-current">
-                    <span class="rev-no">J3</span>
-                    <span class="rev-date">Under review</span>
-                    <span class="rev-desc"><strong>Retractable silicone pins for tunable soft-rigid contact in robotic grippers.</strong> Advanced Intelligent Systems, 2026. Co-author with J. Soh et al.</span>
+                <ul class="pubs-list">
+                  <li class="pubs-row">
+                    <span class="pubs-no">J3</span>
+                    <div class="pubs-body">
+                      <div class="pubs-tags"><span class="pubs-kind">Journal</span><span class="pubs-status is-open">Under review</span></div>
+                      <p class="pubs-title">Retractable silicone pins for tunable soft-rigid contact in robotic grippers</p>
+                      <p class="pubs-meta"><span class="pubs-venue">Advanced Intelligent Systems</span><span class="pubs-year">2026</span><span class="pubs-role">Co-author</span></p>
+                    </div>
                   </li>
-                  <li class="rev-row is-current">
-                    <span class="rev-no">J2</span>
-                    <span class="rev-date">Under review</span>
-                    <span class="rev-desc"><strong>Prehensile tail-inspired normally locked joints for selective and power-free shape reconfiguration.</strong> Advanced Science, 2026. Co-author with J. Yoon et al.</span>
+                  <li class="pubs-row">
+                    <span class="pubs-no">J2</span>
+                    <div class="pubs-body">
+                      <div class="pubs-tags"><span class="pubs-kind">Journal</span><span class="pubs-status is-open">Under review</span></div>
+                      <p class="pubs-title">Prehensile tail-inspired normally locked joints for selective and power-free shape reconfiguration</p>
+                      <p class="pubs-meta"><span class="pubs-venue">Advanced Science</span><span class="pubs-year">2026</span><span class="pubs-role">Co-author</span></p>
+                    </div>
                   </li>
-                  <li class="rev-row is-current">
-                    <span class="rev-no">J1</span>
-                    <span class="rev-date">Under review</span>
-                    <span class="rev-desc"><strong>A parametrically scalable compliant gripper for fruit harvesting.</strong> Int. J. of Precision Engineering and Manufacturing-Green Technology, 2026. Co-first author. <a class="pub-btn" href="https://drive.google.com/file/d/1-P-cxjxBw9ptroi5lK6ZzIkiCHFYMHXt/view?usp=sharing" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Preprint</a></span>
+                  <li class="pubs-row">
+                    <span class="pubs-no">J1</span>
+                    <div class="pubs-body">
+                      <div class="pubs-tags"><span class="pubs-kind">Journal</span><span class="pubs-status is-open">Under review</span></div>
+                      <p class="pubs-title">A parametrically scalable compliant gripper for fruit harvesting: Mold-free additive manufacturing with reduced material and process waste</p>
+                      <p class="pubs-meta"><span class="pubs-venue">Int. J. of Precision Engineering and Manufacturing-Green Technology</span><span class="pubs-year">2026</span><span class="pubs-role">Co-first author</span><a class="pub-btn" href="https://drive.google.com/file/d/1-P-cxjxBw9ptroi5lK6ZzIkiCHFYMHXt/view?usp=sharing" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Preprint</a></p>
+                    </div>
                   </li>
-                  <li class="rev-row">
-                    <span class="rev-no">C1</span>
-                    <span class="rev-date">Oral Presentation, Nov 2026</span>
-                    <span class="rev-desc"><strong>A parametrically modifiable, waste-minimized compliant gripper for fruit harvesting.</strong> KSME Annual Meeting 2026, International Session, Jeju. First author.</span>
+                  <li class="pubs-row">
+                    <span class="pubs-no">C1</span>
+                    <div class="pubs-body">
+                      <div class="pubs-tags"><span class="pubs-kind">Conference</span><span class="pubs-status">Oral presentation</span></div>
+                      <p class="pubs-title">A parametrically modifiable, waste-minimized compliant gripper for fruit harvesting</p>
+                      <p class="pubs-meta"><span class="pubs-venue">KSME Annual Meeting, International Session, Jeju</span><span class="pubs-year">Nov 2026</span><span class="pubs-role">First author</span></p>
+                    </div>
                   </li>
-                  <li class="rev-row is-current">
-                    <span class="rev-no">P1</span>
-                    <span class="rev-date">Patent pending</span>
-                    <span class="rev-desc"><strong>Compliant gripper for fruit harvesting and method of manufacturing the same.</strong> Korean Patent Application No. 10-2026-0219607, filed Nov 6, 2026.</span>
+                  <li class="pubs-row">
+                    <span class="pubs-no">P1</span>
+                    <div class="pubs-body">
+                      <div class="pubs-tags"><span class="pubs-kind">Patent</span><span class="pubs-status is-open">Pending</span></div>
+                      <p class="pubs-title">Compliant gripper for fruit harvesting and method of manufacturing the same</p>
+                      <p class="pubs-meta"><span class="pubs-venue">Korean Patent Application No. 10-2026-0219607</span><span class="pubs-year">Filed Nov 2026</span><span class="pubs-role">Inventor</span></p>
+                    </div>
                   </li>
                 </ul>
               </div>

@@ -817,14 +817,19 @@ document.addEventListener('DOMContentLoaded', function () {
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
   function remeasure() { measure(); update(); }
 
+  /* The Korean name is narrower than the English one, so swapping it in would
+     shrink the link out from under the pointer, fire pointerleave, swap back
+     and loop. Hold the link at its width while hovered so its hitbox never moves. */
   brandLink.addEventListener('pointerenter', function (e) {
     if (e.pointerType === 'touch') return;
+    brandLink.style.minWidth = brandLink.getBoundingClientRect().width + 'px';
     hovering = true;
     if (named) setBrand(nameFor());
     else if (window.siteDecode && !brand._decoding) window.siteDecode(brand);
   });
   brandLink.addEventListener('pointerleave', function (e) {
     if (e.pointerType === 'touch') return;
+    brandLink.style.minWidth = '';
     hovering = false;
     if (named) setBrand(nameFor());
   });

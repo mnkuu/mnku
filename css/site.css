@@ -44,6 +44,18 @@
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 
+
+/* Hahmlet, cut down to the three glyphs of the Korean name (정민규) the nav
+   brand shows on hover: 2.7 KB. SIL Open Font License 1.1 (fonts/README.md). */
+@font-face {
+  font-family: "Hahmlet Name";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/hahmlet-name-subset.woff2") format("woff2");
+  unicode-range: U+C815,U+BBFC,U+ADDC;
+}
+
 :root {
   --ink: #0b1d30;
   --ink-soft: #45607f;
@@ -193,7 +205,7 @@ button:focus-visible,
 [data-bs-theme="dark"] .site-nav { box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35); }
 
 .site-nav .navbar-brand {
-  font-family: var(--font-label);
+  font-family: "Host Grotesk", "Hahmlet Name", sans-serif;   /* Hahmlet only draws the Korean name */
   font-weight: 700;
   font-size: 1rem;
   letter-spacing: var(--track-caps);
@@ -1658,10 +1670,100 @@ hr.title-spacer::after  { right: 0; }
   transition: background 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* the publications box under the research cards: one table, so no rule under it */
-.pub-block .tb-rev { border-bottom: 0; }
-.pub-block .rev-row { grid-template-columns: 1.6rem 8.4rem minmax(0, 1fr); }
-.pub-block .pub-btn { margin-left: 0.25rem; padding: 0.12rem 0.55rem; }
+/* Publications box under the research cards. Each part of an entry has its own
+   style so the eye can sort them: kind = outlined chip, status = dot (red while
+   in progress), title = ink, venue = italic, year = small caps, my role = red chip. */
+.pub-block .tb-rev { border-bottom: 0; padding-top: 0.4rem; }
+
+.pubs-list { list-style: none; margin: 0; padding: 0; }
+
+.pubs-row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  column-gap: 0.9rem;
+  padding: 0.85rem 0;
+  border-top: 1px dashed var(--rule);
+}
+
+.pubs-row:first-child { border-top: 0; }
+
+.pubs-no {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--accent);
+  line-height: 1.6;
+}
+
+.pubs-body { min-width: 0; }
+
+.pubs-tags,
+.pubs-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+}
+
+.pubs-kind,
+.pubs-role {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-family: var(--font-label);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pubs-kind { border: 1px solid var(--rule); color: var(--ink-soft); }
+.pubs-role { background: var(--accent-glow); color: var(--accent); }
+
+.pubs-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-label);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.pubs-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pubs-status.is-open { color: var(--accent); }
+
+.pubs-title {
+  margin: 0.4rem 0 0.3rem;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.pubs-meta { margin: 0; font-size: 0.82rem; color: var(--ink-soft); }
+
+.pubs-venue { font-style: italic; color: var(--ink); opacity: 0.85; overflow-wrap: anywhere; }
+
+.pubs-year {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+}
+
+.pub-block .pub-btn { padding: 0.12rem 0.55rem; font-size: 0.64rem; }
 
 .tb-head {
   display: flex;
@@ -2266,7 +2368,6 @@ html,
 
   .tb-rev-head { flex-direction: column; gap: 0.1rem; }
   .rev-row { grid-template-columns: 1.3rem minmax(0, 1fr); row-gap: 0.1rem; }
-  .pub-block .rev-row { grid-template-columns: 1.6rem minmax(0, 1fr); }
   .rev-no { grid-row: 1 / span 2; }
   .rev-date, .rev-desc { grid-column: 2; }
 
@@ -2316,7 +2417,6 @@ html,
    The name and the hero buttons shrink from their top edge as they fade;
    the nav's shortcut buttons stay collapsed until .has-actions.
    -------------------------------------------------------------------------- */
-.name-mid { font-size: 0.78em; }   /* "Minkyu", a step down from Ryan and Chung */
 
 .name-frame,
 .hero-actions { transform-origin: 50% 0; }
