@@ -56,8 +56,15 @@
 
     <!-- ==================== NAVIGATION ==================== -->
     <nav class="navbar navbar-expand-md site-nav px-3" aria-label="Primary navigation">
-      <a class="navbar-brand" href="#top">RMC</a>
+      <a class="navbar-brand" href="#top" aria-label="Back to top"><span class="brand-text">RMC</span></a>
       <div class="d-flex align-items-center gap-2 ms-auto order-md-last">
+        <!-- Shortcuts that slide in once the hero's buttons scroll under the nav (script: "Hero absorbed into the nav") -->
+        <button class="theme-toggle nav-action" type="button" data-bs-toggle="modal" data-bs-target="#updatesModal" aria-label="Updates and news" title="Updates &amp; News">
+          <i class="bi bi-newspaper" aria-hidden="true"></i>
+        </button>
+        <a class="theme-toggle nav-action" href="https://drive.google.com/file/d/1Tt3JeH5dGWRp1yrw4ofP_GurYeMKiWo1/view?usp=sharing" target="_blank" rel="noopener noreferrer" aria-label="View CV" title="View CV">
+          <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+        </a>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4.6"/><line x1="12" y1="19.4" x2="12" y2="22"/><line x1="2" y1="12" x2="4.6" y2="12"/><line x1="19.4" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="6.8" y2="6.8"/><line x1="17.2" y1="17.2" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="6.8" y2="17.2"/><line x1="17.2" y1="6.8" x2="19.1" y2="4.9"/></svg>
@@ -81,11 +88,11 @@
     <header class="container text-center hero" id="top">
       <p class="hero-eyebrow">Mechanical Engineering Portfolio, Seoul, KR</p>
       <div class="name-frame">
-        <h1 class="display-1">Ryan Minkyu Chung</h1>
+        <h1 class="display-1">Ryan <span class="name-mid">Minkyu</span> Chung</h1>
       </div>
       <p class="display-6">Mechanical Engineering student at Korea University, building thoughtful machines and systems.</p>
       <p class="hero-interests">Research interests &#8212; Compliant Mechanisms, Deployable Structures, Robotic Manipulation</p>
-      <div class="d-flex justify-content-center flex-wrap gap-3 mt-1">
+      <div class="d-flex justify-content-center flex-wrap gap-3 mt-1 hero-actions">
         <button type="button" class="btn updates-btn" data-bs-toggle="modal" data-bs-target="#updatesModal">
           <i class="bi bi-newspaper" aria-hidden="true"></i><span>Updates &amp; News</span>
         </button>
@@ -927,7 +934,7 @@
           </div>
           <div class="tb-grid">
             <div class="tb-cell"><span class="tb-label">Drawn by</span><span class="tb-value">Ryan Minkyu Chung</span></div>
-            <div class="tb-cell"><span class="tb-label">Last revised</span><span class="tb-value">Nov 16, 2026</span></div>
+            <div class="tb-cell"><span class="tb-label">Last revised</span><span class="tb-value">Dec 20, 2026</span></div>
             <div class="tb-cell"><span class="tb-label">Sheet</span><span class="tb-value">Portfolio &#8212; 01 of 01</span></div>
             <div class="tb-cell"><span class="tb-label">Note</span><span class="tb-value">Korean version coming soon, maybe.<br>Thank you so much for reading.</span></div>
           </div>

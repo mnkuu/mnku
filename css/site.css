@@ -2304,3 +2304,44 @@ html,
   gap: inherit;
   pointer-events: none;
 }
+
+/* --------------------------------------------------------------------------
+   19. Hero absorbed into the nav (script: "Hero absorbed into the nav").
+   The name and the hero buttons shrink from their top edge as they fade;
+   the nav's shortcut buttons stay collapsed until .has-actions.
+   -------------------------------------------------------------------------- */
+.name-mid { font-size: 0.78em; }   /* "Minkyu", a step down from Ryan and Chung */
+
+.name-frame,
+.hero-actions { transform-origin: 50% 0; }
+
+.site-nav .nav-action {
+  width: 0;
+  margin-right: -0.5rem;           /* cancels the row's gap while collapsed */
+  border-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+  text-decoration: none;
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), margin 320ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 180ms ease, visibility 0s linear 320ms,
+              color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.site-nav.has-actions .nav-action {
+  width: 44px;
+  margin-right: 0;
+  border-width: 1px;
+  opacity: 1;
+  visibility: visible;
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), margin 320ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 240ms ease 90ms, visibility 0s,
+              color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.nav-action i { font-size: 1.05rem; line-height: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav .nav-action,
+  .site-nav.has-actions .nav-action { transition: none; }
+}

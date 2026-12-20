@@ -292,7 +292,7 @@
   var TITLES = '.section-heading';
   var SHEET_TITLES = '.modal-title';
   var CARDS = '.blur-on-hover';          /* the title is the loose text in the card's .overlay-text, after its tags */
-  var BUTTONS = '.updates-btn, .site-nav .nav-link, .site-nav .navbar-brand, .pub-btn, .dial-badge';
+  var BUTTONS = '.updates-btn, .site-nav .nav-link, .pub-btn, .dial-badge';   /* the nav brand is run by "Hero absorbed into the nav" */
   var HOVER_REPLAY = true;               /* false: buttons and cards decode once, when they come into view */
   var BUTTON_SPEED = 0.6;                /* buttons run in this share of a title's time */
 
@@ -416,6 +416,9 @@
       if (opts.typed) setTimeout(finish, 460); else finish();
     });
   }
+
+  /* lets other scripts (the nav brand) scramble a label the same way */
+  window.siteDecode = function (label) { decode(label, { speed: BUTTON_SPEED }); };
 
   function start() {
     var seen = [];                                         /* element -> what to do when it comes into view */
@@ -741,4 +744,98 @@ document.addEventListener('DOMContentLoaded', function () {
     history.replaceState(null, '', location.pathname + location.search);
     bootstrap.Modal.getOrCreateInstance(linked).show();
   }
+})();
+
+/* ---------- Hero absorbed into the nav ----------
+   As the page scrolls, the big name and the hero's two buttons shrink and
+   fade as they slide under the nav. Once the name is gone, the nav brand
+   scrambles from "RMC" into the full name (hovering it shows the Korean
+   name), and once the buttons are gone, their shortcuts (.nav-action)
+   slide into the nav. Scrolling back up undoes all of it.
+   To change the names, edit NAMES. */
+(function () {
+  var nav = document.querySelector('.site-nav');
+  var frame = document.querySelector('.name-frame');
+  var actions = document.querySelector('.hero-actions');
+  var brandLink = nav && nav.querySelector('.navbar-brand');
+  var brand = nav && nav.querySelector('.brand-text');
+  if (!nav || !frame || !actions || !brand) return;
+
+  var NAMES = { rest: 'RMC', full: 'Ryan Minkyu Chung', short: 'Ryan Chung', hover: '\uC815\uBBFC\uADDC' };   /* hover: 정민규 */
+  var motionOK = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  var narrow = window.matchMedia('(max-width: 575.98px)');
+
+  /* range: px of scrolling the fade takes; lead: share of the element that has
+     passed under the nav when it is fully gone; shrink: how much smaller it gets */
+  var parts = [
+    { el: frame, range: 240, lead: 0.6, shrink: 0.3, s0: 0, s1: 1, p: -1 },
+    { el: actions, range: 200, lead: 0.5, shrink: 0.2, s0: 0, s1: 1, p: -1 }
+  ];
+  var named = false, hovering = false, want = NAMES.rest, ticking = false;
+
+  function measure() {
+    var navH = nav.offsetHeight;
+    parts.forEach(function (o) {
+      var top = o.el.getBoundingClientRect().top + window.scrollY;   /* scaled from its top edge, so the top stays put */
+      o.s1 = Math.max(1, top + o.el.offsetHeight * o.lead - navH);
+      o.s0 = Math.max(0, o.s1 - o.range);
+      o.p = -1;
+    });
+  }
+
+  function nameFor() { return hovering ? NAMES.hover : narrow.matches ? NAMES.short : NAMES.full; }
+
+  /* swap the brand's words, waiting for a scramble in progress to finish first */
+  function setBrand(text) {
+    want = text;
+    (function apply() {
+      if (brand._decoding) { setTimeout(apply, 60); return; }
+      if (brand.textContent === want) return;
+      brand.textContent = want;
+      if (window.siteDecode) window.siteDecode(brand);
+    })();
+  }
+
+  function update() {
+    ticking = false;
+    var y = window.scrollY;
+    parts.forEach(function (o) {
+      var p = Math.min(1, Math.max(0, (y - o.s0) / (o.s1 - o.s0)));
+      if (p === o.p) return;
+      o.p = p;
+      o.el.style.opacity = p ? (1 - p).toFixed(3) : '';
+      o.el.style.transform = motionOK.matches && p ? 'scale(' + (1 - o.shrink * p).toFixed(3) + ')' : '';
+      o.el.style.pointerEvents = p > 0.85 ? 'none' : '';
+    });
+    var t = parts[0].p, a = parts[1].p;
+    if (!named && t >= 0.95) { named = true; nav.classList.add('is-named'); setBrand(nameFor()); }
+    else if (named && t < 0.7) { named = false; nav.classList.remove('is-named'); setBrand(NAMES.rest); }
+    if (a >= 0.9) nav.classList.add('has-actions');
+    else if (a < 0.6) nav.classList.remove('has-actions');
+  }
+
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  function remeasure() { measure(); update(); }
+
+  brandLink.addEventListener('pointerenter', function (e) {
+    if (e.pointerType === 'touch') return;
+    hovering = true;
+    if (named) setBrand(nameFor());
+    else if (window.siteDecode && !brand._decoding) window.siteDecode(brand);
+  });
+  brandLink.addEventListener('pointerleave', function (e) {
+    if (e.pointerType === 'touch') return;
+    hovering = false;
+    if (named) setBrand(nameFor());
+  });
+  if (narrow.addEventListener) narrow.addEventListener('change', function () { if (named) setBrand(nameFor()); });
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', remeasure);
+  window.addEventListener('load', remeasure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+    remeasure();
+    if (!named && window.siteDecode) window.siteDecode(brand);   /* the brand's opening scramble, as the other nav labels get */
+  });
+  remeasure();
 })();
