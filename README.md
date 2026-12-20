@@ -1,1 +1,1 @@
-This is the repository for my personal website. I wanted the theme to be as user-friendly as possible and provide a brief introduction to the projects I have done/am doing. Enjoy!
+This is the repository for my personal engineering portfolio website. I wanted to provide an efficient way to briefly introduce the projects and research I have done/am doing. Enjoy! and thanks for stopping by
