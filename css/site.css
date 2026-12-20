@@ -1,0 +1,2353 @@
+/* ==========================================================================
+   R.M.C portfolio - "engineering drawing sheet"
+   Grained paper lit from one corner with a live ASCII layer, drafting-blue
+   ink, small caps annotations, instrument-dial portrait, title-block footer.
+
+   STYLESHEET MAP (in order)
+    1. Design tokens, base, sheet bg   12. Contact title block
+    2. Nav, hero, section structure    13. Modals (detail sheets)
+    3. Scroll cue                      14. Updates timeline
+    4. Portrait dial                   15. Scroll reveal, decoding text
+    5. About-me modal layout           16. Custom cursor
+    6. Buttons                         17. Ink field (ASCII background)
+    7. Project cards                   18. Scrollbars
+    8. Card tags                       19. Press feedback & modal motion
+    9. Output dock / interests / edu   20. Captions, media slots, skip link
+   10. Skills (skill graph)            21. System preferences
+   11. Revision history (trajectory)   22. Small screens & reduced motion
+                                       23. Magnetic buttons
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design tokens & base
+   -------------------------------------------------------------------------- */
+/* Typography: two open-licence families (SIL OFL), served from the fonts/ folder
+   at the site root so no visitor data goes to a font CDN.
+     Funnel Display  titles: the name, section headings, card and sheet titles
+     Host Grotesk    everything else: running text, buttons, labels, dates, numbers
+   Both are variable fonts: one file covers every weight from 300 to 800. */
+@font-face {
+  font-family: "Funnel Display";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("../fonts/funnel-display-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: "Host Grotesk";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("../fonts/host-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+:root {
+  --ink: #0b1d30;
+  --ink-soft: #45607f;
+  --rule: rgba(11, 29, 48, 0.16);
+  --paper-a: #e3ecf7;
+  --paper-b: #eef3fb;
+  --paper-c: #dfeafa;
+  --sheet-light: rgba(255, 255, 255, 0.72);  /* sheet background: the light in the top right corner */
+  --accent: #e34d5e;
+  --accent-contrast: #ffffff;
+  --accent-glow: rgba(227, 77, 94, 0.16);
+  --accent-2: #ff4d6d;
+  --accent-3: #dc143c;            /* signal red: custom cursor */
+  --field-cold: #1e4a8a;          /* ink field: cooled glyphs, drafting blue */
+  --field-hot: var(--accent-3);   /* ink field: hot glyphs match the cursor dot */
+  --field-strength: 1;            /* ink field: opacity multiplier */
+  --tick: rgba(11, 29, 48, 0.55);
+  --tick-faint: rgba(11, 29, 48, 0.2);
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-border: rgba(255, 255, 255, 0.78);
+  --modal-bg: #ffffff;
+  --card-shadow: 0 14px 30px rgba(16, 42, 74, 0.14);
+  --card-shadow-hover: 0 22px 40px rgba(16, 42, 74, 0.22);
+  /* Two families, both self-hosted (see @font-face above). The plain sans-serif at the end
+     is only the safety net: it shows while a file loads and covers Korean characters. */
+  --font-display: "Funnel Display", "Host Grotesk", sans-serif;   /* titles */
+  --font-sans: "Host Grotesk", sans-serif;                        /* running text and buttons */
+  --font-label: "Host Grotesk", sans-serif;                       /* small caps labels, dates, numbers */
+  /* Letter-spacing has two settings and nothing in between: small capitals get a
+     little air, titles are set slightly tight. All other text is left as drawn. */
+  --track-caps: 0.06em;
+  --track-title: -0.02em;
+}
+
+[data-bs-theme="dark"] {
+  --ink: #d9e6f6;
+  --ink-soft: #93b1d2;
+  --rule: rgba(151, 196, 255, 0.22);
+  --paper-a: #050d1a;
+  --paper-b: #0b1c31;
+  --paper-c: #0b1f40;
+  --sheet-light: rgba(52, 116, 255, 0.2);
+  --accent: #ff4d6d;
+  --accent-contrast: #3a060f;
+  --accent-glow: rgba(255, 131, 147, 0.2);
+  --accent-2: #ff4d6d;
+  --accent-3: #ff4d6d;
+  --field-cold: #7aacff;
+  --field-strength: 1.45;         /* light-on-dark glyphs need more opacity to read the same */
+  --tick: rgba(191, 223, 255, 0.6);
+  --tick-faint: rgba(191, 223, 255, 0.22);
+  --glass: rgba(13, 27, 46, 0.62);
+  --glass-border: rgba(125, 211, 252, 0.36);
+  --modal-bg: #0f172a;
+  --card-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+  --card-shadow-hover: 0 22px 40px rgba(0, 0, 0, 0.55);
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  color: var(--ink);
+  overflow-x: hidden;
+  overflow-y: scroll;
+  background: linear-gradient(135deg, var(--paper-a), var(--paper-b), var(--paper-c));
+  transition: color 500ms ease-in-out;
+}
+
+/* Sheet background, pinned behind everything (markup: "SHEET BACKGROUND" at
+   the top of <body>). Two quiet layers, neither of them a visible pattern:
+     .sheet-light  the paper is lit from the top right corner (--sheet-light)
+     .sheet-grain  a fine paper grain
+   The ink field's canvas sits one layer above these. */
+.sheet-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sheet-light {
+  position: absolute;
+  top: -48vmax;
+  right: -40vmax;
+  width: 110vmax;
+  height: 110vmax;
+  background: radial-gradient(closest-side, var(--sheet-light), transparent);
+}
+
+/* paper grain: a small tile of soft noise, too fine for its repeat to show */
+.sheet-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.04 0 0 0 0 0.11 0 0 0 0 0.19 0 0 0 1.4 -0.42'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* on the dark sheet the grain is light */
+[data-bs-theme="dark"] .sheet-grain {
+  opacity: 0.11;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.92 0 0 0 0 1 0 0 0 1.4 -0.42'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+@media print {
+  .sheet-bg { display: none; }
+}
+
+::selection { background: var(--accent); color: var(--accent-contrast); }
+
+/* dates, counts and ratings line up in columns without a monospaced font */
+.timeline-date, .rev-date, .rev-no, .pub-meta, .tb-value,
+.sg-bar-val, .sg-ov-num, .sg-axis, .sg-p-rate, .sg-count { font-variant-numeric: tabular-nums; }
+
+/* plain links follow the accent so no default blue remains */
+a { color: var(--accent); }
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Nav, hero, section structure
+   -------------------------------------------------------------------------- */
+.site-nav {
+  --bs-navbar-nav-link-padding-x: 0.85rem;   /* expanded menu */
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  margin: 1rem auto 0;
+  width: min(1100px, calc(100% - 2rem));
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 8px 25px rgba(16, 42, 74, 0.1);
+}
+
+[data-bs-theme="dark"] .site-nav { box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35); }
+
+.site-nav .navbar-brand {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: var(--track-caps);
+  color: var(--ink);
+}
+
+.site-nav .navbar-nav { --bs-nav-link-padding-x: 0.85rem; }   /* collapsed menu */
+
+.site-nav .nav-link {
+  border-radius: 999px;
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: 0.78rem;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  transition: background 220ms ease, color 220ms ease, transform 220ms ease;
+}
+
+.site-nav .nav-link:hover { color: var(--accent); }
+
+.site-nav .nav-link.is-active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  transform: translateY(-1px);
+}
+
+/* theme toggle: icon-only switch living in the nav pill */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  transition: color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  transition: transform 300ms ease;
+}
+
+.theme-toggle:hover svg { transform: rotate(40deg); }
+
+/* the icon shows the theme you would switch TO */
+.theme-toggle .icon-sun { display: none; }
+[data-bs-theme="dark"] .theme-toggle .icon-sun { display: block; }
+[data-bs-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+.hero {
+  padding: 1.2rem 0 1.6rem;
+  min-height: calc(100vh - 96px);
+  min-height: calc(100svh - 96px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.1rem;
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.hero-eyebrow::before,
+.hero-eyebrow::after {
+  content: "";
+  width: 36px;
+  height: 1px;
+  background: var(--rule);
+}
+
+.hero .display-1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: var(--track-title);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+/* Drafting frame around the name */
+.name-frame {
+  position: relative;
+  display: inline-block;
+  padding: 1rem 2.2rem 1.2rem;
+}
+
+.name-frame .display-1 { margin: 0; }
+
+.name-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--rule);
+  border-radius: 28px;
+  pointer-events: none;
+}
+
+.hero .display-6 {
+  max-width: 42rem;
+  margin: 1rem auto 0;
+  line-height: 1.3;
+  font-family: var(--font-sans);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+.section-heading {
+  margin-bottom: 2rem;            /* the same gap under every section title */
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: var(--track-title);
+  text-wrap: balance;
+}
+
+#skills .section-heading { text-align: center; }
+
+/* a section without a card row ends 1.5rem above its divider, like the card rows' mb-4 */
+#skills { padding-bottom: 1.5rem; }
+
+/* Dividers drawn as dimension lines with perpendicular end ticks */
+hr.title-spacer {
+  position: relative;
+  border: 0;
+  height: 1px;
+  width: min(640px, 74%);
+  margin: 2.6rem auto;
+  background: var(--rule);
+  opacity: 1;
+  overflow: visible;
+}
+
+hr.title-spacer::before,
+hr.title-spacer::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 1px;
+  height: 9px;
+  background: var(--rule);
+}
+
+hr.title-spacer::before { left: 0; }
+hr.title-spacer::after  { right: 0; }
+
+/* --------------------------------------------------------------------------
+   3. Scroll cue: a dimension arrow under the hero
+   -------------------------------------------------------------------------- */
+.scroll-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.2rem;
+  color: var(--ink);
+  opacity: 0.65;
+  text-decoration: none;
+  transition: opacity 200ms ease, color 200ms ease;
+}
+
+.scroll-cue:hover,
+.scroll-cue:focus-visible { opacity: 1; color: var(--accent); }
+
+.scroll-cue-label {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  padding-left: var(--track-caps);
+}
+
+.scroll-cue svg {
+  width: 14px;
+  height: 40px;
+  display: block;
+  animation: cueBob 2.2s ease-in-out infinite;
+}
+
+.scroll-cue line,
+.scroll-cue polyline {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes cueBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(7px); }
+}
+
+/* --------------------------------------------------------------------------
+   4. Portrait dial (hero button + about-me modal)
+   The ring is two stacked SVGs: a static tick bezel (.ring-base) and a
+   rotating name ring (.ring-text). Rotating the whole svg element keeps
+   the spin perfectly centered on every browser, including mobile Safari.
+   -------------------------------------------------------------------------- */
+.btnSwitch {
+  padding: 0;
+  margin: 1.4rem auto 0;
+  border: 0;
+  background: none;
+}
+
+.circle-container {
+  display: block;                 /* also used as a <span> inside the hero button */
+  position: relative;
+  width: min(400px, 78vw);
+  height: min(400px, 78vw);
+  margin-inline: auto;
+}
+
+/* pointer-events: the name ring is a square that rotates, so its corners swing
+   out past the dial (up to 83px at 45 degrees) and over the buttons above it.
+   Left clickable, they took those buttons' clicks and opened the about sheet.
+   The rings are decoration: clicks pass through to whatever is underneath. */
+.circle-container svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ring-track { stroke: var(--tick-faint); transition: stroke 0.5s ease; }
+.ring-marks { stroke: var(--tick);       transition: stroke 0.5s ease; }
+
+.ring-text {
+  animation: rotate 32s linear infinite;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Ring text uses the title face. The base size is deliberately small so the
+   loop can never overflow its path (overflow = clipped glyphs); a script then
+   grows each ring until the text just fills the r=35 circle, re-measuring
+   after every step so it converges on every engine, including mobile WebKit */
+.circular-text {
+  fill: var(--ink);
+  font-family: var(--font-display);
+  font-size: 7px;
+  font-weight: 600;
+  transition: fill 0.5s ease;
+}
+
+.btnSwitch:hover .circular-text { fill: var(--accent); }
+
+.image-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 62%;
+  height: 62%;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  box-shadow: 0 10px 30px rgba(16, 42, 74, 0.18), 0 0 0 6px var(--glass);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.image-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.btnSwitch:hover .image-container { transform: translate(-50%, -50%) scale(1.02); }
+
+.btnSwitch:hover .ring-marks,
+.btnSwitch:focus-visible .ring-marks { stroke: var(--accent); }
+
+/* Always-visible affordance under the dial; the whole dial is one button */
+.dial-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  box-shadow: 0 10px 22px var(--accent-glow);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+}
+
+.dial-badge .bi { font-size: 0.85em; }
+
+.btnSwitch:hover .dial-badge,
+.btnSwitch:focus-visible .dial-badge {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px var(--accent-glow);
+}
+
+.btnSwitch:active .dial-badge { transform: translateY(0) scale(0.97); }
+
+/* --------------------------------------------------------------------------
+   5. About-me modal layout
+   Wide (1200px+, 1140px modal): the 300px dial sits beside the text.
+   Below that the modal is 800px or narrower, too tight for both side by
+   side, so the dial becomes a small avatar the text wraps around (centred
+   above the text on phones). When the modal opens it shows the dial
+   large, then shrinks it into place; tapping the avatar enlarges it again
+   (script: "About-me avatar").
+   -------------------------------------------------------------------------- */
+.about-me-content {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+
+.about-me-content .circle-container {
+  width: 300px;
+  height: 300px;
+  flex: 0 0 auto;
+}
+
+/* which part of the photo survives the circular crop: x% y% (tune to taste) */
+.about-me-content .image-container img { object-position: 60% 30%; }
+
+.about-me-text {
+  flex: 1;
+  font-family: var(--font-sans);
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.about-me-text p { margin: 0 0 1.55em; }
+.about-me-text p:last-child { margin-bottom: 0; }
+
+@media (max-width: 1199.98px) {
+  .about-me-content { display: block; }
+  .about-me-content::after { content: ""; display: block; clear: both; }
+
+  .about-me-content .circle-container {
+    float: left;
+    z-index: 2;
+    width: 156px;
+    height: 156px;
+    margin: 0 1rem 0.5rem 0;
+    shape-outside: circle(50%) border-box;
+    shape-margin: 1rem;
+    cursor: zoom-in;
+    transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .about-me-text { transition: opacity 420ms ease 200ms; }
+
+  /* the degree badge becomes a block that sits beside the avatar instead of
+     dropping below it (an inline-block wider than the gap would) */
+  .about-me-content .edu-line { display: flow-root; }
+
+  /* while the dial is shown large, the text steps back */
+  .about-me-content.is-big .circle-container { cursor: zoom-out; }
+  .about-me-content.is-big .about-me-text { opacity: 0.06; transition-delay: 0ms; }
+}
+
+@media (max-width: 575.98px) {
+  .about-me-content .circle-container {
+    float: none;
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 1.25rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Buttons: instrument-panel labels
+   -------------------------------------------------------------------------- */
+.updates-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  color: var(--ink);
+  padding: 0.68rem 1.25rem;
+  border-radius: 999px;
+  font-family: var(--font-label);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background 260ms ease, color 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
+  box-shadow: 0 10px 24px rgba(16, 42, 74, 0.14);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.updates-btn:hover {
+  transform: translateY(-3px);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: 0 14px 28px var(--accent-glow);
+}
+
+/* --------------------------------------------------------------------------
+   7. Project cards
+   -------------------------------------------------------------------------- */
+.blur-on-hover {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  height: 320px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: #101820;
+  box-shadow: var(--card-shadow);
+  isolation: isolate;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease, border-color 280ms ease;
+}
+
+.blur-on-hover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+}
+
+.blur-on-hover .overlay-text {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.3vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: var(--track-title);
+  text-align: left;
+  padding: 2.75rem 1.25rem 1.1rem;
+  background: linear-gradient(transparent, rgba(5, 11, 17, 0.92));
+  transition: padding 280ms ease;
+  z-index: 1;
+}
+
+/* Drawing-callout chips: location and dates, read from data-location / data-date */
+.blur-on-hover::before,
+.blur-on-hover::after {
+  position: absolute;
+  left: 0.9rem;
+  z-index: 2;
+  max-width: calc(100% - 1.8rem);
+  padding: 0.32rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(6, 14, 20, 0.6);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.blur-on-hover::before { content: attr(data-location); top: 0.9rem; }
+.blur-on-hover::after  { content: attr(data-date);     top: 3rem; }
+
+.blur-on-hover:hover img { filter: brightness(0.78); transform: scale(1.045); }
+.blur-on-hover:hover .overlay-text { padding-bottom: 1.35rem; }
+
+.blur-on-hover:hover,
+.blur-on-hover:focus-visible {
+  transform: translateY(-6px);
+  border-color: var(--accent);
+  box-shadow: var(--card-shadow-hover);
+}
+
+/* --------------------------------------------------------------------------
+   8. Card tags (tech chips on card overlays)
+   -------------------------------------------------------------------------- */
+.overlay-text .tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.overlay-text .tag {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  padding: 0.3rem 0.68rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(6, 14, 20, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+/* --------------------------------------------------------------------------
+   9. Output dock, hero interests, education line
+   -------------------------------------------------------------------------- */
+/* Output dock: what a research card produced (paper, patent, talk), drawn as a
+   second sheet tucked behind the card. It is inset from the card's edges and
+   pulled up under its rounded bottom, so the two read as one stack and need
+   no connector. When the card lifts on hover a little more of the sheet
+   shows; on scroll the sheet slides out from behind the card. */
+.blur-on-hover.has-dock { z-index: 1; }
+
+.pub-dock {
+  position: relative;
+  z-index: 0;
+  margin: -18px 14px 0;
+  padding: calc(18px + 0.75rem) 1.25rem 0.3rem;
+  border: 1px solid var(--rule);
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 24px rgba(16, 42, 74, 0.08);
+}
+
+[data-bs-theme="dark"] .pub-dock { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3); }
+
+.pub-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.pub-dock-title {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+/* the same red index diamond the modal titles carry */
+.pub-dock-title::before {
+  content: "";
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.75em;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+
+.pub-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* one output per row, read like a table: kind | what it is | status */
+.pub-item {
+  display: grid;
+  grid-template-columns: 3.9rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.pub-item:last-child { border-bottom: 0; }
+
+.pub-kind {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.pub-body {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+/* second line of an output: where and when, plus its link if it has one */
+.pub-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  margin-top: 0.3rem;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+/* round picture button after an output's name: opens photos of it in their own sheet */
+.pub-photo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.3rem 0 -0.3rem 0.5rem;
+  padding: 0;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.85rem;
+  line-height: 1;
+  vertical-align: middle;
+  transition: background 200ms ease, color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* a wider invisible target, so the small button is easy to tap */
+.pub-photo::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.pub-photo:hover,
+.pub-photo:focus-visible {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  transform: translateY(-1px);
+}
+
+.pub-photo:active { transform: scale(0.92); }
+
+/* status: a dot and a word; .is-open (red) = still in progress, plain = done */
+.pub-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  white-space: nowrap;
+  justify-self: end;
+  color: var(--ink-soft);
+}
+
+.pub-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pub-status.is-open { color: var(--accent); }
+
+/* narrow columns: kind and status share the line, the text runs full width below */
+@media (max-width: 767.98px) {
+  .pub-item { grid-template-columns: auto 1fr; row-gap: 0.4rem; }
+  .pub-body { grid-column: 1 / -1; grid-row: 2; }
+}
+
+.reveal .pub-dock {
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: opacity 420ms ease 340ms, transform 560ms cubic-bezier(0.22, 1, 0.36, 1) 340ms;
+}
+
+.reveal.is-in .pub-dock {
+  opacity: 1;
+  transform: none;
+}
+
+/* small pill link (the preprint): sits in the output dock and at the end of a detail sheet */
+.pub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.7rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  vertical-align: middle;
+  transition: background 200ms ease, color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pub-btn:hover,
+.pub-btn:focus-visible {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  transform: translateY(-1px);
+}
+
+.hero-interests {
+  font-family: var(--font-label);
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  margin: 1rem 0 0.3rem;
+}
+
+.edu-line {
+  display: inline-block;
+  font-family: var(--font-label);
+  font-size: 0.82rem;
+  border-left: 3px solid var(--accent);
+  padding: 0.45rem 0.8rem;
+  background: var(--glass);
+  border-radius: 0 8px 8px 0;
+}
+
+/* --------------------------------------------------------------------------
+   10. Skill graph: every skill mapped by discipline and rated 1 to 5.
+   A radial tree (Ryan > discipline > skill > sub-skill) that blooms open when
+   it scrolls into view, with a bars view, filters and a detail panel.
+   The skills, ratings and logic live in the "SKILL GRAPH" script near the
+   end of the file. Discipline colors are --sg-1 to --sg-6 below: one
+   six-color muted set, the same on the light and the dark sheet, ordered so
+   neighbours on the circle are as far apart as the set allows.
+   -------------------------------------------------------------------------- */
+.sg {
+  --sg-1: #547a8a;                /* Mechanical */
+  --sg-2: #a3a66a;                /* Fabrication */
+  --sg-3: #927ba8;                /* Robotics */
+  --sg-4: #d19a63;                /* Electronics */
+  --sg-5: #719b91;                /* Software */
+  --sg-6: #c77b78;                /* Communication */
+  --sg-halo: #f1f5fb;             /* the sheet behind the labels */
+  padding: 1.25rem 1.4rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+[data-bs-theme="dark"] .sg {
+  --sg-1: #547a8a;
+  --sg-2: #a3a66a;
+  --sg-3: #927ba8;
+  --sg-4: #d19a63;
+  --sg-5: #719b91;
+  --sg-6: #c77b78;
+  --sg-halo: #0c1b2f;
+}
+
+.sg [hidden] { display: none !important; }
+
+.sg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.sg-intro {
+  flex: 1 1 22rem;
+  margin: 0;
+  max-width: 46rem;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* small caps label, the same voice as the title block's */
+.sg-flabel,
+.sg-p-label {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* chips: view switch, filters, sort, and the links in the detail panel */
+.sg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 32px;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: left;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sg-chip:hover,
+.sg-chip:focus-visible { border-color: var(--accent); color: var(--accent); }
+.sg-chip:active { transform: scale(0.96); }
+
+.sg-chip.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--modal-bg);
+}
+
+.sg-chip .bi { font-size: 0.9em; }
+
+.sg-swatch {
+  flex: 0 0 auto;
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  background: var(--c, var(--ink-soft));
+}
+
+.sg-filters {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.sg-frow {
+  display: grid;
+  grid-template-columns: 5.4rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.sg-clear {
+  padding: 0.3rem 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* what the five levels mean */
+.sg-levels {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0.85rem 0;
+}
+
+.sg-levels li {
+  padding: 0 0.9rem;
+  border-left: 1px solid var(--rule);
+}
+
+.sg-levels li:first-child { padding-left: 0; border-left: 0; }
+
+.sg-lv-name {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.sg-lv-text {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+/* graph or bars on the left, detail panel on the right */
+.sg-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 1.1rem;
+  align-items: start;
+}
+
+.sg-main { position: relative; }
+
+.sg-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;            /* square, but never much taller than the window */
+  max-height: min(860px, max(600px, 92vh));
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+  touch-action: pan-y;            /* at rest a swipe still scrolls the page */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.sg-stage.is-zoomed { touch-action: none; }   /* zoomed in: a drag pans the graph */
+
+.sg-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sg-view { transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
+.sg-stage.is-dragging .sg-view { transition: none; }
+
+/* guide rings, dotted like the portrait dial's bezel */
+.sg-ring {
+  fill: none;
+  stroke: var(--tick-faint);
+  stroke-width: 1;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+}
+
+.sg-pulse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sg-link {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.4;
+  stroke-opacity: 0.34;
+  transition: opacity 260ms ease, stroke-opacity 260ms ease;
+}
+
+.sg-node {
+  outline: none;
+  transition: opacity 260ms ease;
+}
+
+.sg-hit { fill: transparent; }
+
+.sg-dot {
+  fill: var(--c);
+  stroke: var(--sg-halo);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(var(--pop, 1));
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), stroke 200ms ease;
+}
+
+.sg-node.is-unrated .sg-dot { fill: var(--sg-halo); stroke: var(--c); }
+.sg-d0 .sg-dot { fill: var(--ink); stroke: none; }
+
+.sg-node:hover .sg-dot,
+.sg-node:focus-visible .sg-dot { transform: scale(calc(var(--pop, 1) * 1.28)); }
+
+.sg-node.is-selected .sg-dot,
+.sg-node:focus-visible .sg-dot { stroke: var(--accent); stroke-width: 3; }
+
+.sg-label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--ink);
+  stroke: var(--sg-halo);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+
+.sg-d2 .sg-label { font-size: 13px; font-weight: 600; }
+
+.sg-d1 .sg-label {
+  font-size: calc(15px * var(--boost, 1));
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  stroke-width: 5px;
+}
+
+.sg-d0 .sg-label {
+  font-family: var(--font-label);
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--sg-halo);
+  stroke: none;
+}
+
+.sg-node.is-selected .sg-label { fill: var(--accent); }
+.sg-d0.is-selected .sg-label { fill: var(--sg-halo); }
+
+/* a filter, a selection or a hover lights its nodes and steps the rest back */
+.sg-svg.has-focus .sg-node:not(.is-lit) { opacity: 0.14; }
+.sg-svg.has-focus .sg-link:not(.is-lit) { opacity: 0.1; }
+.sg-svg.has-focus .sg-link.is-lit { stroke-opacity: 0.85; }
+
+/* zoomed far out (phones): only the disciplines keep their names, enlarged */
+.sg-svg.is-far .sg-d2 .sg-label,
+.sg-svg.is-far .sg-d3 .sg-label { display: none; }
+.sg-svg.is-far .sg-d1 { --pop: var(--boost, 1); }
+.sg-svg.is-far .sg-d1 .sg-hit {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(var(--boost, 1));
+}
+
+/* Bloom: the script arms the graph (everything folded into the centre), then
+   plays it once the graph is on screen. Each node carries its own delay (--d),
+   later for nodes further out and further round, so links grow outward and
+   nodes open at their tips while the whole graph unfurls a quarter-turn. */
+.sg-svg.is-armed .sg-dot { transform: scale(0); }
+.sg-svg.is-armed .sg-label,
+.sg-svg.is-armed .sg-ring { opacity: 0; }
+.sg-svg.is-armed .sg-link { stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+.sg-svg.is-blooming .sg-bloom { animation: sgUnfurl 2000ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.sg-svg.is-blooming .sg-ring  { animation: sgFade 900ms ease 300ms both; }
+.sg-svg.is-blooming .sg-pulse { animation: sgPulse 1500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.sg-svg.is-blooming .sg-link {
+  stroke-dasharray: 1;
+  animation: sgDraw 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.sg-svg.is-blooming .sg-dot {
+  animation: sgPop 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.sg-svg.is-blooming .sg-label {
+  animation: sgFade 420ms ease both;
+  animation-delay: calc(var(--d, 0ms) + 140ms);
+}
+
+@keyframes sgUnfurl {
+  from { transform: rotate(-24deg) scale(0.78); }
+  to   { transform: none; }
+}
+
+@keyframes sgPop {
+  from { transform: scale(0); }
+  to   { transform: scale(var(--pop, 1)); }
+}
+
+@keyframes sgFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sgDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+@keyframes sgPulse {
+  from { transform: scale(0.06); opacity: 0.6; }
+  to   { transform: scale(1); opacity: 0; }
+}
+
+.sg-hint {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.65rem;
+  max-width: calc(100% - 12rem);
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.sg-zoom {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.sg-zbtn,
+.sg-p-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--sg-halo);
+  color: var(--ink);
+  font-size: 0.95rem;
+  transition: color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 120ms ease;
+}
+
+.sg-zbtn:hover,
+.sg-zbtn:focus-visible,
+.sg-p-close:hover,
+.sg-p-close:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.sg-zbtn:active,
+.sg-p-close:active { transform: scale(0.92); }
+
+/* bars view: every rated skill on one 0 to 5 scale */
+.sg-bars {
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.sg-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.sg-count {
+  margin-left: auto;
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  color: var(--ink-soft);
+}
+
+.sg-barlist {
+  max-height: min(78vh, 800px);
+  overflow-y: auto;
+  padding: 0.3rem 0.5rem 0.6rem;
+}
+
+.sg-bar,
+.sg-axis {
+  display: grid;
+  grid-template-columns: minmax(0, 13.5rem) minmax(0, 1fr) 2.2rem;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.3rem 0.45rem;
+}
+
+.sg-axis {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: 0.45rem;
+  padding-bottom: 0.35rem;
+  background: var(--sg-halo);
+  font-family: var(--font-label);
+  font-size: 0.64rem;
+  color: var(--ink-soft);
+}
+
+.sg-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -0.3em;
+}
+
+.sg-bar {
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font-size: 0.86rem;
+  text-align: left;
+  transition: background 160ms ease;
+}
+
+.sg-bar:hover,
+.sg-bar:focus-visible,
+.sg-bar.is-selected { background: var(--accent-glow); }
+
+.sg-bar-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.sg-bar-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* gridlines at every whole level */
+.sg-bar-track {
+  display: block;
+  height: 12px;
+  border-right: 1px solid var(--rule);
+  background: linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 20% 100%;
+}
+
+.sg-bar-fill {
+  display: block;
+  width: calc(var(--v) / 5 * 100%);
+  height: 8px;
+  margin-top: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--c);
+  transform-origin: left center;
+}
+
+.sg-barlist.is-growing .sg-bar-fill {
+  animation: sgGrow 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes sgGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.sg-bar-val {
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-align: right;
+  color: var(--ink-soft);
+}
+
+.sg-empty {
+  margin: 0;
+  padding: 1.5rem 0.5rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* detail panel: an overview until a node or bar is selected */
+.sg-panel {
+  position: relative;
+  padding: 1rem 1.05rem 1.1rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+
+.sg-p-close {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  width: 30px;
+  height: 30px;
+  font-size: 0.8rem;
+}
+
+.sg-p-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding-right: 2.4rem;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.sg-p-title {
+  margin: 0.45rem 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: var(--track-title);
+  line-height: 1.2;
+}
+
+.sg-p-desc {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.sg-p-label {
+  display: block;
+  margin: 1rem 0 0.45rem;
+}
+
+.sg-p-rate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+}
+
+.sg-p-rate strong { color: var(--ink); font-weight: 700; }
+
+/* five segments; each fills by --f (0 to 1), so 3.5 fills three and a half */
+.sg-meter { display: inline-flex; gap: 3px; }
+
+.sg-meter i {
+  width: 22px;
+  height: 8px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--c) calc(var(--f) * 100%), var(--rule) 0);
+}
+
+.sg-ov-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.42rem 0.45rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-align: left;
+  transition: background 160ms ease;
+}
+
+.sg-ov-row:hover,
+.sg-ov-row:focus-visible { background: var(--accent-glow); }
+
+.sg-ov-num {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+.sg-credit {
+  margin: 0.9rem 0 0;
+  font-family: var(--font-label);
+  font-size: 0.64rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.sg-fallback {
+  margin: 1rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+/* under 1200px the panel drops below, so the graph keeps the full width */
+@media (max-width: 1199.98px) {
+  .sg-body { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 767.98px) {
+  .sg { padding: 1rem 0.9rem 0.9rem; }
+  .sg-frow { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+  /* each filter is one row that scrolls sideways, so the graph stays close to the top */
+  .sg-filters .sg-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -0.9rem;
+    padding: 0 0.9rem 0.15rem;
+    scrollbar-width: none;
+  }
+  .sg-filters .sg-chips::-webkit-scrollbar { display: none; }
+  .sg-filters .sg-chip, .sg-clear { flex: 0 0 auto; white-space: nowrap; }
+  .sg-levels { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .sg-levels li { display: grid; grid-template-columns: 9.7rem minmax(0, 1fr); gap: 0.5rem; padding: 0; border-left: 0; }
+  .sg-lv-name { margin: 0.1rem 0 0; }
+  .sg-bar, .sg-axis { grid-template-columns: minmax(0, 8.6rem) minmax(0, 1fr) 1.9rem; gap: 0.55rem; }
+  .sg-hint { position: static; max-width: none; margin: 0.5rem 0.1rem 0; }
+}
+
+@media (pointer: coarse) {
+  .sg-chip { min-height: 38px; }
+  .sg-zbtn { width: 40px; height: 40px; }
+}
+
+/* --------------------------------------------------------------------------
+   11. Revision history: the experience timeline, shrunk into the revision
+   table a drawing's title block carries. It sits inside the contact block.
+   -------------------------------------------------------------------------- */
+.tb-rev {
+  padding: 0.95rem 1.4rem 0.85rem;
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 6rem;
+}
+
+.tb-rev-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.rev-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* one row per stage: revision letter | dates | what it was */
+.rev-row {
+  display: grid;
+  grid-template-columns: 1.3rem 10.6rem minmax(0, 1fr);
+  column-gap: 0.9rem;
+  align-items: baseline;
+  padding: 0.42rem 0;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.rev-row:first-child { border-top: 0; }
+
+.rev-no {
+  font-family: var(--font-label);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.rev-date {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+
+.rev-desc { color: var(--ink-soft); }
+
+.rev-desc strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* the stage in progress reads in red; a stage that has not happened yet steps back */
+.rev-row.is-current .rev-date { color: var(--accent); font-weight: 600; }
+.rev-row.is-projected .rev-no { color: var(--ink-soft); }
+
+/* --------------------------------------------------------------------------
+   12. Contact: drawing title block
+   -------------------------------------------------------------------------- */
+#contact { padding-bottom: 3rem; }
+
+.title-block {
+  max-width: 860px;
+  margin: 0 auto;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(16, 42, 74, 0.1);
+  transition: background 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tb-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1rem 1.4rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tb-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.title-block .contact-actions {
+  padding: 1.4rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.contact-actions .updates-btn { min-width: 8.5rem; }
+.contact-actions .bi { font-size: 1.05rem; }
+
+.tb-grid { display: grid; grid-template-columns: repeat(2, 1fr); }
+
+.tb-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.85rem 1.4rem;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.tb-cell:nth-child(2n) { border-right: 0; }
+.tb-cell:nth-last-child(-n+2) { border-bottom: 0; }
+
+.tb-label {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.tb-value { font-size: 0.95rem; font-weight: 500; }
+
+.tb-copy {
+  margin: 0;
+  padding: 0.8rem 1.4rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   13. Modals: styled like detail sheets pulled from the drawing set
+   -------------------------------------------------------------------------- */
+.modal-content,
+.news-modal {
+  background: var(--modal-bg);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  /* double frame: a paper-colored gap ring plus an outer rule */
+  box-shadow:
+    0 0 0 5px var(--modal-bg),
+    0 0 0 6px var(--rule),
+    0 30px 70px rgba(10, 20, 40, 0.35);
+}
+
+.modal-header {
+  border-bottom: 1px solid var(--rule);
+  padding: 1rem 1.4rem;
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.35rem;
+  letter-spacing: var(--track-title);
+  display: flex;
+  align-items: center;
+}
+
+/* red index diamond before every modal title, echoing the timeline nodes */
+.modal-title::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.6em;
+  background: var(--accent-2);
+  transform: rotate(45deg);
+}
+
+.modal-title.text-center { justify-content: center; }
+
+.modal .btn-close {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 0.55rem;
+  opacity: 0.75;
+  transition: opacity 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.modal .btn-close:hover,
+.modal .btn-close:focus-visible {
+  opacity: 1;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.modal-body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  padding: 1.25rem 1.4rem 1.5rem;
+}
+
+/* Detail-sheet bodies: paragraphs, figures and figure rows share one rhythm,
+   a blank line (1.7em at line-height 1.7) between blocks */
+.modal-body > p,
+.modal-body > .sheet-fig,
+.modal-body > .sheet-figs { margin: 0 0 1.7em; }
+
+.modal-body > p:last-child,
+.modal-body > .sheet-fig:last-child,
+.modal-body > .sheet-figs:last-child { margin-bottom: 0; }
+
+/* a figure: image or clip centred, at most the sheet's width, caption below.
+   A width="" on the img sets its size; w-100 fills the column. */
+.sheet-fig { text-align: center; }
+.sheet-figs { --bs-gutter-y: 1.5rem; }      /* room between a caption and the next row's image */
+.sheet-figs > .sheet-fig { margin: 0; }
+.sheet-fig img,
+.sheet-fig video { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+
+/* Blog-style sheets. All optional, plain paragraphs still work:
+     .sheet-lede   the one-paragraph summary at the top
+     .sheet-h      a small label that starts a new part of the story
+     .sheet-links  a row of pill links at the end
+     .sheet-clip   a video: as wide as the text, never taller than the window
+     .sheet-row    photos side by side at one height, whatever their shapes */
+.modal-body > .sheet-lede {
+  font-size: 1.14em;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.modal-body > .sheet-h {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin: 2.5rem 0 0.9rem;
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* a rule runs from the label to the edge of the text column */
+.sheet-h::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.sheet-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sheet-clip video { max-height: 72vh; }
+
+/* A row of photos justified to one height. The "Photo rows" script gives each
+   figure its photo's width-to-height ratio (--ar) and the row their sum, so
+   upright and wide photos line up top and bottom, and the row stays within
+   62% of the window's height. Until a photo loads, figures share the row equally. */
+.sheet-row {
+  display: flex;
+  gap: 1rem;
+  max-width: calc(var(--ar-sum, 4) * 62vh + var(--gaps, 1) * 1rem);
+  margin: 0 auto 1.7em;
+}
+
+.sheet-row:last-child { margin-bottom: 0; }
+
+.sheet-row > .sheet-fig {
+  flex: var(--ar, 1) 1 0%;
+  min-width: 0;
+  margin: 0;
+}
+
+/* phones and small tablets: one photo per line */
+@media (max-width: 767.98px) {
+  .sheet-row { flex-direction: column; gap: 1.5rem; max-width: none; }
+  .sheet-row > .sheet-fig { flex: none; }
+}
+
+/* In the widest sheets, running text (and a clip) keeps to a readable column,
+   about 80 characters a line, while photo rows use the full width.
+   Delete this rule to let text span the sheet again. */
+.modal-xl .modal-body > p,
+.modal-xl .modal-body > .sheet-h,
+.modal-xl .modal-body > .sheet-clip,
+.modal-xl .modal-body > .media-slot {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+/* --------------------------------------------------------------------------
+   14. Updates modal timeline: same spine geometry as the on-page trajectory
+   (spine on the far left, dots on the spine, all text clear to the right)
+   -------------------------------------------------------------------------- */
+#updatesModal .timeline { position: relative; }
+
+#updatesModal .timeline::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 8px;
+  bottom: 10px;
+  width: 2px;
+  background: var(--rule);
+}
+
+#updatesModal .timeline-item {
+  position: relative;
+  padding-left: 44px;
+  margin-bottom: 1.25rem;
+}
+
+#updatesModal .timeline-item:last-child { margin-bottom: 0.25rem; }
+
+#updatesModal .timeline-dot {
+  position: absolute;
+  left: 14px;
+  top: 5px;
+  width: 14px;
+  height: 14px;
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 3px;
+  background: var(--accent);
+  border: 2px solid var(--modal-bg);
+  box-shadow: 0 0 0 4px var(--accent-glow);
+  z-index: 2;
+  box-sizing: border-box;
+}
+
+#updatesModal .timeline-entry { font-size: 0.98rem; word-break: break-word; }
+
+#updatesModal .timeline-date {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   15. Scroll reveal: cards drift in as they enter the viewport; titles and
+   button labels decode (below).
+   The .reveal class is only ever added by JS, so everything stays visible
+   if JS is unavailable; reduced-motion visitors get no movement at all.
+   -------------------------------------------------------------------------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 500ms ease, transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Decoding text (script: "Decoding text"). Section titles, sheet titles, card
+   titles and button labels flicker through the ink field's glyphs, letter by
+   letter from the left, before settling into the real words.
+     titles   stay hidden until they arrive (.title-wait), then type in, in
+              signal red that cools to their own color
+     buttons  scramble in place, in their own color, so a hover color still shows
+     cards    type in like a title when they scroll into view, then scramble
+              in place like a button on hover
+   While it runs, every letter sits in a box of its final width (.title-char),
+   so nothing around it moves. The dimension line above each section draws
+   outward from its middle as it comes into view. All of these classes are
+   added by the script only. */
+.title-wait { opacity: 0; }
+
+.title-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.title-char {
+  display: inline-flex;
+  justify-content: center;
+}
+
+.section-heading .title-char,
+.modal-title .title-char,
+.overlay-text .title-char { transition: color 420ms ease; }
+
+.title-char.is-hot {
+  color: var(--accent);
+  transition: none;
+}
+
+.title-char.is-unlit { opacity: 0; }
+
+hr.title-spacer.rule-wait {
+  transform: scaleX(0);
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+hr.title-spacer.rule-wait.is-in { transform: none; }
+
+/* --------------------------------------------------------------------------
+   16. Custom cursor: a small red dot on the true pointer position, plus a
+   soft red disc that trails it. Over anything clickable the disc grows to
+   double size and breathes gently. Only activates on mouse devices (never
+   touch) and only when the visitor has not asked for reduced motion; JS
+   adds .cursor-fx to <html> if so.
+   Layering: .cursor-ring is moved by JS (translate), .cursor-disc handles
+   the grow (transition), and its ::before carries the pulse (animation),
+   so the three transforms never fight each other.
+   -------------------------------------------------------------------------- */
+.cursor-dot,
+.cursor-ring { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .cursor-fx,
+  .cursor-fx * { cursor: none !important; }
+
+  .cursor-fx .cursor-dot,
+  .cursor-fx .cursor-ring {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 99999;
+    opacity: 0;
+    transition: opacity 250ms ease;
+    will-change: transform;
+  }
+
+  .cursor-fx .cursor-dot.is-on,
+  .cursor-fx .cursor-ring.is-on { opacity: 1; }
+
+  .cursor-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-3);
+  }
+
+  .cursor-ring {
+    width: 64px;
+    height: 64px;
+  }
+
+  .cursor-disc {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: scale(0.5);
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cursor-disc::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--accent-3);
+    opacity: 0.45;
+    transition: opacity 220ms ease;
+  }
+
+  .cursor-ring.is-engaged .cursor-disc { transform: scale(1); }
+
+  .cursor-ring.is-engaged .cursor-disc::before {
+    opacity: 0.32;
+    animation: cursorPulse 1.6s ease-in-out infinite;
+  }
+
+  .cursor-ring.is-pressed .cursor-disc { transform: scale(0.8); }
+
+  @keyframes cursorPulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.1); }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   17. Ink field: an ASCII layer over the sheet background. A canvas (added by
+   JS only when motion is allowed) sits above the background and below all
+   content, divided into 14px cells. The red dot heats the cells it passes;
+   they cool from scrambled glyphs in signal red, through flow strokes
+   pointing along the motion, to specks in drafting blue. Presses send a
+   ripple, and the paper pings softly on its own. Colors come from
+   --field-hot and --field-cold.
+   -------------------------------------------------------------------------- */
+.ink-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media print {
+  .ink-field { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   18. Scrollbars: thin ink thumb on a transparent track, themed with the
+   sheet. Modern browsers use scrollbar-width/color; Safari the -webkit rules.
+   -------------------------------------------------------------------------- */
+html,
+.modal-body,
+.sg-barlist {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tick-faint) transparent;
+}
+
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+  background-color: var(--tick-faint);
+}
+
+::-webkit-scrollbar-thumb:hover { background-color: var(--tick); }
+
+/* --------------------------------------------------------------------------
+   19. Press feedback and modal motion
+   Controls respond the instant they are touched: press-in is fast
+   (~100ms); release returns at the element's normal pace. Modals
+   materialize near where they rest, entering and leaving on the same path.
+   -------------------------------------------------------------------------- */
+.site-nav .nav-link:active { transform: scale(0.95); transition-duration: 80ms; }
+.theme-toggle:active { transform: scale(0.92); }
+.updates-btn:active { transform: translateY(-1px) scale(0.97); transition-duration: 90ms; }
+.blur-on-hover:active { transform: translateY(-2px) scale(0.985); transition-duration: 100ms; }
+.btnSwitch:active .image-container { transform: translate(-50%, -50%) scale(0.985); transition-duration: 120ms; }
+.modal .btn-close:active { transform: scale(0.9); }
+.scroll-cue:active { opacity: 1; }
+
+.modal.fade .modal-dialog {
+  transform: translateY(16px) scale(0.97);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal.show .modal-dialog { transform: none; }
+
+/* --------------------------------------------------------------------------
+   20. Figure captions, media slots, skip link
+   -------------------------------------------------------------------------- */
+.fig-caption {
+  margin-top: 0.6rem;
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+/* Media slots: dashed placeholders marking where a photo, clip or figure
+   belongs. Hidden from visitors; they only show when the page is opened with
+   ?draft in the address (index.html?draft). Once the media exists, replace
+   the whole slot with a <figure class="sheet-fig">. */
+.media-slot { display: none; }
+
+.draft .media-slot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.15rem;
+  margin-bottom: 1.7em;
+  padding: 0.85rem 1.1rem;
+  border: 1.5px dashed var(--accent);
+  border-radius: 12px;
+  background: var(--accent-glow);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.media-slot::before {
+  content: attr(data-kind);
+  grid-row: 1 / span 3;
+  align-self: start;
+  margin-top: 0.1rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.media-slot > * { grid-column: 2; }
+
+.media-slot code {
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+}
+
+/* hidden until focused, tab stop on the page */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 2000;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: top 200ms ease;
+}
+
+.skip-link:focus-visible { top: 1rem; }
+
+/* --------------------------------------------------------------------------
+   21. System preferences: frost the glass under reduced transparency,
+   strengthen rules and secondary text under increased contrast
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: rgba(255, 255, 255, 0.96);
+    --glass-border: rgba(11, 29, 48, 0.16);
+  }
+  [data-bs-theme="dark"] {
+    --glass: rgba(10, 20, 36, 0.97);
+    --glass-border: rgba(151, 196, 255, 0.28);
+  }
+  .site-nav, .updates-btn, .sg, .title-block, .edu-line, .pub-dock,
+  .blur-on-hover::before, .blur-on-hover::after, .overlay-text .tag {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root { --rule: rgba(11, 29, 48, 0.45); --ink-soft: #2c4763; }
+  [data-bs-theme="dark"] { --rule: rgba(151, 196, 255, 0.5); --ink-soft: #b7cfec; }
+}
+
+/* --------------------------------------------------------------------------
+   22. Small screens and reduced motion
+   -------------------------------------------------------------------------- */
+@media (max-width: 576px) {
+  .site-nav { width: calc(100% - 1rem); margin-top: 0.5rem; border-radius: 16px; }
+  .site-nav .navbar-brand { font-size: 0.9rem; }
+  .site-nav .navbar-collapse { padding: 0.5rem 0.35rem; }
+
+  .hero { min-height: auto; padding: 3.5rem 1rem 1rem; }
+  .hero .display-1 { font-size: clamp(2.4rem, 13vw, 4rem); }
+  .hero .display-6 { font-size: 1.08rem; }
+  .hero-eyebrow { font-size: 0.62rem; gap: 0.6rem; }
+  .hero-eyebrow::before, .hero-eyebrow::after { width: 22px; }
+  .name-frame { padding: 0.85rem 1.2rem 1rem; }
+  .name-frame::before { border-radius: 22px; }
+  .circle-container { width: min(320px, 86vw); height: min(320px, 86vw); }
+
+  .blur-on-hover { height: 240px; }
+  .blur-on-hover::after { top: 2.95rem; }
+  .overlay-text .tag { font-size: 0.66rem; padding: 0.26rem 0.6rem; }
+
+  .pub-dock { margin-inline: 10px; padding-inline: 0.95rem; }
+
+  .tb-rev-head { flex-direction: column; gap: 0.1rem; }
+  .rev-row { grid-template-columns: 1.3rem minmax(0, 1fr); row-gap: 0.1rem; }
+  .rev-no { grid-row: 1 / span 2; }
+  .rev-date, .rev-desc { grid-column: 2; }
+
+  .tb-grid { grid-template-columns: 1fr; }
+  .tb-cell { border-right: 0; }
+  .tb-cell:nth-last-child(-n+2) { border-bottom: 1px solid var(--rule); }
+  .tb-cell:last-child { border-bottom: 0; }
+
+  .modal-content,
+  .news-modal {
+    box-shadow:
+      0 0 0 4px var(--modal-bg),
+      0 0 0 5px var(--rule),
+      0 18px 40px rgba(10, 20, 40, 0.4);
+  }
+  .modal-body { font-size: 1rem; }
+
+  #updatesModal .timeline-item { padding-left: 36px; }
+  #updatesModal .timeline::before { left: 10px; }
+  #updatesModal .timeline-dot { left: 11px; width: 12px; height: 12px; top: 5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+/* --------------------------------------------------------------------------
+   23. Magnetic buttons: when the pointer comes near a button, its label leans
+   toward the pointer and the button follows a little; both spring back when
+   the pointer leaves (script: "Magnetic buttons", which also lists which
+   buttons take part). The script wraps each button's contents in .mag-in and
+   moves it with the translate property, which adds to the transforms the
+   hover and press styles already use, so none of them is overridden.
+   The rotating name rings join in too, letter by letter; that part needs no
+   styles, the script shifts each letter through the text's dx / dy attributes.
+   -------------------------------------------------------------------------- */
+.mag-in {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  pointer-events: none;
+}

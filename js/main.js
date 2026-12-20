@@ -1,0 +1,707 @@
+/* ---------- Custom cursor ---------- */
+(function () {
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  var motionOK = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  if (!fine.matches || !motionOK.matches) return;
+
+  var dot = document.querySelector('.cursor-dot');
+  var ring = document.querySelector('.cursor-ring');
+  if (!dot || !ring) return;
+
+  document.documentElement.classList.add('cursor-fx');
+
+  /* anything matching this list makes the disc grow and pulse */
+  var HOT = 'a, button, [role="button"], [data-bs-toggle], input, select, textarea, label, summary';
+
+  var tx = window.innerWidth / 2, ty = window.innerHeight / 2;
+  var rx = tx, ry = ty;
+  var shown = false;
+
+  window.addEventListener('mousemove', function (e) {
+    tx = e.clientX; ty = e.clientY;
+    if (!shown) {
+      shown = true; rx = tx; ry = ty;
+      dot.classList.add('is-on'); ring.classList.add('is-on');
+    }
+  }, { passive: true });
+
+  window.addEventListener('mouseout', function (e) {
+    if (!e.relatedTarget) { /* pointer left the window */
+      shown = false;
+      dot.classList.remove('is-on'); ring.classList.remove('is-on');
+    }
+  });
+
+  document.addEventListener('mouseover', function (e) {
+    var hot = !!(e.target.closest && e.target.closest(HOT));
+    ring.classList.toggle('is-engaged', hot);
+  });
+
+  window.addEventListener('mousedown', function () { ring.classList.add('is-pressed'); });
+  window.addEventListener('mouseup',   function () { ring.classList.remove('is-pressed'); });
+
+  /* dot tracks instantly; disc eases toward it for the trailing feel */
+  (function loop() {
+    rx += (tx - rx) * 0.35;
+    ry += (ty - ry) * 0.35;
+    dot.style.transform  = 'translate3d(' + (tx - 3)  + 'px,' + (ty - 3)  + 'px,0)';
+    ring.style.transform = 'translate3d(' + (rx - 32) + 'px,' + (ry - 32) + 'px,0)';
+    window.requestAnimationFrame(loop);
+  })();
+})();
+
+/* ---------- Magnetic buttons ----------
+   (styles: "Magnetic buttons"). While the pointer is within REACH px of a
+   button, the button's label leans toward it and the button itself follows
+   a little; a spring carries both back when the pointer leaves. Mouse and
+   trackpad only, and skipped for visitors who asked for reduced motion.
+   To change which buttons take part, edit TARGETS.
+   The rotating name rings are pulled letter by letter: as the ring turns
+   past the pointer, the letters nearest to it lift off the circle toward
+   it. To switch that off, set RING_OUT, RING_IN and RING_SIDE to 0. */
+(function () {
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  var motionOK = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  if (!fine.matches || !motionOK.matches) return;
+  if (!(window.CSS && CSS.supports && CSS.supports('translate', '1px 1px'))) return;
+
+  var TARGETS = '.updates-btn, .site-nav .nav-link, .site-nav .navbar-brand, .theme-toggle, .pub-btn, .dial-badge';
+  var REACH = 70;                  /* how far outside a button the pull starts, in px */
+  var PULL = 0.3;                  /* the label covers this share of the distance to the pointer... */
+  var MAX_X = 12, MAX_Y = 6;       /* ...up to this many px, so it never leaves its button */
+  var SHELL = 0.4;                 /* the button moves this share of what its label moves; 0 = label only */
+  var STIFF = 0.045, DAMP = 0.8;   /* the spring, per 1/120 s: higher STIFF is snappier, higher DAMP bouncier */
+
+  /* the name rings, measured in ring units: the dial is 100 wide and the letters sit on a circle of radius 35 */
+  var RING_REACH = 26;             /* a letter feels the pointer from this far away */
+  var RING_OUT = 5;                /* most a letter moves outward, away from the photo */
+  var RING_IN = 2;                 /* most it moves inward: any more and it slides under the photo */
+  var RING_SIDE = 1.2;             /* most it slides along the circle toward the pointer */
+  var RING_MID = 37.5;             /* radius of the middle of a letter */
+
+  /* wrap each button's contents, so the label can move apart from the button */
+  var items = Array.prototype.map.call(document.querySelectorAll(TARGETS), function (el) {
+    var inner = document.createElement('span');
+    inner.className = 'mag-in';
+    while (el.firstChild) inner.appendChild(el.firstChild);
+    el.appendChild(inner);
+    return { el: el, inner: inner, x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, on: false };
+  });
+  var rings = Array.prototype.map.call(document.querySelectorAll('.ring-text'), function (svg) {
+    return { svg: svg, text: svg.querySelector('.circular-text'), box: svg.closest('.circle-container'), g: null, on: false };
+  }).filter(function (ring) { return ring.text && ring.box && ring.text.getStartPositionOfChar; });
+
+  if (!items.length && !rings.length) return;
+
+  var mx = 0, my = 0, inside = false, running = false, last = 0;
+
+  /* where each letter of a ring sits on its circle (its angle), read while the
+     ring is at rest. Fails quietly while the ring is not drawn (a closed sheet). */
+  function measureRing(ring) {
+    ring.g = null;
+    try {
+      var t = ring.text, n = t.getNumberOfChars(), g = [];
+      for (var i = 0; i < n; i++) {
+        var a = t.getStartPositionOfChar(i), b = t.getEndPositionOfChar(i);
+        g.push({ ang: Math.atan2((a.y + b.y) / 2 - 50, (a.x + b.x) / 2 - 50),
+                 edge: Math.min(1, i / 2, (n - 1 - i) / 2),   /* the first and last letters must not slide off the ends of the path */
+                 a: 0, b: 0, va: 0, vb: 0, ta: 0, tb: 0 });
+      }
+      if (g.length) ring.g = g;
+    } catch (e) {}
+  }
+
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+  function wake() {
+    if (running) return;
+    running = true;
+    last = performance.now();
+    requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    var steps = Math.max(1, Math.min(6, Math.round((now - last) * 0.12)));   /* 120 spring steps a second on any display */
+    last = now;
+    /* while a detail sheet is open, only the buttons inside it respond */
+    var blocked = document.body.classList.contains('modal-open');
+    var sheet = blocked ? document.querySelector('.modal.show') : null;
+
+    /* read: where the pointer is relative to each button at rest */
+    items.forEach(function (it) {
+      it.tx = it.ty = 0;
+      if (!inside || (blocked && !(sheet && sheet.contains(it.el)))) return;
+      var r = it.el.getBoundingClientRect();
+      if (!r.width) return;                                                  /* hidden, e.g. inside a closed sheet */
+      var dx = mx - (r.left + r.width / 2 - it.x * SHELL);
+      var dy = my - (r.top + r.height / 2 - it.y * SHELL);
+      var ox = Math.max(Math.abs(dx) - r.width / 2, 0), oy = Math.max(Math.abs(dy) - r.height / 2, 0);
+      var gap = Math.sqrt(ox * ox + oy * oy);                                /* distance from the button's edge */
+      if (gap >= REACH) return;
+      var s = 1 - gap / REACH;
+      s = s * s * (3 - 2 * s);
+      var lx = Math.min(r.width * 0.14, MAX_X), ly = Math.min(r.height * 0.16, MAX_Y);
+      it.tx = Math.max(-lx, Math.min(lx, dx * PULL)) * s;
+      it.ty = Math.max(-ly, Math.min(ly, dy * PULL)) * s;
+    });
+
+    /* write: step each spring and move what changed */
+    var busy = false;
+    items.forEach(function (it) {
+      for (var i = 0; i < steps; i++) {
+        it.vx = (it.vx + (it.tx - it.x) * STIFF) * DAMP; it.x += it.vx;
+        it.vy = (it.vy + (it.ty - it.y) * STIFF) * DAMP; it.y += it.vy;
+      }
+      if (Math.abs(it.tx - it.x) + Math.abs(it.ty - it.y) + Math.abs(it.vx) + Math.abs(it.vy) < 0.04) {
+        it.x = it.tx; it.y = it.ty; it.vx = it.vy = 0;
+      } else {
+        busy = true;
+      }
+      var moved = it.x !== 0 || it.y !== 0;
+      if (!moved && !it.on) return;
+      it.on = moved;
+      it.inner.style.translate = moved ? it.x.toFixed(2) + 'px ' + it.y.toFixed(2) + 'px' : '';
+      it.el.style.translate = moved && SHELL ? (it.x * SHELL).toFixed(2) + 'px ' + (it.y * SHELL).toFixed(2) + 'px' : '';
+    });
+
+    /* the name rings. a = a letter's shift along the circle, b = its shift outward */
+    rings.forEach(function (ring) {
+      var near = false, ux = 0, uy = 0;
+      if (inside && !(blocked && !(sheet && sheet.contains(ring.svg)))) {
+        var r = ring.box.getBoundingClientRect();
+        if (r.width) {
+          /* the pointer in ring units, measured from the middle of the dial */
+          ux = (mx - r.left - r.width / 2) * 100 / r.width;
+          uy = (my - r.top - r.height / 2) * 100 / r.height;
+          near = ux * ux + uy * uy < Math.pow(RING_MID + RING_REACH, 2);
+        }
+      }
+      if (near && !ring.on) measureRing(ring);
+      if (!ring.g) return;
+
+      if (near) {
+        /* the ring is turning: undo its current angle, so the pointer is in the letters' own frame */
+        var m = /matrix\(([^)]+)\)/.exec(getComputedStyle(ring.svg).transform), q = m ? m[1].split(',') : null;
+        var rot = q ? Math.atan2(+q[1], +q[0]) : 0, cs = Math.cos(rot), sn = Math.sin(rot);
+        var lx = ux * cs + uy * sn, ly = uy * cs - ux * sn;
+      }
+
+      var moving = false, dxs = [], dys = [], pa = 0, pb = 0;
+      ring.g.forEach(function (c) {
+        c.ta = c.tb = 0;
+        if (near) {
+          var nx = Math.cos(c.ang), ny = Math.sin(c.ang);                    /* outward at this letter */
+          var dx = lx - nx * RING_MID, dy = ly - ny * RING_MID, d = Math.sqrt(dx * dx + dy * dy);
+          if (d < RING_REACH && d > 0.01) {
+            var s = 1 - d / RING_REACH;
+            s = s * s * (3 - 2 * s);
+            var pull = Math.min(s * RING_OUT, d * 0.7) / d;                  /* never past the pointer itself */
+            c.tb = clamp((dx * nx + dy * ny) * pull, -RING_IN, RING_OUT);
+            c.ta = clamp((dy * nx - dx * ny) * pull, -RING_SIDE, RING_SIDE) * c.edge;
+          }
+        }
+        for (var i = 0; i < steps; i++) {
+          c.va = (c.va + (c.ta - c.a) * STIFF) * DAMP; c.a += c.va;
+          c.vb = (c.vb + (c.tb - c.b) * STIFF) * DAMP; c.b += c.vb;
+        }
+        if (Math.abs(c.ta - c.a) + Math.abs(c.tb - c.b) + Math.abs(c.va) + Math.abs(c.vb) < 0.01) {
+          c.a = c.ta; c.b = c.tb; c.va = c.vb = 0;
+        } else {
+          busy = true;
+        }
+        if (c.a !== 0 || c.b !== 0) moving = true;
+        /* dx and dy each add to the letter before, so every letter gets the difference.
+           On a path, dx runs along it and a positive dy points inward. */
+        dxs.push((c.a - pa).toFixed(2)); dys.push((pb - c.b).toFixed(2));
+        pa = c.a; pb = c.b;
+      });
+
+      if (near) busy = true;                                                 /* the ring keeps turning under a resting pointer */
+      if (moving) {
+        ring.text.setAttribute('dx', dxs.join(' '));
+        ring.text.setAttribute('dy', dys.join(' '));
+        ring.on = true;
+      } else if (ring.on) {
+        ring.text.removeAttribute('dx');
+        ring.text.removeAttribute('dy');
+        ring.on = false;
+      }
+    });
+
+    if (busy) requestAnimationFrame(tick); else running = false;
+  }
+
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    mx = e.clientX; my = e.clientY; inside = true;
+    wake();
+  }, { passive: true });
+
+  window.addEventListener('mouseout', function (e) {
+    if (!e.relatedTarget) { inside = false; wake(); }   /* pointer left the window */
+  });
+
+  /* the page can move under a resting pointer */
+  window.addEventListener('scroll', wake, { passive: true });
+})();
+
+/* ---------- Scroll reveal: cards, skill graph, contact block ---------- */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var targets = [];
+  document.querySelectorAll('.blur-on-hover').forEach(function (card) {
+    targets.push(card.closest('[class*="col-"]') || card);
+  });
+  document.querySelectorAll('.sg').forEach(function (el) { targets.push(el); });
+  var contact = document.querySelector('#contact .title-block');
+  if (contact) targets.push(contact);
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+  targets.forEach(function (el, i) {
+    el.classList.add('reveal');
+    el.style.transitionDelay = (i % 3) * 80 + 'ms';
+    io.observe(el);
+  });
+})();
+
+/* ---------- Decoding text: section titles, sheet titles, button labels ----------
+   (styles: "Decoding text" under "Scroll reveal"). The letters of a title or
+   a button label flicker through the ink field's glyphs, one after another
+   from the left, before each becomes the real letter.
+     section titles  once, when they scroll into view (with the dimension
+                     line above the section drawing outward)
+     sheet titles    every time a detail sheet opens
+     card titles     typed in when the card scrolls into view, scrambled
+                     in place again on hover
+     buttons         once when they come into view, and again on hover
+   Skipped for visitors who asked for reduced motion. */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+
+  var TITLES = '.section-heading';
+  var SHEET_TITLES = '.modal-title';
+  var CARDS = '.blur-on-hover';          /* the title is the loose text in the card's .overlay-text, after its tags */
+  var BUTTONS = '.updates-btn, .site-nav .nav-link, .site-nav .navbar-brand, .pub-btn, .dial-badge';
+  var HOVER_REPLAY = true;               /* false: buttons and cards decode once, when they come into view */
+  var BUTTON_SPEED = 0.6;                /* buttons run in this share of a title's time */
+
+  var HOT = '#$80&?', WARM = '+x=*';     /* glyphs the ink field cools through, minus the widest ones */
+  var SLIM = '|/\\!';                    /* for narrow letters (i, j, l, t...), so glyphs do not pile up */
+  var STAGGER = 40;                      /* ms between one letter starting and the next */
+  var HOT_MS = 260, WARM_MS = 90;        /* how long a letter spends on each kind of glyph */
+  var FLICKER = 45;                      /* ms each glyph is shown */
+
+  function pick(set) { return set.charAt(Math.floor(Math.random() * set.length)); }
+
+  /* The element that holds a title's or button's words. Loose text (next to an
+     icon, say) is wrapped in a span so it can be worked on alone. Anything
+     with more than one piece of text is left alone. */
+  function labelOf(el) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, found = null;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue.trim()) continue;
+      if (found) return null;
+      found = node;
+    }
+    if (!found) return null;
+    var parent = found.parentNode;
+    if (parent !== el && parent.childNodes.length === 1 && !parent.classList.contains('mag-in')) return parent;
+    return wrap(found);
+  }
+
+  /* the same for a card: its title is the text that sits directly in the
+     overlay, next to the row of tags */
+  function looseTextOf(el) {
+    for (var node = el && el.firstChild; node; node = node.nextSibling) {
+      if (node.nodeType === 3 && node.nodeValue.trim()) return wrap(node);
+    }
+    return null;
+  }
+
+  function wrap(textNode) {
+    var span = document.createElement('span');
+    textNode.parentNode.replaceChild(span, textNode);
+    span.appendChild(textNode);
+    return span;
+  }
+
+  /* opts.typed  true: letters are invisible until their turn and glow red (titles)
+                 false: letters stay readable and scramble in place (buttons)
+     opts.speed  1 = a title's pace */
+  function decode(label, opts) {
+    label.classList.remove('title-wait');
+    if (label._decoding || !label.getBoundingClientRect().width) return;
+    label._decoding = true;
+
+    var text = label.textContent, k = opts.speed || 1, chars = [];
+
+    /* a one-line label keeps its exact width for the duration: split letters lose
+       their kerning, which would otherwise nudge a button's width by a pixel */
+    var pinned = label.getClientRects().length === 1;
+    if (pinned) {
+      label.style.width = label.getBoundingClientRect().width.toFixed(2) + 'px';
+      label.style.display = 'inline-block';
+      label.style.whiteSpace = 'nowrap';
+    }
+
+    /* screen readers keep reading the real words (an invisible copy) while the letters are split up */
+    label.textContent = '';
+    var plain = document.createElement('span');
+    plain.className = 'visually-hidden';
+    plain.textContent = text;
+    label.appendChild(plain);
+    text.split(/(\s+)/).forEach(function (part) {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { label.appendChild(document.createTextNode(' ')); return; }
+      var word = document.createElement('span');           /* a word never breaks across lines */
+      word.className = 'title-word';
+      word.setAttribute('aria-hidden', 'true');
+      Array.from(part).forEach(function (ch) {
+        var el = document.createElement('span');
+        el.className = 'title-char';
+        el.textContent = ch;
+        word.appendChild(el);
+        chars.push({ el: el, ch: ch, step: -1, done: false });
+      });
+      label.appendChild(word);
+    });
+
+    /* measure every letter, then pin its width so the changing glyphs cannot push its neighbours */
+    var em = parseFloat(getComputedStyle(label).fontSize) || 16;
+    chars.forEach(function (c) { c.w = c.el.getBoundingClientRect().width; c.slim = c.w < em * 0.4; });
+    chars.forEach(function (c) {
+      c.el.style.width = c.w.toFixed(2) + 'px';
+      if (opts.typed) c.el.classList.add('is-hot', 'is-unlit');
+    });
+
+    function finish() {
+      label.textContent = text;
+      if (pinned) label.style.width = label.style.display = label.style.whiteSpace = '';
+      label._decoding = false;
+    }
+
+    var t0 = performance.now();
+    requestAnimationFrame(function frame(now) {
+      var left = 0;
+      chars.forEach(function (c, i) {
+        if (c.done) return;
+        var u = (now - t0) / k - i * STAGGER;
+        if (u < 0) { left++; return; }
+        if (u >= HOT_MS + WARM_MS) {
+          c.done = true;
+          c.el.textContent = c.ch;
+          c.el.classList.remove('is-hot', 'is-unlit');
+          return;
+        }
+        left++;
+        var step = Math.floor(u / FLICKER);
+        if (step === c.step) return;
+        c.step = step;
+        c.el.classList.remove('is-unlit');
+        c.el.textContent = pick(c.slim ? SLIM : u < HOT_MS ? HOT : WARM);
+      });
+      if (left) { requestAnimationFrame(frame); return; }
+      /* a title first cools from red to ink; then the plain words go back */
+      if (opts.typed) setTimeout(finish, 460); else finish();
+    });
+  }
+
+  function start() {
+    var seen = [];                                         /* element -> what to do when it comes into view */
+    function watch(el, fn) { seen.push([el, fn]); io.observe(el); }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        io.unobserve(entry.target);
+        seen.forEach(function (pair) { if (pair[0] === entry.target) pair[1](); });
+      });
+    }, { threshold: 0.6, rootMargin: '0px 0px -8% 0px' });
+
+    /* section titles, and the dimension line above each section */
+    Array.prototype.forEach.call(document.querySelectorAll(TITLES), function (h) {
+      var label = labelOf(h);
+      if (!label) return;
+      label.classList.add('title-wait');
+      watch(h, function () { decode(label, { typed: true }); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('hr.title-spacer'), function (hr) {
+      hr.classList.add('rule-wait');
+      watch(hr, function () { hr.classList.add('is-in'); });
+    });
+
+    /* sheet titles: hidden as the sheet starts to open, decoded as soon as it is laid out */
+    Array.prototype.forEach.call(document.querySelectorAll(SHEET_TITLES), function (title) {
+      var label = labelOf(title), sheet = title.closest('.modal');
+      if (!label || !sheet) return;
+      sheet.addEventListener('show.bs.modal', function (e) {
+        if (e.target !== sheet || label._decoding) return;
+        label.classList.add('title-wait');
+        var tries = 0;
+        (function wait() {
+          if (label.getBoundingClientRect().width || ++tries > 40) decode(label, { typed: true });
+          else requestAnimationFrame(wait);
+        })();
+      });
+    });
+
+    /* cards: the title types in with the card, and scrambles in place on hover */
+    Array.prototype.forEach.call(document.querySelectorAll(CARDS), function (card) {
+      var label = looseTextOf(card.querySelector('.overlay-text'));
+      if (!label) return;
+      label.classList.add('title-wait');
+      watch(card, function () { decode(label, { typed: true }); });
+      if (HOVER_REPLAY) card.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'touch' && !label.classList.contains('title-wait')) decode(label, { speed: BUTTON_SPEED });
+      });
+    });
+
+    /* buttons */
+    Array.prototype.forEach.call(document.querySelectorAll(BUTTONS), function (el) {
+      var label = labelOf(el), host = el.closest('a, button') || el;
+      if (!label) return;
+      function run() { decode(label, { speed: BUTTON_SPEED }); }
+      watch(el, run);
+      if (HOVER_REPLAY) host.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') run(); });
+    });
+  }
+
+  /* letter widths are measured, so wait for the web fonts */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start, start); else start();
+})();
+
+/* ---------- Ring text fit ----------
+   Scale each ring so its text fills the circle without ever clipping.
+   Iterative: re-measures after every adjustment and aims just under the
+   true circumference (219.91), so engines whose text measurement differs
+   slightly from their rendering (mobile WebKit) can only err into the
+   invisible seam space, never into dropped glyphs. */
+(function () {
+  var TARGET = 218.6; /* 2 * pi * 35 minus safety slack */
+  function fitRings() {
+    document.querySelectorAll('.circular-text').forEach(function (t) {
+      try {
+        t.style.fontSize = '';
+        var size = parseFloat(window.getComputedStyle(t).fontSize) || 7;
+        for (var i = 0; i < 4; i++) {
+          var len = t.getComputedTextLength();
+          if (!len) return; /* not rendered yet (e.g. its modal is closed) */
+          if (Math.abs(len - TARGET) < 0.3) break;
+          size *= TARGET / len;
+          t.style.fontSize = size.toFixed(3) + 'px';
+        }
+      } catch (e) {}
+    });
+  }
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitRings); }
+  document.addEventListener('shown.bs.modal', fitRings);
+  window.addEventListener('pageshow', fitRings);
+  fitRings();
+})();
+
+/* ---------- Keyboard-activatable cards and active nav link ---------- */
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.blur-on-hover[role="button"]').forEach(function (card) {
+    card.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        card.click();
+      }
+    });
+  });
+
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.site-nav .nav-link'));
+  var navSections = navLinks
+    .map(function (link) { return { link: link, section: document.querySelector(link.getAttribute('href')) }; })
+    .filter(function (item) { return item.section; });
+
+  function setActiveLink(id) {
+    navLinks.forEach(function (link) {
+      var active = link.getAttribute('href') === '#' + id;
+      link.classList.toggle('is-active', active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  function updateActiveLink() {
+    var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (atBottom) { setActiveLink('contact'); return; }
+
+    var readingLine = window.scrollY + window.innerHeight * 0.35;
+    var activeSection = navSections.length ? navSections[0].section : null;
+    navSections.forEach(function (item) {
+      if (item.section.offsetTop <= readingLine) activeSection = item.section;
+    });
+    if (activeSection) setActiveLink(activeSection.id);
+  }
+
+  updateActiveLink();
+  window.addEventListener('scroll', updateActiveLink, { passive: true });
+  window.addEventListener('resize', updateActiveLink);
+});
+
+/* ---------- Theme toggle ----------
+   The theme is already set (script in <head>); this keeps the toggle's
+   label and the browser's theme colour in step and saves the choice.
+   Bootstrap 5.3 recolours the modal close buttons on its own. */
+(function () {
+  var btn = document.getElementById('themeToggle');
+  var root = document.documentElement;
+  function applyTheme(theme) {
+    root.setAttribute('data-bs-theme', theme);
+    var label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+    if (btn) { btn.setAttribute('aria-label', label); btn.title = label; }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#050d1a' : '#e3ecf7');
+  }
+  applyTheme(root.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light');
+  if (btn) btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('site-theme', next); } catch (e) {}
+  });
+})();
+
+/* ---------- About-me avatar (screens under 1200px) ----------
+   Below 1200px the about-me dial is a small avatar the text wraps around.
+   When the modal opens, the dial appears large, centred at the top
+   of the text, then shrinks into place. Tapping the avatar enlarges it
+   again; tapping it or the text shrinks it back. The large state is a
+   transform measured from the layout, so the text never reflows. */
+(function () {
+  var modal = document.getElementById('aboutMeModal');
+  var body = modal && modal.querySelector('.about-me-content');
+  var dial = body && body.querySelector('.circle-container');
+  var text = body && body.querySelector('.about-me-text');
+  if (!dial || !text) return;
+  var compact = window.matchMedia('(max-width: 1199.98px)');
+  var motionOK = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  var timer = 0, waiting = 0;
+
+  function isBig() { return body.classList.contains('is-big'); }
+
+  /* translate + scale that centres the dial, 300px or as wide as fits, at the top of the text */
+  function bigTransform() {
+    var cs = getComputedStyle(body);
+    var padL = parseFloat(cs.paddingLeft);
+    var avail = body.clientWidth - padL - parseFloat(cs.paddingRight);
+    var w = dial.offsetWidth, big = Math.min(300, avail);
+    var tx = padL + avail / 2 - (dial.offsetLeft + w / 2);
+    return 'translate(' + tx.toFixed(1) + 'px,' + ((big - w) / 2).toFixed(1) + 'px) scale(' + (big / w).toFixed(4) + ')';
+  }
+
+  function setBig(on, instant) {
+    clearTimeout(timer);
+    body.classList.toggle('is-big', on);
+    if (compact.matches) dial.setAttribute('aria-label', on ? 'Shrink photo' : 'Enlarge photo');
+    if (instant) dial.style.transition = text.style.transition = 'none';
+    dial.style.transform = on ? bigTransform() : '';
+    if (instant) { void dial.offsetWidth; dial.style.transition = text.style.transition = ''; }
+  }
+
+  /* the avatar is a button only while it is an avatar */
+  function sync() {
+    if (compact.matches) {
+      dial.setAttribute('role', 'button');
+      dial.setAttribute('tabindex', '0');
+      dial.setAttribute('aria-label', isBig() ? 'Shrink photo' : 'Enlarge photo');
+    } else {
+      setBig(false, true);
+      dial.removeAttribute('role');
+      dial.removeAttribute('tabindex');
+      dial.removeAttribute('aria-label');
+    }
+  }
+
+  modal.addEventListener('show.bs.modal', function () {
+    if (!compact.matches || !motionOK.matches) return;
+    /* wait for Bootstrap to lay the modal out, then go large before its paint */
+    (function wait() {
+      if (!dial.offsetWidth) { waiting = requestAnimationFrame(wait); return; }
+      setBig(true, true);
+    })();
+  });
+
+  modal.addEventListener('shown.bs.modal', function () {
+    if (isBig()) timer = setTimeout(function () { setBig(false); }, 600);
+  });
+
+  modal.addEventListener('hidden.bs.modal', function () {
+    cancelAnimationFrame(waiting);
+    setBig(false, true);
+  });
+
+  body.addEventListener('click', function (e) {
+    if (!compact.matches) return;
+    if (dial.contains(e.target)) setBig(!isBig());
+    else if (isBig()) setBig(false);
+  });
+
+  dial.addEventListener('keydown', function (e) {
+    if (compact.matches && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setBig(!isBig()); }
+  });
+
+  window.addEventListener('resize', function () { if (isBig()) setBig(true, true); });
+
+  if (compact.addEventListener) compact.addEventListener('change', sync); else compact.addListener(sync);
+  sync();
+})();
+
+/* ---------- Photo rows ----------
+   Give each figure in a .sheet-row its photo's width-to-height ratio, and
+   the row their sum, so the photos share one height whatever their shapes
+   (styles: ".sheet-row"). Runs again as each photo finishes loading. */
+(function () {
+  document.querySelectorAll('.sheet-row').forEach(function (row) {
+    var imgs = Array.prototype.slice.call(row.querySelectorAll('.sheet-fig img'));
+    function fit() {
+      var sum = 0, ready = 0;
+      imgs.forEach(function (img) {
+        if (!img.naturalWidth || !img.naturalHeight) return;   /* not loaded yet */
+        var ar = img.naturalWidth / img.naturalHeight;
+        img.closest('.sheet-fig').style.setProperty('--ar', ar.toFixed(4));
+        sum += ar; ready++;
+      });
+      if (ready && ready === imgs.length) {
+        row.style.setProperty('--ar-sum', sum.toFixed(4));
+        row.style.setProperty('--gaps', String(ready - 1));
+      }
+    }
+    imgs.forEach(function (img) { img.addEventListener('load', fit); });
+    fit();
+  });
+})();
+
+/* ---------- Clips in detail sheets ----------
+   A clip plays (muted) while at least half of it is on screen and rests
+   otherwise, which includes when its sheet is closed. Visitors who asked
+   for reduced motion start it themselves with the player's controls. */
+(function () {
+  var clips = document.querySelectorAll('.sheet-fig video');
+  if (!clips.length || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      var clip = entry.target;
+      if (entry.isIntersecting) {
+        var playing = clip.play();
+        if (playing && playing.catch) playing.catch(function () {});   /* the browser may refuse; the controls still work */
+      } else {
+        clip.pause();
+      }
+    });
+  }, { threshold: 0.5 });
+  Array.prototype.forEach.call(clips, function (clip) { io.observe(clip); });
+})();
