@@ -283,7 +283,7 @@
      sheet titles    every time a detail sheet opens
      card titles     typed in when the card scrolls into view, scrambled
                      in place again on hover
-     buttons         once when they come into view, and again on hover
+     buttons         on hover only, so labels read from the first frame
    Skipped for visitors who asked for reduced motion. */
 (function () {
   if (!('IntersectionObserver' in window)) return;
@@ -475,7 +475,6 @@
       var label = labelOf(el), host = el.closest('a, button') || el;
       if (!label) return;
       function run() { decode(label, { speed: BUTTON_SPEED }); }
-      watch(el, run);
       if (HOVER_REPLAY) host.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') run(); });
     });
   }
