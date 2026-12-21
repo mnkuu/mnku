@@ -208,29 +208,56 @@ button:focus-visible,
   outline-offset: 3px;
 }
 
-/* Beach robot: a small ASCII robot resting under an umbrella in the hero's
-   top left corner, on the dry sand the waves never reach. Drawn by "Beach
-   robot" in main.js; only on screens wide enough to keep it clear of the name. */
-.hero { position: relative; }
-
-.beach-bot {
-  position: absolute;
-  top: 0.5rem;
-  left: 0;
-  margin: 0;
+/* Walking robot: a small ASCII robot on the dry sand at the left edge,
+   walking as the page scrolls (see "Walking robot" in main.js). It sits
+   under the page content, just above the sea. Footprints are placed in page
+   coordinates, so they scroll away behind it, and fade. */
+.walk-bot,
+.walk-prints span {
   font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
-  font-size: 14px;
-  line-height: 1.2;
-  text-align: left;
   color: var(--ink);
-  opacity: 0.8;
   pointer-events: none;
 }
 
-.beach-bot .bot-red { color: var(--accent); }
-.beach-bot .bot-z { color: var(--ink); opacity: 0.7; }
+.walk-bot {
+  position: fixed;
+  top: 58vh;
+  left: max(10px, 2.2vw);
+  z-index: -1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.15;
+  opacity: 0.8;
+  transition: transform 120ms ease;
+}
 
-@media (max-width: 1319.98px) { .beach-bot { display: none; } }
+.walk-bot.is-step { transform: translateY(-1px); }
+.walk-bot .bot-red { color: var(--accent); }
+
+.walk-prints {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: -1;
+}
+
+.walk-prints span {
+  position: absolute;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.55;
+  animation: walk-print-fade 6s ease-in forwards;
+}
+
+@keyframes walk-print-fade { to { opacity: 0; } }
+
+@media (max-width: 575.98px) {
+  .walk-bot { font-size: 11px; left: 6px; }
+}
+
+@media print { .walk-bot, .walk-prints { display: none; } }
 
 /* --------------------------------------------------------------------------
    2. Nav, hero, section structure
@@ -2429,18 +2456,19 @@ html,
   .site-nav .navbar-brand { font-size: 0.9rem; }
   .site-nav .navbar-collapse { padding: 0.5rem 0.35rem; }
 
-  .hero { min-height: auto; padding: 3.5rem 1rem 1rem; }
-  .hero .display-1 { font-size: clamp(2.4rem, 13vw, 4rem); }
-  .hero .display-6 { font-size: 1.08rem; }
-  .hero-eyebrow { font-size: 0.62rem; gap: 0.6rem; }
+  .hero { min-height: auto; padding: 1.25rem 1rem 1rem; justify-content: flex-start; }
+  .hero .display-1 { font-size: clamp(2.2rem, 11vw, 3.4rem); }
+  .hero .display-6 { font-size: 1.05rem; margin-top: 0.85rem; }
+  .hero-eyebrow { font-size: 0.8rem; gap: 0.6rem; margin-bottom: 0.8rem; }
+  .hero-interests { font-size: 0.92rem; margin-top: 0.7rem; }
   .hero-eyebrow::before, .hero-eyebrow::after { width: 22px; }
   .name-frame { padding: 0.85rem 1.2rem 1rem; }
   .name-frame::before { border-radius: 22px; }
   .circle-container { width: min(320px, 86vw); height: min(320px, 86vw); }
 
   .blur-on-hover { height: 240px; }
-  .blur-on-hover::after { top: 2.95rem; }
-  .overlay-text .tag { font-size: 0.66rem; padding: 0.26rem 0.6rem; }
+  .blur-on-hover::before { font-size: 0.82rem; top: 0.85rem; left: 1rem; right: 1rem; }
+  .overlay-text .tag { font-size: 0.84rem; }
 
   .pub-dock { margin-inline: 10px; padding-inline: 0.95rem; }
 

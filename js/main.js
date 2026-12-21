@@ -845,52 +845,68 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 })();
 
-/* ---------- Beach robot ----------
-   A robot dozing under an umbrella with a drink, on the dry sand in the
-   hero's top left corner (styles: "Beach robot"). Its z's float up one by
-   one, its chest light glows red, and now and then it opens its eyes. */
+/* ---------- Walking robot ----------
+   A small ASCII robot walks the dry sand on the left as the page scrolls:
+   scrolling down it walks toward you (face showing), scrolling up it walks
+   away (its back showing). Every step leaves a footprint in the sand that
+   scrolls away with the page and fades, so it reads as a walk along the
+   coastline. Standing still, it blinks. (styles: "Walking robot") */
 (function () {
-  var el = document.querySelector('.beach-bot');
-  if (!el) return;
-  var ART = [
-    "     _.-~~~~~~~-._",
-    "   .'  '   .   '  '.",
-    "  '-------.||.------'",
-    "           ||",
-    "           ||",
-    "  \\        ||",
-    " [_]       ||  [-_-]",
-    " |_|       ||  /|=|\\___",
-    " |_|       || //|_| \\_ \\",
-    ".:.:.:.:.:.||.:.:.:.:.:.:."
-  ];
-  var ZS = [[5, 20, 'z'], [4, 23, 'z'], [3, 26, 'Z']];   /* row, column, letter: lowest first */
-  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  var bot = document.createElement('pre');
+  bot.className = 'walk-bot';
+  bot.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bot);
+  var prints = document.createElement('div');
+  prints.className = 'walk-prints';
+  prints.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(prints);
 
-  function draw(zCount, awake) {
-    var rows = ART.map(function (line) { return line.split(''); });
-    for (var k = 0; k < zCount; k++) {
-      var z = ZS[k], row = rows[z[0]];
-      while (row.length < z[1]) row.push(' ');
-      row[z[1]] = '\u0001' + z[2];
-    }
-    var html = rows.map(function (row, r) {
-      var line = row.join('');
-      if (r === 6 && awake) line = line.replace('[-_-]', '[o_o]');
-      line = esc(line);
-      if (r === 7) line = line.replace('|=|', '|<span class="bot-red">=</span>|');
-      return line.replace(/\u0001(.)/g, '<span class="bot-z">$1</span>');
-    }).join('\n');
-    el.innerHTML = html;
+  var HEAD = { down: ' [o_o] ', up: ' [___] ', blink: ' [-_-] ' };
+  var BODY = { down: ' /|=|\\ ', up: ' /|  |\\' };
+  var LEGS = ['  / \\  ', '  | \\  ', '  / \\  ', '  / |  '];
+  var motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  var dir = 'down', step = 0, walked = 0, lastY = window.scrollY, idle = 0, side = 0;
+
+  function draw(blink) {
+    var body = BODY[dir].replace('=', '<span class="bot-red">=</span>');
+    bot.innerHTML = (blink ? HEAD.blink : HEAD[dir]) + '\n' + body + '\n' + LEGS[step % 4];
+    bot.classList.toggle('is-step', step % 2 === 1);
   }
 
-  draw(2, false);
-  if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-  var step = 0;
+  function footprint() {
+    var r = bot.getBoundingClientRect();
+    var f = document.createElement('span');
+    f.textContent = side ? ':' : '.';
+    f.style.left = (r.left + r.width / 2 + (side ? 6 : -10)) + 'px';
+    f.style.top = (window.scrollY + r.bottom - 6) + 'px';
+    prints.appendChild(f);
+    side = 1 - side;
+    setTimeout(function () { f.remove(); }, 6000);
+  }
+
+  draw(false);
+  if (!motion) return;
+
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY, dy = y - lastY;
+    lastY = y;
+    if (!dy) return;
+    var d = dy > 0 ? 'down' : 'up';
+    if (d !== dir) { dir = d; walked = 0; }
+    walked += Math.abs(dy);
+    idle = 0;
+    while (walked > 34) {                     /* one step per 34px of scrolling */
+      walked -= 34;
+      step++;
+      footprint();
+    }
+    draw(false);
+  }, { passive: true });
+
+  /* standing still: a blink now and then */
   setInterval(function () {
     if (document.hidden) return;
-    step++;
-    var awake = step % 17 === 0;                 /* a quick peek every dozen seconds or so */
-    draw(awake ? 0 : step % 5 > 3 ? 0 : step % 5, awake);
-  }, 750);
+    idle++;
+    if (idle > 3 && idle % 6 === 0) { draw(true); setTimeout(function () { draw(false); }, 180); }
+  }, 500);
 })();

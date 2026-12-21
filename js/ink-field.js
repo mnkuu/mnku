@@ -1,24 +1,24 @@
 /* The ASCII layer over the sheet background (styles: "Ink field" in the stylesheet).
-   Every 14px cell holds a heat value that only ever cools:
-     - the red dot heats the cells along its path, harder the faster it moves
-     - a click (or a tap on touch screens) sends a ring of heat outward
-     - (the paper no longer pings rings on its own)
+   Every 14px cell holds a heat value that only ever cools: the red dot
+   leaves a light trail of heat along its path, a little stronger the
+   faster it moves (clicks and taps no longer send rings).
    Hot cells scramble dense glyphs in signal red; as they cool they settle
    through  + x = *,  then flow strokes  - \ | /  pointing along the motion,
    then  :  and a dot in drafting blue, and vanish. Glyphs are pre-drawn
    into a small sprite atlas, so a frame is a few hundred image copies,
    and the loop sleeps whenever the field is empty.
    Under the ink runs the sea, seen from above: a beach with the water on
-   the right. Swells roll in from the right edge, all from one direction, as
-   ASCII lines that thicken as they reach the shore, then rush up the sand as
-   a foam line and slowly draw back. No two swells are alike: each one gets
-   its own length (7-12 s), reach, and a tilt along the shore. Only greys,
-   white and red: water in four greys, foam in white (charcoal on the light
-   theme), and red on the breaking crests and the rushing foam edge, less of
-   it on the dark theme (--wave-red-share). The water draws back from the
-   pointer and runs under everything else on the page. The sea draws at most
-   30 frames a second and stops while the tab is hidden. Its inks come from
-   the --wave-* tokens. */
+   the right. Three swell trains roll in from the right, each with its own
+   heading (up to ~30 degrees either side), spacing, speed and size; each
+   train fades in, lives 10-24 s, fades out and comes back different, so
+   the pattern never repeats. Near the shore the lines thicken, then the
+   water rushes up the sand as a foam line and slowly draws back, each rush
+   with its own length (5-14 s), reach and tilt. Only greys, white and red:
+   water in four greys, foam in white (charcoal on the light theme), red on
+   breaking crests and the rushing foam edge, less of it on the dark theme
+   (--wave-red-share). The water draws back from the pointer and runs under
+   everything on the page. At most 30 frames a second; stops while the tab
+   is hidden. Inks come from the --wave-* tokens. */
 (function () {
   if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
@@ -136,14 +136,29 @@
      length (seconds), reach (share of REACH) and tilt along the shore */
   var swPh = 0, swPeriod = 9, swReach = 1, swTilt = 0, swTiltPh = 0;
   function newSwell() {
-    swPeriod = 7 + Math.random() * 5;
+    swPeriod = 5 + Math.random() * 9;
     swReach = 0.5 + Math.random() * 0.6;          /* never past ~75% of the window: the robot's corner stays dry */
-    swTilt = (Math.random() - 0.5) * 0.5;
+    swTilt = (Math.random() - 0.5) * 0.6;
     swTiltPh = Math.random() * 6.28;
   }
   newSwell();
   var SHORE = 0.55, REACH = 0.15;                    /* the water's lowest point and how far each rush runs, as shares of the window */
-  var WAVELEN = 230;                               /* px between swells out at sea */
+  /* swell trains: each has a heading near the base direction, a spacing
+     (lam, px), a speed, a size, and a life over which it fades in and out */
+  var BASE = Math.atan2(TY, TX), trains = [];
+  function newTrain(t, fresh) {
+    var a = BASE + (Math.random() - 0.5) * 1.05;   /* up to ~30 degrees either side */
+    t.cs = Math.cos(a); t.sn = Math.sin(a);
+    t.lam = 150 + Math.random() * 190;
+    t.speed = t.lam / (5 + Math.random() * 9);
+    t.size = 0.6 + Math.random() * 0.9;
+    t.dur = 10 + Math.random() * 14;
+    t.life = fresh ? Math.random() * t.dur : 0;    /* start staggered, so they never all fade at once */
+    t.pos = Math.random() * t.lam;
+    t.seg = Math.random() * 6.28;
+    return t;
+  }
+  for (var tr = 0; tr < 3; tr++) trains.push(newTrain({}, true));
   var seaSpan = 1, wMin = 0, wRun = 0;
 
   /* each cell's place on the beach: U runs with the swells, from the far edge
@@ -224,17 +239,6 @@
     }
   }
 
-  /* a click fades linearly as it spreads (hot centre, then a starburst);
-     a ping holds its strength longer (pow 2), so it reads as a ring.
-     Both shrink on small screens, where a full-size ring would cover the text. */
-  function ripple(x, y, mine) {
-    var k = Math.max(0.6, Math.min(1, Math.min(W, H) / 900));
-    ripples.push(mine
-      ? { x: x, y: y, t: 0, r: 0, v: 560 * k, max: 240 * k, amp: 1, pow: 1, warm: 1, w: 16 }
-      : { x: x, y: y, t: 0, r: 0, v: (180 + Math.random() * 60) * k, max: (90 + Math.random() * 70) * k, amp: 0.6, pow: 2, warm: 0, w: 13 });
-    wake();
-  }
-
   function wake() {
     if (running) return;
     running = true;
@@ -267,7 +271,7 @@
       var span = path[path.length - 1] - (lastX === null ? path[2] : lastTs);
       var inst = travel / Math.max(span, 8) * 1000;
       speed = span > 150 ? inst : speed + (inst - speed) * 0.5;
-      var amp = Math.min(1, 0.5 + speed / 800) * dim, R = Math.min(68, 22 + speed * 0.03);
+      var amp = Math.min(0.62, 0.3 + speed / 1500) * dim, R = Math.min(38, 14 + speed * 0.016);
       for (p = 0; p < path.length; p += 3) {
         var x = path[p], y = path[p + 1];
         if (lastX !== null && (x !== lastX || y !== lastY)) stamp(lastX, lastY, x, y, R, amp);
@@ -291,6 +295,12 @@
     if (sea) {
       seaT += dt;
       stir *= Math.pow(0.4, dt);
+      for (var tn = 0; tn < trains.length; tn++) {
+        var T = trains[tn];
+        T.pos += T.speed * dt; T.life += dt;
+        if (T.life >= T.dur) newTrain(T, false);
+        T.env = Math.sin(Math.PI * T.life / T.dur);
+      }
       swPh += dt / swPeriod;
       if (swPh >= 1) { swPh -= 1; newSwell(); }       /* the last one has fully drawn back */
     }
@@ -301,7 +311,7 @@
     var live = false, alpha = -1, k1 = dt * 0.3, k2 = dt * 1.05, clock = now / 75;
     var sig = 2 * 120 * 120, tick4 = (seaT * 4) | 0;
     var run = surge(swPh) * swReach, rising = swPh < 0.32;
-    var crest0 = wMin + WAVELEN * swPh;   /* the swell arriving now: it meets the low water as the rush begins */
+    var cx0 = W / 2, cy0 = H / 2;
     for (var r = 0; r < rows; r++) {
       var py = Math.round(r * CELL * dpr);
       for (var c = 0, i = r * cols; c < cols; c++, i++) {
@@ -325,12 +335,18 @@
             row = rising && d < 28 && hot < 9 * redShare ? RED : FOAMROW;
             sa = rising ? 0.85 : 0.5 + 0.3 * run;
           } else {
-            /* the swells: lines parallel to the shore, thicker as they come in */
-            var q = (u - crest0 + 18 * Math.sin(v * 0.004 + 1.3)) / WAVELEN;
-            q -= Math.floor(q); q = q > 0.5 ? 1 - q : q;               /* 0 on a crest, 0.5 halfway between */
-            var thick = 0.12 + 0.2 * near * near;
-            if (q < thick) {
-              var k = 1 - q / thick;                   /* 1 on the crest line */
+            /* the swells: the strongest crest among the trains, thicker near the shore */
+            var px = c * CELL + CELL / 2 - cx0, pyy = r * CELL + CELL / 2 - cy0, k = 0;
+            var base = 0.07 + 0.17 * near * near;
+            for (var tn = 0; tn < 3; tn++) {
+              var T = trains[tn];
+              var q = (px * T.cs + pyy * T.sn - T.pos) / T.lam;
+              q -= Math.floor(q); q = q > 0.5 ? 1 - q : q;             /* 0 on a crest, 0.5 halfway between */
+              var along = -px * T.sn + pyy * T.cs;
+              var thick = base * T.size * T.env * (0.6 + 0.4 * Math.sin(along * 0.007 + T.seg));
+              if (q < thick) { var kk = 1 - q / thick; if (kk > k) k = kk; }
+            }
+            if (k > 0) {                               /* k: 1 on a crest line */
               var lv = k * (0.6 + 0.4 * near);
               sg = RAMP[Math.min(RAMP.length - 1, (lv * RAMP.length) | 0)];
               row = lv > 0.62 && hot < (3 + near * 9) * redShare ? RED : lv > 0.75 ? FOAMROW : WAVE + Math.min(3, (lv * 4) | 0);
@@ -386,15 +402,6 @@
       dimTarget = e.target.closest && e.target.closest(READING) ? 0.45 : 1;
     });
   }
-
-  window.addEventListener('pointerdown', function (e) {
-    if (e.pointerType !== 'touch' && e.button === 0 && !modalOpen()) ripple(e.clientX, e.clientY, true);
-  }, { passive: true });
-
-  /* touch: a pan cancels the pointer, so a pointerup here is a tap */
-  window.addEventListener('pointerup', function (e) {
-    if (e.pointerType === 'touch' && !modalOpen()) ripple(e.clientX, e.clientY, true);
-  }, { passive: true });
 
   window.addEventListener('resize', function () { needResize = true; wake(); });
 
