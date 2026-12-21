@@ -212,13 +212,13 @@
     }
   }
   function drawGulls() {
-    var a = Math.round(Math.min(0.95, 0.5 * waveStrength) * 32) / 32;
+    var a = Math.round(Math.min(0.95, 0.7 * waveStrength) * 32) / 32;
     ctx.globalAlpha = a;
     for (var k = 0; k < gulls.length; k++) {
       var g = gulls[k], up = ((g.t * 2.2 + g.ph) | 0) % 3 !== 2;   /* glide, glide, flap */
-      var x = Math.round(g.x * dpr), y = Math.round(g.y * dpr), step = Math.round(CELL * 0.62 * dpr);
-      ctx.drawImage(atlas, (up ? 3 : 2) * S, (WAVE + 3) * S, S, S, x - step, y, S, S);   /* \  or - */
-      ctx.drawImage(atlas, (up ? 5 : 2) * S, (WAVE + 3) * S, S, S, x, y, S, S);          /* /  or - */
+      var B = Math.round(S * 2.1), x = Math.round(g.x * dpr), y = Math.round(g.y * dpr), step = Math.round(B * 0.55);
+      ctx.drawImage(atlas, (up ? 3 : 2) * S, (WAVE + 3) * S, S, S, x - step, y, B, B);   /* \  or - */
+      ctx.drawImage(atlas, (up ? 5 : 2) * S, (WAVE + 3) * S, S, S, x, y, B, B);          /* /  or - */
     }
     return a;
   }
@@ -395,6 +395,9 @@
     var live = false, alpha = -1, k1 = dt * 0.3, k2 = dt * 1.05, clock = now / 75;
     var sig = 2 * 120 * 120, tick4 = (seaT * 4) | 0;
     var nsw = swells.length;
+    var sandRow = Math.floor(window.scrollY / CELL), sandOff = Math.round((window.scrollY - sandRow * CELL) * dpr);
+    var shellA = Math.round(Math.min(0.95, 0.75 * waveStrength) * 32) / 32, grainA = Math.round(Math.min(0.95, 0.13 * waveStrength) * 32) / 32;
+    var big = Math.round(S * 1.45), bigPad = Math.round((big - S) / 2);
     for (var r = 0; r < rows; r++) {
       var py = Math.round(r * CELL * dpr);
       for (var c = 0, i = r * cols; c < cols; c++, i++) {
@@ -417,12 +420,19 @@
             var wt = wet[j0] + (wet[j0 + 1] - wet[j0]) * ft;
             if (-d < wt && (seed[i] & 7) === 0) { sg = 0; row = WAVE + 1; sa = 0.16 + 0.14 * (1 + (d + wt) / Math.max(1, wt)); }
             else {
-              var hs = ((c * 73856093) ^ (r * 19349663)) >>> 0;
-              if ((hs & 1023) === 7 && -d > 60) {          /* a seashell, about one cell in a thousand */
-                sg = 12; row = (hs & 4096) && redShare > 0.5 ? RED : FOAMROW; sa = 0.42;
-              } else if ((seed[i] & 15) === 0) {          /* the grain of the sand */
-                sg = (seed[i] & 64) ? 1 : 0; row = WAVE + 1; sa = 0.13;
-              } else continue;
+              /* the sand's grain and shells belong to the page, not the window:
+                 they're hashed by page row and drawn shifted, so they scroll by */
+              var hs = Math.imul(c + 1, 0x9E3779B1) ^ Math.imul(r + sandRow + 7919, 0x85EBCA77);
+              hs = Math.imul(hs ^ (hs >>> 15), 0x2C1B3C6D); hs = (hs ^ (hs >>> 12)) >>> 0;
+              if ((hs & 255) === 7 && -d > 50) {           /* a seashell, about one cell in two hundred and fifty */
+                if (shellA !== alpha) { ctx.globalAlpha = shellA; alpha = shellA; }
+                ctx.drawImage(atlas, 12 * S, ((hs & 4096) && redShare > 0.5 ? RED : FOAMROW) * S, S, S,
+                              Math.round(c * CELL * dpr) - bigPad, py - sandOff - bigPad, big, big);
+              } else if ((hs & 15) === 3) {                /* the grain of the sand */
+                if (grainA !== alpha) { ctx.globalAlpha = grainA; alpha = grainA; }
+                ctx.drawImage(atlas, ((hs & 64) ? 1 : 0) * S, (WAVE + 1) * S, S, S, Math.round(c * CELL * dpr), py - sandOff, S, S);
+              }
+              continue;
             }
           } else if (d < 0) {                          /* the swash: a thin sheet running up the sand */
             var de = reach + d;                        /* distance back from its leading edge */
