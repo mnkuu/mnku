@@ -964,9 +964,9 @@ hr.title-spacer::after  { right: 0; }
 }
 
 .sg-intro {
-  flex: 1 1 22rem;
+  flex: 1 1 22rem;                /* fills the row up to the Graph / Bars switch */
   margin: 0;
-  max-width: 46rem;
+  text-wrap: pretty;
   font-size: 0.98rem;
   line-height: 1.5;
   color: var(--ink-soft);
