@@ -221,15 +221,17 @@ button:focus-visible,
 
 .walk-bot {
   position: fixed;
-  top: 58vh;
-  left: max(10px, 2.2vw);
+  top: 52vh;
+  left: max(10px, 1.6vw);
   z-index: -1;
   margin: 0;
-  font-size: 14px;
-  line-height: 1.15;
-  opacity: 0.8;
+  font-size: 17px;
+  line-height: 1.12;
+  opacity: 0.85;
   transition: transform 120ms ease;
 }
+
+.walk-bot .bot-sand { color: var(--ink-soft); opacity: 0.7; }
 
 .walk-bot.is-step { transform: translateY(-1px); }
 .walk-bot .bot-red { color: var(--accent); }
@@ -253,8 +255,8 @@ button:focus-visible,
 
 @keyframes walk-print-fade { to { opacity: 0; } }
 
-@media (max-width: 575.98px) {
-  .walk-bot { font-size: 11px; left: 6px; }
+@media (max-width: 767.98px) {
+  .walk-bot, .walk-prints { display: none; }
 }
 
 @media print { .walk-bot, .walk-prints { display: none; } }
@@ -421,6 +423,31 @@ button:focus-visible,
   box-shadow: 0 8px 25px rgba(16, 42, 74, 0.1);
 }
 
+.hero-eyebrow,
+.hero-lede {
+  border: 1px solid var(--rule);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 8px 25px rgba(16, 42, 74, 0.1);
+}
+
+.hero-eyebrow { padding: 0.35rem 1.1rem; border-radius: 999px; }
+.hero-eyebrow::before, .hero-eyebrow::after { display: none; }   /* the plate replaces the dimension ticks */
+
+/* the subtitle and the research interests share one plate */
+.hero-lede {
+  margin-top: 1rem;
+  padding: 0.85rem 1.6rem 0.9rem;
+  border-radius: 20px;
+  max-width: 46rem;
+}
+
+.hero-lede .display-6 { margin-top: 0; }
+.hero-lede .hero-interests { margin-bottom: 0; }
+
+[data-bs-theme="dark"] .hero-eyebrow,
+[data-bs-theme="dark"] .hero-lede,
 [data-bs-theme="dark"] .name-frame::before,
 [data-bs-theme="dark"] .section-heading { box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35); }
 
@@ -491,6 +518,7 @@ hr.title-spacer::after  { right: 0; }
 .circle-container {
   display: block;                 /* also used as a <span> inside the hero button */
   position: relative;
+  isolation: isolate;
   width: min(400px, 78vw);
   height: min(400px, 78vw);
   margin-inline: auto;
@@ -500,6 +528,22 @@ hr.title-spacer::after  { right: 0; }
    out past the dial (up to 83px at 45 degrees) and over the buttons above it.
    Left clickable, they took those buttons' clicks and opened the about sheet.
    The rings are decoration: clicks pass through to whatever is underneath. */
+/* the dial sits on a round frosted plate, like the nav, raised off the sea */
+.hero .circle-container::before {
+  content: "";
+  position: absolute;
+  inset: -3%;
+  z-index: -1;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 14px 34px rgba(16, 42, 74, 0.14);
+}
+
+[data-bs-theme="dark"] .hero .circle-container::before { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
+
 .circle-container svg {
   position: absolute;
   inset: 0;

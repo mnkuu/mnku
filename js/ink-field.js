@@ -8,17 +8,18 @@
    into a small sprite atlas, so a frame is a few hundred image copies,
    and the loop sleeps whenever the field is empty.
    Under the ink runs the sea, seen from above: a beach with the water on
-   the right. Three swell trains roll in from the right, each with its own
-   heading (up to ~30 degrees either side), spacing, speed and size; each
-   train fades in, lives 10-24 s, fades out and comes back different, so
-   the pattern never repeats. Near the shore the lines thicken, then the
-   water rushes up the sand as a foam line and slowly draws back, each rush
-   with its own length (5-14 s), reach and tilt. Only greys, white and red:
+   the right. Swells come in one at a time from the right edge, each its
+   own: its own heading (up to ~30 degrees either side), speed, size and
+   bend. Each line thickens as it nears the shore, then breaks: the water
+   rushes up the sand as a foam line, as far as that swell's size carries
+   it and tilted the way it came in, then slowly draws back until the next
+   one arrives. The water parts around the portrait dial, foaming along its
+   edge and flaring red where a swell hits it. Only greys, white and red:
    water in four greys, foam in white (charcoal on the light theme), red on
    breaking crests and the rushing foam edge, less of it on the dark theme
    (--wave-red-share). The water draws back from the pointer and runs under
-   everything on the page. At most 30 frames a second; stops while the tab
-   is hidden. Inks come from the --wave-* tokens. */
+   everything else. At most 30 frames a second; stops while the tab is
+   hidden. Inks come from the --wave-* tokens. */
 (function () {
   if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
@@ -132,33 +133,50 @@
   /* ---------- the sea ---------- */
   /* the swells travel along TRAVEL (screen y points down): leftward, a little upward */
   var TX = -0.97, TY = -0.24;
-  /* each swell: one rush up the sand, one slow draw-back, with its own
-     length (seconds), reach (share of REACH) and tilt along the shore */
-  var swPh = 0, swPeriod = 9, swReach = 1, swTilt = 0, swTiltPh = 0;
-  function newSwell() {
-    swPeriod = 5 + Math.random() * 9;
-    swReach = 0.5 + Math.random() * 0.6;          /* never past ~75% of the window: the robot's corner stays dry */
-    swTilt = (Math.random() - 0.5) * 0.6;
-    swTiltPh = Math.random() * 6.28;
-  }
-  newSwell();
-  var SHORE = 0.55, REACH = 0.15;                    /* the water's lowest point and how far each rush runs, as shares of the window */
-  /* swell trains: each has a heading near the base direction, a spacing
-     (lam, px), a speed, a size, and a life over which it fades in and out */
-  var BASE = Math.atan2(TY, TX), trains = [];
-  function newTrain(t, fresh) {
+  var SHORE = 0.55, REACH = 0.15;                  /* the water's lowest point and how far a rush runs, as shares of the window */
+  var BASE = Math.atan2(TY, TX);
+
+  /* the swells out at sea, one after another: each enters past the right
+     edge and travels along its own heading until it reaches the shore */
+  var swells = [], nextSwell = 0;
+  function spawnSwell() {
     var a = BASE + (Math.random() - 0.5) * 1.05;   /* up to ~30 degrees either side */
-    t.cs = Math.cos(a); t.sn = Math.sin(a);
-    t.lam = 150 + Math.random() * 190;
-    t.speed = t.lam / (5 + Math.random() * 9);
-    t.size = 0.6 + Math.random() * 0.9;
-    t.dur = 10 + Math.random() * 14;
-    t.life = fresh ? Math.random() * t.dur : 0;    /* start staggered, so they never all fade at once */
-    t.pos = Math.random() * t.lam;
-    t.seg = Math.random() * 6.28;
-    return t;
+    var o = {
+      off: a - BASE,
+      cs: Math.cos(a), sn: Math.sin(a),
+      ox: W + 80, oy: H * (0.15 + Math.random() * 0.7),
+      pos: 0,
+      speed: 70 + Math.random() * 80,               /* px a second */
+      size: 0.6 + Math.random() * 1.0,
+      bend: 10 + Math.random() * 40, seg: Math.random() * 6.28, seg2: Math.random() * 6.28
+    };
+    /* how far it runs before it meets the resting waterline (u = wMin) */
+    var uO = (W - o.ox) * -TX + (H - o.oy) * -TY;   /* the origin's place on the beach */
+    var du = -(o.cs * TX + o.sn * TY);              /* how fast u grows per px travelled (negated TX, TY point upstream) */
+    o.arrive = (wMin - uO) / Math.max(0.3, -du) ;
+    swells.push(o);
   }
-  for (var tr = 0; tr < 3; tr++) trains.push(newTrain({}, true));
+
+  /* the waterline: seaL, the share of REACH it has run up the sand; it rushes
+     up to the size of the swell that broke, then slowly draws back */
+  var seaL = 0, seaR = 0, rising = false, tilt = 0, tiltPh = 0;   /* not L/R: tick() has its own R */
+  function breakSwell(o) {
+    seaR = Math.min(1.25, seaL + 0.35 + 0.45 * o.size);
+    rising = true;
+    tilt = Math.max(-0.4, Math.min(0.4, o.off * 0.9));
+    tiltPh = o.seg;
+  }
+
+  /* the portrait dial the water parts around: centre and radius in px */
+  var dialEl = null, dial = null;
+  function findDial() {
+    if (!dialEl) dialEl = document.querySelector('.hero .circle-container');
+    if (!dialEl) return null;
+    var b = dialEl.getBoundingClientRect();
+    if (!b.width || b.bottom < -50 || b.top > H + 50) return null;
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 * 1.04 };
+  }
+
   var seaSpan = 1, wMin = 0, wRun = 0;
 
   /* each cell's place on the beach: U runs with the swells, from the far edge
@@ -177,13 +195,6 @@
         seaV[i] = -x * TY + y * TX;
       }
     }
-  }
-
-  /* how far the water has run up the sand: a quick rush, then a slow, even draw-back */
-  function surge(ph) {
-    ph -= Math.floor(ph);
-    if (ph < 0.32) { var a = ph / 0.32; return 1 - (1 - a) * (1 - a) * (1 - a); }
-    var b = (ph - 0.32) / 0.68; return 1 - b * b * (3 - 2 * b);
   }
 
   function seaOn() { return !document.hidden && cols > 0; }
@@ -295,14 +306,16 @@
     if (sea) {
       seaT += dt;
       stir *= Math.pow(0.4, dt);
-      for (var tn = 0; tn < trains.length; tn++) {
-        var T = trains[tn];
-        T.pos += T.speed * dt; T.life += dt;
-        if (T.life >= T.dur) newTrain(T, false);
-        T.env = Math.sin(Math.PI * T.life / T.dur);
+      nextSwell -= dt;
+      if (nextSwell <= 0 && swells.length < 3) { spawnSwell(); nextSwell = 2.8 + Math.random() * 3.4; }
+      for (var sw = swells.length - 1; sw >= 0; sw--) {
+        var o = swells[sw];
+        o.pos += o.speed * dt * (0.8 + 0.4 * Math.min(1, o.pos / Math.max(1, o.arrive)));   /* a little faster as it shoals */
+        if (o.pos >= o.arrive) { breakSwell(o); swells.splice(sw, 1); }
       }
-      swPh += dt / swPeriod;
-      if (swPh >= 1) { swPh -= 1; newSwell(); }       /* the last one has fully drawn back */
+      if (rising) { seaL += (seaR - seaL) * Math.min(1, dt * 2.4); if (seaR - seaL < 0.02) rising = false; }
+      else seaL += (0 - seaL) * Math.min(1, dt * 0.28);   /* the slow, even draw-back */
+      dial = findDial();
     }
 
     /* 4. cool every cell (dh/dt = -(0.3 + 1.05h), a little over a second
@@ -310,8 +323,7 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     var live = false, alpha = -1, k1 = dt * 0.3, k2 = dt * 1.05, clock = now / 75;
     var sig = 2 * 120 * 120, tick4 = (seaT * 4) | 0;
-    var run = surge(swPh) * swReach, rising = swPh < 0.32;
-    var cx0 = W / 2, cy0 = H / 2;
+    var run = seaL, nsw = swells.length;
     for (var r = 0; r < rows; r++) {
       var py = Math.round(r * CELL * dpr);
       for (var c = 0, i = r * cols; c < cols; c++, i++) {
@@ -324,28 +336,42 @@
             if (dd < 4 * sig) u += stir * 90 * Math.exp(-dd / sig);
           }
           /* the waterline, ragged along the shore */
-          var edge = wMin + wRun * run * (1 + swTilt * Math.sin(v * 0.0025 + swTiltPh)) + 30 * Math.sin(v * 0.006 + seaT * 0.21) + 14 * Math.sin(v * 0.019 - seaT * 0.37);
+          var edge = wMin + wRun * run * (1 + tilt * Math.sin(v * 0.0025 + tiltPh)) + 30 * Math.sin(v * 0.006 + seaT * 0.21) + 14 * Math.sin(v * 0.019 - seaT * 0.37);
           var d = edge - u;                            /* > 0: in the water, this far from its edge */
           if (d < 0) continue;                         /* dry sand */
           var near = 1 - d / (seaSpan * 0.75);            /* 0 far out at sea, 1 at the shore */
           near = near < 0 ? 0 : near;
           var sg = -1, row = WAVE, sa = 0, hot = (seed[i] + tick4 * 37) & 15;
-          if (d < 40) {                                /* the foam line at the water's edge */
+          var X = c * CELL + CELL / 2, Y = r * CELL + CELL / 2, k = 0;
+          if (d >= 40) {
+            /* the swells: lines across their heading, thicker near the shore */
+            for (var sw = 0; sw < nsw; sw++) {
+              var o = swells[sw];
+              var pxs = X - o.ox, pys = Y - o.oy, along = -pxs * o.sn + pys * o.cs;
+              var dist = Math.abs(pxs * o.cs + pys * o.sn - o.pos - o.bend * Math.sin(along * 0.004 + o.seg));
+              var thick = (18 + 30 * near * near) * o.size * (0.65 + 0.35 * Math.sin(along * 0.007 + o.seg2)) * Math.min(1, o.pos / 140);
+              if (dist < thick) { var kk = 1 - dist / thick; if (kk > k) k = kk; }
+            }
+          }
+          if (dial) {                                  /* the water parts around the portrait dial */
+            var ex = X - dial.x, ey = Y - dial.y, dc = Math.sqrt(ex * ex + ey * ey);
+            if (dc < dial.r) continue;
+            if (dc < dial.r + 30) {
+              var lap = 0.5 + 0.5 * Math.sin(seaT * 1.3 + Math.atan2(ey, ex) * 6 + (seed[i] & 3));
+              var hit = k > 0.2 || (rising && d < 60);
+              sg = dc < dial.r + 15 ? TILDE : 10;
+              row = hit && hot < 11 * redShare + 2 ? RED : FOAMROW;
+              sa = hit ? 0.9 : 0.25 + 0.45 * lap;
+              k = -1;
+            }
+          }
+          if (k < 0) {
+            /* foam around the dial, set above */
+          } else if (d < 40) {                                /* the foam line at the water's edge */
             sg = d < 14 ? TILDE : d < 28 ? 10 : 7;
             row = rising && d < 28 && hot < 9 * redShare ? RED : FOAMROW;
             sa = rising ? 0.85 : 0.5 + 0.3 * run;
           } else {
-            /* the swells: the strongest crest among the trains, thicker near the shore */
-            var px = c * CELL + CELL / 2 - cx0, pyy = r * CELL + CELL / 2 - cy0, k = 0;
-            var base = 0.07 + 0.17 * near * near;
-            for (var tn = 0; tn < 3; tn++) {
-              var T = trains[tn];
-              var q = (px * T.cs + pyy * T.sn - T.pos) / T.lam;
-              q -= Math.floor(q); q = q > 0.5 ? 1 - q : q;             /* 0 on a crest, 0.5 halfway between */
-              var along = -px * T.sn + pyy * T.cs;
-              var thick = base * T.size * T.env * (0.6 + 0.4 * Math.sin(along * 0.007 + T.seg));
-              if (q < thick) { var kk = 1 - q / thick; if (kk > k) k = kk; }
-            }
             if (k > 0) {                               /* k: 1 on a crest line */
               var lv = k * (0.6 + 0.4 * near);
               sg = RAMP[Math.min(RAMP.length - 1, (lv * RAMP.length) | 0)];

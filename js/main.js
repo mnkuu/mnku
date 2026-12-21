@@ -846,12 +846,14 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 
 /* ---------- Walking robot ----------
-   A small ASCII robot walks the dry sand on the left as the page scrolls:
-   scrolling down it walks toward you (face showing), scrolling up it walks
-   away (its back showing). Every step leaves a footprint in the sand that
-   scrolls away with the page and fades, so it reads as a walk along the
-   coastline. Standing still, it blinks. (styles: "Walking robot") */
+   A beach robot in sunglasses, surfboard under its arm, walks the dry sand
+   on the left as the page scrolls: scrolling down it walks toward you
+   (face showing), scrolling up it walks away (back showing). Every step
+   leaves a footprint that scrolls away with the page and fades, so it reads
+   as a walk along the coastline. Standing still, it blinks. Hidden on
+   phones. (styles: "Walking robot") */
 (function () {
+  if (window.matchMedia && window.matchMedia('(max-width: 767.98px)').matches) return;
   var bot = document.createElement('pre');
   bot.className = 'walk-bot';
   bot.setAttribute('aria-hidden', 'true');
@@ -861,24 +863,60 @@ document.addEventListener('DOMContentLoaded', function () {
   prints.setAttribute('aria-hidden', 'true');
   document.body.appendChild(prints);
 
-  var HEAD = { down: ' [o_o] ', up: ' [___] ', blink: ' [-_-] ' };
-  var BODY = { down: ' /|=|\\ ', up: ' /|  |\\' };
-  var LEGS = ['  / \\  ', '  | \\  ', '  / \\  ', '  / |  '];
+  /* @ marks a red character; the board's stripe and the chest light are red */
+  var FRONT = [
+    "     _____        _  ",
+    "    |     |      / \\ ",
+    "  __|_____|__    |@| ",
+    "    | ■-■ |      |@| ",
+    "    |  ‿  |      |@| ",
+    "    '--+--'      |@| ",
+    "   .---+---.     |@| ",
+    "  / |  [@] | \\___|@| ",
+    "    |  ___ |     \\_/ ",
+    "    '------'         "
+  ];
+  var BACK = [
+    "     _____        _  ",
+    "    |     |      / \\ ",
+    "  __|_____|__    |@| ",
+    "    |     |      |@| ",
+    "    |     |      |@| ",
+    "    '--+--'      |@| ",
+    "   .---+---.     |@| ",
+    "  / |  ::: | \\___|@| ",
+    "    |  ::: |     \\_/ ",
+    "    '------'         "
+  ];
+  var BLINK = "    | -_- |      |@| ";
+  var LEGS = [
+    ["     |    |         ", "    _|    |_        "],
+    ["     |     \\        ", "    _|      \\_      "],
+    ["     |    |         ", "    _|    |_        "],
+    ["     /    |         ", "   _/     |_        "]
+  ];
+  var SAND = "  .:'.:.'.:.':.:'.  ";
   var motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
   var dir = 'down', step = 0, walked = 0, lastY = window.scrollY, idle = 0, side = 0;
 
+  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function draw(blink) {
-    var body = BODY[dir].replace('=', '<span class="bot-red">=</span>');
-    bot.innerHTML = (blink ? HEAD.blink : HEAD[dir]) + '\n' + body + '\n' + LEGS[step % 4];
+    var rows = (dir === 'down' ? FRONT : BACK).slice();
+    if (blink && dir === 'down') rows[3] = BLINK;
+    rows = rows.concat(LEGS[step % 4], [SAND]);
+    bot.innerHTML = rows.map(function (line, r) {
+      line = esc(line).replace(/@/g, '<span class="bot-red">=</span>');
+      return r === rows.length - 1 ? '<span class="bot-sand">' + line + '</span>' : line;
+    }).join('\n');
     bot.classList.toggle('is-step', step % 2 === 1);
   }
 
   function footprint() {
     var r = bot.getBoundingClientRect();
     var f = document.createElement('span');
-    f.textContent = side ? ':' : '.';
-    f.style.left = (r.left + r.width / 2 + (side ? 6 : -10)) + 'px';
-    f.style.top = (window.scrollY + r.bottom - 6) + 'px';
+    f.textContent = side ? '::' : '..';
+    f.style.left = (r.left + r.width * 0.3 + (side ? 14 : -6)) + 'px';
+    f.style.top = (window.scrollY + r.bottom - 10) + 'px';
     prints.appendChild(f);
     side = 1 - side;
     setTimeout(function () { f.remove(); }, 6000);
