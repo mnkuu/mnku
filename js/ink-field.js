@@ -24,6 +24,8 @@
        (swash): it decelerates under gravity, stops, and slides back
        (backwash), leaving wet sand that slowly dries.
      - Foam left by breaking waves lingers and fades.
+     - The dry sand has a faint grain and a few seashells; now and then a
+       seagull glides over.
    Only greys, white and red: water in four greys, foam in white (charcoal
    on the light theme), red on breaking crests and the uprushing edge, less
    of it on the dark theme (--wave-red-share). The pointer pushes the water
@@ -193,6 +195,34 @@
     swells.push(o);
   }
 
+  /* seagulls: one at a time, gliding across with a slow flap */
+  var gulls = [], nextGull = 6;
+  function stepGulls(dt) {
+    nextGull -= dt;
+    if (nextGull <= 0 && gulls.length < 2) {
+      var ltr = Math.random() < 0.5;
+      gulls.push({ x: ltr ? -40 : W + 40, y: H * (0.12 + Math.random() * 0.6), vx: (ltr ? 1 : -1) * (45 + Math.random() * 25),
+                   vy: (Math.random() - 0.5) * 12, ph: Math.random() * 6.28, t: 0 });
+      nextGull = 18 + Math.random() * 22;
+    }
+    for (var k = gulls.length - 1; k >= 0; k--) {
+      var g = gulls[k];
+      g.t += dt; g.x += g.vx * dt; g.y += (g.vy + 10 * Math.sin(g.t * 0.6 + g.ph)) * dt;
+      if (g.x < -80 || g.x > W + 80) gulls.splice(k, 1);
+    }
+  }
+  function drawGulls() {
+    var a = Math.round(Math.min(0.95, 0.5 * waveStrength) * 32) / 32;
+    ctx.globalAlpha = a;
+    for (var k = 0; k < gulls.length; k++) {
+      var g = gulls[k], up = ((g.t * 2.2 + g.ph) | 0) % 3 !== 2;   /* glide, glide, flap */
+      var x = Math.round(g.x * dpr), y = Math.round(g.y * dpr), step = Math.round(CELL * 0.62 * dpr);
+      ctx.drawImage(atlas, (up ? 3 : 2) * S, (WAVE + 3) * S, S, S, x - step, y, S, S);   /* \  or - */
+      ctx.drawImage(atlas, (up ? 5 : 2) * S, (WAVE + 3) * S, S, S, x, y, S, S);          /* /  or - */
+    }
+    return a;
+  }
+
   function stepSea(dt) {
     nextSwell -= dt;
     if (nextSwell <= 0) { spawnSwell(); nextSwell = 6 + Math.random() * 4; }
@@ -356,6 +386,7 @@
       seaT += dt;
       stir *= Math.pow(0.4, dt);
       stepSea(dt);
+      stepGulls(dt);
     }
 
     /* 4. cool every cell (dh/dt = -(0.3 + 1.05h), a little over a second
@@ -385,7 +416,14 @@
           if (d < -reach) {                            /* dry sand, or wet where the last swash reached */
             var wt = wet[j0] + (wet[j0 + 1] - wet[j0]) * ft;
             if (-d < wt && (seed[i] & 7) === 0) { sg = 0; row = WAVE + 1; sa = 0.16 + 0.14 * (1 + (d + wt) / Math.max(1, wt)); }
-            else continue;
+            else {
+              var hs = ((c * 73856093) ^ (r * 19349663)) >>> 0;
+              if ((hs & 1023) === 7 && -d > 60) {          /* a seashell, about one cell in a thousand */
+                sg = 12; row = (hs & 4096) && redShare > 0.5 ? RED : FOAMROW; sa = 0.42;
+              } else if ((seed[i] & 15) === 0) {          /* the grain of the sand */
+                sg = (seed[i] & 64) ? 1 : 0; row = WAVE + 1; sa = 0.13;
+              } else continue;
+            }
           } else if (d < 0) {                          /* the swash: a thin sheet running up the sand */
             var de = reach + d;                        /* distance back from its leading edge */
             if (de < 14) {
@@ -454,6 +492,7 @@
       }
     }
 
+    if (sea && gulls.length) alpha = drawGulls();
     inkLive = live;
     if (live || ripples.length || sea) requestAnimationFrame(tick);
     else running = false;

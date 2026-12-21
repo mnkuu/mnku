@@ -746,7 +746,7 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 
 /* ---------- Hero absorbed into the nav ----------
-   As the page scrolls, the big name and the hero's two buttons shrink and
+   As the page scrolls, the hero card (with the big name) and the hero's two buttons shrink and
    fade as they slide under the nav. The nav brand stays empty until the
    name is gone; then the name scrambles into the nav and keeps trading
    places with the Korean name every few seconds. Once the buttons are gone, their shortcuts (.nav-action)
@@ -754,7 +754,7 @@ document.addEventListener('DOMContentLoaded', function () {
    To change the names, edit NAMES. */
 (function () {
   var nav = document.querySelector('.site-nav');
-  var frame = document.querySelector('.name-frame');
+  var frame = document.querySelector('.hero-card');
   var actions = document.querySelector('.hero-actions');
   var brand = nav && nav.querySelector('.brand-text');
   if (!nav || !frame || !actions || !brand) return;
@@ -767,7 +767,7 @@ document.addEventListener('DOMContentLoaded', function () {
   /* range: px of scrolling the fade takes; lead: share of the element that has
      passed under the nav when it is fully gone; shrink: how much smaller it gets */
   var parts = [
-    { el: frame, range: 240, lead: 0.6, shrink: 0.3, s0: 0, s1: 1, p: -1 },
+    { el: frame, range: 260, lead: 0.5, shrink: 0.2, s0: 0, s1: 1, p: -1 },
     { el: actions, range: 200, lead: 0.5, shrink: 0.2, s0: 0, s1: 1, p: -1 }
   ];
   var named = false, korean = false, swapTimer = 0, want = NAMES.rest, ticking = false;
@@ -962,6 +962,16 @@ document.addEventListener('DOMContentLoaded', function () {
     'still there? i\'ll just stand here, looking busy.',
     'i tried surfing once. rusted.'
   ];
+  var TO_DARK = [
+    'lights out. my optical sensors thank you.',
+    'ah, night mode. the sea looks better in the dark anyway.',
+    'dark mode? very mysterious. very engineer.'
+  ];
+  var TO_LIGHT = [
+    'whoa, bright! where did i put my sunglasses?',
+    'good morning, sunshine.',
+    'light mode. bold choice. i respect it.'
+  ];
   var FAST = 'hey, slow down! are you gonna skip all this content?';
   var END = 'we\'ve reached the end. look, treasure!';
   var sayTimer = 0, typeTimer = 0, quietUntil = 0;
@@ -997,6 +1007,19 @@ document.addEventListener('DOMContentLoaded', function () {
     speak(ABOUT[ai]); ai = (ai + 1) % ABOUT.length;
   });
   setTimeout(function () { if (!busy()) speak(GREETING); }, 1800);
+
+  /* a word when the lights change */
+  if (window.MutationObserver) {
+    var themeWas = document.documentElement.getAttribute('data-bs-theme');
+    new MutationObserver(function () {
+      var now = document.documentElement.getAttribute('data-bs-theme');
+      if (now === themeWas) return;
+      themeWas = now;
+      var set = now === 'dark' ? TO_DARK : TO_LIGHT;
+      idle = 0;
+      speak(set[Math.floor(Math.random() * set.length)]);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
+  }
 
   draw(false);
   placeChest();
