@@ -9,12 +9,12 @@
    and the loop sleeps whenever the field is empty.
    Under the ink runs the sea, seen from above: a beach with the water on
    the right. Swells come in one at a time from the right edge, each its
-   own: its own heading (up to ~30 degrees either side), speed, size and
-   bend. Each line thickens as it nears the shore, then breaks: the water
+   own: its own heading (up to ~10 degrees either side), an unhurried
+   speed, its own size and bend. Each line thickens as it nears the shore, then breaks: the water
    rushes up the sand as a foam line, as far as that swell's size carries
    it and tilted the way it came in, then slowly draws back until the next
-   one arrives. The water parts around the portrait dial, foaming along its
-   edge and flaring red where a swell hits it. Only greys, white and red:
+   one arrives. A swell never passes through the one ahead of it: if it
+   catches up, the two merge into one bigger swell. Only greys, white and red:
    water in four greys, foam in white (charcoal on the light theme), red on
    breaking crests and the rushing foam edge, less of it on the dark theme
    (--wave-red-share). The water draws back from the pointer and runs under
@@ -140,14 +140,14 @@
      edge and travels along its own heading until it reaches the shore */
   var swells = [], nextSwell = 0;
   function spawnSwell() {
-    var a = BASE + (Math.random() - 0.5) * 1.05;   /* up to ~30 degrees either side */
+    var a = BASE + (Math.random() - 0.5) * 0.35;   /* up to ~10 degrees either side */
     var o = {
       off: a - BASE,
       cs: Math.cos(a), sn: Math.sin(a),
       ox: W + 80, oy: H * (0.15 + Math.random() * 0.7),
       pos: 0,
-      speed: 70 + Math.random() * 80,               /* px a second */
-      size: 0.6 + Math.random() * 1.0,
+      speed: 38 + Math.random() * 22,               /* px a second: slow and even */
+      size: 0.6 + Math.random() * 1.0, grow: 0,
       bend: 10 + Math.random() * 40, seg: Math.random() * 6.28, seg2: Math.random() * 6.28
     };
     /* how far it runs before it meets the resting waterline (u = wMin) */
@@ -161,20 +161,10 @@
      up to the size of the swell that broke, then slowly draws back */
   var seaL = 0, seaR = 0, rising = false, tilt = 0, tiltPh = 0;   /* not L/R: tick() has its own R */
   function breakSwell(o) {
-    seaR = Math.min(1.25, seaL + 0.35 + 0.45 * o.size);
+    seaR = Math.min(1.3, seaL + 0.35 + 0.4 * o.size);
     rising = true;
     tilt = Math.max(-0.4, Math.min(0.4, o.off * 0.9));
     tiltPh = o.seg;
-  }
-
-  /* the portrait dial the water parts around: centre and radius in px */
-  var dialEl = null, dial = null;
-  function findDial() {
-    if (!dialEl) dialEl = document.querySelector('.hero .circle-container');
-    if (!dialEl) return null;
-    var b = dialEl.getBoundingClientRect();
-    if (!b.width || b.bottom < -50 || b.top > H + 50) return null;
-    return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 * 1.04 };
   }
 
   var seaSpan = 1, wMin = 0, wRun = 0;
@@ -307,15 +297,25 @@
       seaT += dt;
       stir *= Math.pow(0.4, dt);
       nextSwell -= dt;
-      if (nextSwell <= 0 && swells.length < 3) { spawnSwell(); nextSwell = 2.8 + Math.random() * 3.4; }
+      if (nextSwell <= 0 && swells.length < 4) { spawnSwell(); nextSwell = 4.5 + Math.random() * 4; }
       for (var sw = swells.length - 1; sw >= 0; sw--) {
         var o = swells[sw];
-        o.pos += o.speed * dt * (0.8 + 0.4 * Math.min(1, o.pos / Math.max(1, o.arrive)));   /* a little faster as it shoals */
-        if (o.pos >= o.arrive) { breakSwell(o); swells.splice(sw, 1); }
+        o.pos += o.speed * dt * (0.85 + 0.3 * Math.min(1, o.pos / Math.max(1, o.arrive)));   /* a little faster as it shoals */
+        if (o.grow > 0) { var g = Math.min(o.grow, dt * 0.6); o.size += g; o.grow -= g; }   /* swelling after a merge */
       }
+      /* swells are kept oldest first: a younger one that catches the one ahead
+         (by share of its run to the shore) merges into it instead of passing through */
+      for (sw = swells.length - 1; sw >= 1; sw--) {
+        var ahead = swells[sw - 1], back = swells[sw];
+        if (back.pos / back.arrive >= ahead.pos / ahead.arrive - 0.06) {
+          ahead.grow += back.size * 0.55;
+          ahead.speed = (ahead.speed + back.speed) / 2;
+          swells.splice(sw, 1);
+        }
+      }
+      if (swells.length && swells[0].pos >= swells[0].arrive) { breakSwell(swells[0]); swells.shift(); }
       if (rising) { seaL += (seaR - seaL) * Math.min(1, dt * 2.4); if (seaR - seaL < 0.02) rising = false; }
       else seaL += (0 - seaL) * Math.min(1, dt * 0.28);   /* the slow, even draw-back */
-      dial = findDial();
     }
 
     /* 4. cool every cell (dh/dt = -(0.3 + 1.05h), a little over a second
@@ -353,21 +353,7 @@
               if (dist < thick) { var kk = 1 - dist / thick; if (kk > k) k = kk; }
             }
           }
-          if (dial) {                                  /* the water parts around the portrait dial */
-            var ex = X - dial.x, ey = Y - dial.y, dc = Math.sqrt(ex * ex + ey * ey);
-            if (dc < dial.r) continue;
-            if (dc < dial.r + 30) {
-              var lap = 0.5 + 0.5 * Math.sin(seaT * 1.3 + Math.atan2(ey, ex) * 6 + (seed[i] & 3));
-              var hit = k > 0.2 || (rising && d < 60);
-              sg = dc < dial.r + 15 ? TILDE : 10;
-              row = hit && hot < 11 * redShare + 2 ? RED : FOAMROW;
-              sa = hit ? 0.9 : 0.25 + 0.45 * lap;
-              k = -1;
-            }
-          }
-          if (k < 0) {
-            /* foam around the dial, set above */
-          } else if (d < 40) {                                /* the foam line at the water's edge */
+          if (d < 40) {                                /* the foam line at the water's edge */
             sg = d < 14 ? TILDE : d < 28 ? 10 : 7;
             row = rising && d < 28 && hot < 9 * redShare ? RED : FOAMROW;
             sa = rising ? 0.85 : 0.5 + 0.3 * run;

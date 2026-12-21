@@ -225,13 +225,12 @@ button:focus-visible,
   left: max(10px, 1.6vw);
   z-index: -1;
   margin: 0;
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1.12;
   opacity: 0.85;
   transition: transform 120ms ease;
 }
 
-.walk-bot .bot-sand { color: var(--ink-soft); opacity: 0.7; }
 
 .walk-bot.is-step { transform: translateY(-1px); }
 .walk-bot .bot-red { color: var(--accent); }
@@ -518,7 +517,6 @@ hr.title-spacer::after  { right: 0; }
 .circle-container {
   display: block;                 /* also used as a <span> inside the hero button */
   position: relative;
-  isolation: isolate;
   width: min(400px, 78vw);
   height: min(400px, 78vw);
   margin-inline: auto;
@@ -528,22 +526,6 @@ hr.title-spacer::after  { right: 0; }
    out past the dial (up to 83px at 45 degrees) and over the buttons above it.
    Left clickable, they took those buttons' clicks and opened the about sheet.
    The rings are decoration: clicks pass through to whatever is underneath. */
-/* the dial sits on a round frosted plate, like the nav, raised off the sea */
-.hero .circle-container::before {
-  content: "";
-  position: absolute;
-  inset: -3%;
-  z-index: -1;
-  border: 1px solid var(--rule);
-  border-radius: 50%;
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
-  box-shadow: 0 14px 34px rgba(16, 42, 74, 0.14);
-}
-
-[data-bs-theme="dark"] .hero .circle-container::before { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
-
 .circle-container svg {
   position: absolute;
   inset: 0;
