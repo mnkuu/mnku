@@ -24,8 +24,7 @@
        (swash): it decelerates under gravity, stops, and slides back
        (backwash), leaving wet sand that slowly dries.
      - Foam left by breaking waves lingers and fades.
-     - The dry sand has a faint grain and a few seashells; now and then a
-       seagull glides over.
+     - The dry sand has a faint grain that scrolls with the page.
    Only greys, white and red: water in four greys, foam in white (charcoal
    on the light theme), red on breaking crests and the uprushing edge, less
    of it on the dark theme (--wave-red-share). The pointer pushes the water
@@ -195,34 +194,6 @@
     swells.push(o);
   }
 
-  /* seagulls: one at a time, gliding across with a slow flap */
-  var gulls = [], nextGull = 6;
-  function stepGulls(dt) {
-    nextGull -= dt;
-    if (nextGull <= 0 && gulls.length < 2) {
-      var ltr = Math.random() < 0.5;
-      gulls.push({ x: ltr ? -40 : W + 40, y: H * (0.12 + Math.random() * 0.6), vx: (ltr ? 1 : -1) * (45 + Math.random() * 25),
-                   vy: (Math.random() - 0.5) * 12, ph: Math.random() * 6.28, t: 0 });
-      nextGull = 18 + Math.random() * 22;
-    }
-    for (var k = gulls.length - 1; k >= 0; k--) {
-      var g = gulls[k];
-      g.t += dt; g.x += g.vx * dt; g.y += (g.vy + 10 * Math.sin(g.t * 0.6 + g.ph)) * dt;
-      if (g.x < -80 || g.x > W + 80) gulls.splice(k, 1);
-    }
-  }
-  function drawGulls() {
-    var a = Math.round(Math.min(0.95, 0.7 * waveStrength) * 32) / 32;
-    ctx.globalAlpha = a;
-    for (var k = 0; k < gulls.length; k++) {
-      var g = gulls[k], up = ((g.t * 2.2 + g.ph) | 0) % 3 !== 2;   /* glide, glide, flap */
-      var B = Math.round(S * 2.1), x = Math.round(g.x * dpr), y = Math.round(g.y * dpr), step = Math.round(B * 0.55);
-      ctx.drawImage(atlas, (up ? 3 : 2) * S, (WAVE + 3) * S, S, S, x - step, y, B, B);   /* \  or - */
-      ctx.drawImage(atlas, (up ? 5 : 2) * S, (WAVE + 3) * S, S, S, x, y, B, B);          /* /  or - */
-    }
-    return a;
-  }
-
   function stepSea(dt) {
     nextSwell -= dt;
     if (nextSwell <= 0) { spawnSwell(); nextSwell = 6 + Math.random() * 4; }
@@ -386,7 +357,6 @@
       seaT += dt;
       stir *= Math.pow(0.4, dt);
       stepSea(dt);
-      stepGulls(dt);
     }
 
     /* 4. cool every cell (dh/dt = -(0.3 + 1.05h), a little over a second
@@ -396,8 +366,7 @@
     var sig = 2 * 120 * 120, tick4 = (seaT * 4) | 0;
     var nsw = swells.length;
     var sandRow = Math.floor(window.scrollY / CELL), sandOff = Math.round((window.scrollY - sandRow * CELL) * dpr);
-    var shellA = Math.round(Math.min(0.95, 0.75 * waveStrength) * 32) / 32, grainA = Math.round(Math.min(0.95, 0.13 * waveStrength) * 32) / 32;
-    var big = Math.round(S * 1.45), bigPad = Math.round((big - S) / 2);
+    var grainA = Math.round(Math.min(0.95, 0.1 * waveStrength) * 32) / 32;
     for (var r = 0; r < rows; r++) {
       var py = Math.round(r * CELL * dpr);
       for (var c = 0, i = r * cols; c < cols; c++, i++) {
@@ -420,15 +389,11 @@
             var wt = wet[j0] + (wet[j0 + 1] - wet[j0]) * ft;
             if (-d < wt && (seed[i] & 7) === 0) { sg = 0; row = WAVE + 1; sa = 0.16 + 0.14 * (1 + (d + wt) / Math.max(1, wt)); }
             else {
-              /* the sand's grain and shells belong to the page, not the window:
-                 they're hashed by page row and drawn shifted, so they scroll by */
+              /* the sand's grain belongs to the page, not the window:
+                 it's hashed by page row and drawn shifted, so it scrolls by */
               var hs = Math.imul(c + 1, 0x9E3779B1) ^ Math.imul(r + sandRow + 7919, 0x85EBCA77);
               hs = Math.imul(hs ^ (hs >>> 15), 0x2C1B3C6D); hs = (hs ^ (hs >>> 12)) >>> 0;
-              if ((hs & 255) === 7 && -d > 50) {           /* a seashell, about one cell in two hundred and fifty */
-                if (shellA !== alpha) { ctx.globalAlpha = shellA; alpha = shellA; }
-                ctx.drawImage(atlas, 12 * S, ((hs & 4096) && redShare > 0.5 ? RED : FOAMROW) * S, S, S,
-                              Math.round(c * CELL * dpr) - bigPad, py - sandOff - bigPad, big, big);
-              } else if ((hs & 15) === 3) {                /* the grain of the sand */
+              if ((hs & 15) === 3) {                       /* the grain of the sand */
                 if (grainA !== alpha) { ctx.globalAlpha = grainA; alpha = grainA; }
                 ctx.drawImage(atlas, ((hs & 64) ? 1 : 0) * S, (WAVE + 1) * S, S, S, Math.round(c * CELL * dpr), py - sandOff, S, S);
               }
@@ -502,7 +467,6 @@
       }
     }
 
-    if (sea && gulls.length) alpha = drawGulls();
     inkLive = live;
     if (live || ripples.length || sea) requestAnimationFrame(tick);
     else running = false;
