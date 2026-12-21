@@ -254,8 +254,32 @@ button:focus-visible,
 
 @keyframes walk-print-fade { to { opacity: 0; } }
 
+/* the robot's speech bubble: above everything, so it can be read over the page */
+.walk-say {
+  position: fixed;
+  z-index: 1020;
+  max-width: 15rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px 12px 12px 3px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 8px 25px rgba(16, 42, 74, 0.12);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-100%) translateY(6px);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.walk-say.is-on { opacity: 1; transform: translateY(-100%); }
+
 @media (max-width: 767.98px) {
-  .walk-bot, .walk-prints { display: none; }
+  .walk-bot, .walk-prints, .walk-say { display: none; }
 }
 
 @media print { .walk-bot, .walk-prints { display: none; } }
@@ -359,7 +383,7 @@ button:focus-visible,
   display: inline-flex;
   align-items: center;
   gap: 0.9rem;
-  margin-bottom: 1.1rem;
+  margin-bottom: 1rem;
   font-family: var(--font-label);
   font-size: 1.1rem;
   font-weight: 500;
@@ -436,13 +460,14 @@ button:focus-visible,
 
 /* the subtitle and the research interests share one plate */
 .hero-lede {
-  margin-top: 1rem;
+  margin-top: 1rem;                /* the hero's one gap: overline, name, panel and buttons all sit 1rem apart */
   padding: 0.85rem 1.6rem 0.9rem;
   border-radius: 20px;
   max-width: 46rem;
 }
 
 .hero-lede .display-6 { margin-top: 0; }
+.hero .hero-actions { margin-top: 1rem !important; }
 .hero-lede .hero-interests { margin-bottom: 0; }
 
 [data-bs-theme="dark"] .hero-eyebrow,

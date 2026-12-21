@@ -8,18 +8,26 @@
    into a small sprite atlas, so a frame is a few hundred image copies,
    and the loop sleeps whenever the field is empty.
    Under the ink runs the sea, seen from above: a beach with the water on
-   the right. Swells come in one at a time from the right edge, each its
-   own: its own heading (up to ~10 degrees either side), an unhurried
-   speed, its own size and bend. Each line thickens as it nears the shore, then breaks: the water
-   rushes up the sand as a foam line, as far as that swell's size carries
-   it and tilted the way it came in, then slowly draws back until the next
-   one arrives. A swell never passes through the one ahead of it: if it
-   catches up, the two merge into one bigger swell. Only greys, white and red:
-   water in four greys, foam in white (charcoal on the light theme), red on
-   breaking crests and the rushing foam edge, less of it on the dark theme
-   (--wave-red-share). The water draws back from the pointer and runs under
-   everything else. At most 30 frames a second; stops while the tab is
-   hidden. Inks come from the --wave-* tokens. */
+   the right, modelled as a small physical system.
+     - Swells arrive one every 6-10 s within ~10 degrees of shore-normal.
+       Each is sampled every 20px along the shore, so it can bend.
+     - Shallow-water speed: every sample moves at c ~ sqrt(depth), and the
+       depth falls toward the shore, so crests slow down and bunch up, and
+       a slanted crest turns to meet the beach square-on (refraction).
+     - Shoaling: height grows as depth^-1/4 (Green's law). A sample breaks
+       once its height passes a fixed share of the depth, so big swells
+       break farther out. Broken water runs on as a foaming bore.
+     - Waves in shallow water all travel at one speed, so they can't pass
+       each other; a slightly faster (taller) one that catches the one
+       ahead merges into it, heights adding as energy.
+     - The bore reaching the sand throws a sheet of water up the beach
+       (swash): it decelerates under gravity, stops, and slides back
+       (backwash), leaving wet sand that slowly dries.
+     - Foam left by breaking waves lingers and fades.
+   Only greys, white and red: water in four greys, foam in white (charcoal
+   on the light theme), red on breaking crests and the uprushing edge, less
+   of it on the dark theme (--wave-red-share). The pointer pushes the water
+   back. At most 30 frames a second; stops while the tab is hidden. */
 (function () {
   if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
@@ -133,58 +141,109 @@
   /* ---------- the sea ---------- */
   /* the swells travel along TRAVEL (screen y points down): leftward, a little upward */
   var TX = -0.97, TY = -0.24;
-  var SHORE = 0.55, REACH = 0.15;                  /* the water's lowest point and how far a rush runs, as shares of the window */
-  var BASE = Math.atan2(TY, TX);
-
-  /* the swells out at sea, one after another: each enters past the right
-     edge and travels along its own heading until it reaches the shore */
+  var SHORE = 0.55;                                /* the still-water shoreline, as a share of the window */
+  var DV = 20;                                     /* px between samples along the shore */
+  var C0 = 46;                                     /* px/s: swell speed far out */
+  var KB = 62;                                     /* breaks when height * KB > distance to shore */
+  var G = 70;                                      /* px/s^2: how hard gravity pulls the swash back */
+  var seaSpan = 1, wMin = 0, vMin = 0, NV = 0;
+  var shoreOff = new Float32Array(0);              /* gentle bays and points along the shore */
+  var swE = new Float32Array(0), swW = new Float32Array(0), wet = new Float32Array(0);   /* swash reach, its speed, wet sand */
+  var foam = new Float32Array(0);
   var swells = [], nextSwell = 0;
-  function spawnSwell() {
-    var a = BASE + (Math.random() - 0.5) * 0.35;   /* up to ~10 degrees either side */
-    var o = {
-      off: a - BASE,
-      cs: Math.cos(a), sn: Math.sin(a),
-      ox: W + 80, oy: H * (0.15 + Math.random() * 0.7),
-      pos: 0,
-      speed: 38 + Math.random() * 22,               /* px a second: slow and even */
-      size: 0.6 + Math.random() * 1.0, grow: 0,
-      bend: 10 + Math.random() * 40, seg: Math.random() * 6.28, seg2: Math.random() * 6.28
-    };
-    /* how far it runs before it meets the resting waterline (u = wMin) */
-    var uO = (W - o.ox) * -TX + (H - o.oy) * -TY;   /* the origin's place on the beach */
-    var du = -(o.cs * TX + o.sn * TY);              /* how fast u grows per px travelled (negated TX, TY point upstream) */
-    o.arrive = (wMin - uO) / Math.max(0.3, -du) ;
-    swells.push(o);
-  }
-
-  /* the waterline: seaL, the share of REACH it has run up the sand; it rushes
-     up to the size of the swell that broke, then slowly draws back */
-  var seaL = 0, seaR = 0, rising = false, tilt = 0, tiltPh = 0;   /* not L/R: tick() has its own R */
-  function breakSwell(o) {
-    seaR = Math.min(1.3, seaL + 0.35 + 0.4 * o.size);
-    rising = true;
-    tilt = Math.max(-0.4, Math.min(0.4, o.off * 0.9));
-    tiltPh = o.seg;
-  }
-
-  var seaSpan = 1, wMin = 0, wRun = 0;
 
   /* each cell's place on the beach: U runs with the swells, from the far edge
-     of the sea (0) toward the shore; V runs along the shore */
+     of the sea toward the shore; V runs along the shore */
   function measureSea() {
     var n = cols * rows;
-    seaU = new Float32Array(n); seaV = new Float32Array(n);
+    seaU = new Float32Array(n); seaV = new Float32Array(n); foam = new Float32Array(n);
     var u0 = Math.min(0, W * TX) + Math.min(0, H * TY);        /* the most upstream corner */
     seaSpan = Math.abs(W * TX) + Math.abs(H * TY);
-    wMin = seaSpan * SHORE; wRun = seaSpan * REACH;
+    wMin = seaSpan * SHORE;
+    var lo = 1e9, hi = -1e9;
     for (var r = 0, i = 0; r < rows; r++) {
       var y = r * CELL + CELL / 2;
       for (var c = 0; c < cols; c++, i++) {
         var x = c * CELL + CELL / 2;
         seaU[i] = x * TX + y * TY - u0;
-        seaV[i] = -x * TY + y * TX;
+        var v = seaV[i] = -x * TY + y * TX;
+        if (v < lo) lo = v; if (v > hi) hi = v;
       }
     }
+    vMin = lo - DV; NV = Math.ceil((hi - lo) / DV) + 3;
+    shoreOff = new Float32Array(NV);
+    var p1 = Math.random() * 6.28, p2 = Math.random() * 6.28;
+    for (var j = 0; j < NV; j++) {
+      var vv = vMin + j * DV;
+      shoreOff[j] = 20 * Math.sin(vv * 0.005 + p1) + 8 * Math.sin(vv * 0.016 + p2);
+    }
+    swE = new Float32Array(NV); swW = new Float32Array(NV); wet = new Float32Array(NV);
+    swells = []; nextSwell = 0;
+    for (var t = 0; t < 400; t++) stepSea(0.1);    /* start with a beach already in motion */
+  }
+
+  function spawnSwell() {
+    var th = (Math.random() - 0.5) * 0.35, tn = Math.tan(th);   /* up to ~10 degrees off square-on */
+    var a0 = 0.65 + Math.random() * 0.8, ph = Math.random() * 6.28, span = NV * DV;
+    var o = { s: new Float32Array(NV), a: new Float32Array(NV), br: new Uint8Array(NV), hb: new Float32Array(NV) };
+    for (var j = 0; j < NV; j++) {
+      o.s[j] = -60 - (j * DV - span / 2) * tn - Math.abs(tn) * span / 2;
+      o.a[j] = a0 * (0.72 + 0.28 * Math.sin(j * DV * 0.004 + ph));   /* a swell is taller in some stretches */
+    }
+    swells.push(o);
+  }
+
+  function stepSea(dt) {
+    nextSwell -= dt;
+    if (nextSwell <= 0) { spawnSwell(); nextSwell = 6 + Math.random() * 4; }
+    var D0 = wMin;
+    for (var k = swells.length - 1; k >= 0; k--) {
+      var o = swells[k], alive = false;
+      for (var j = 0; j < NV; j++) {
+        if (o.a[j] <= 0) continue;
+        alive = true;
+        var d = wMin + shoreOff[j] - o.s[j];                    /* distance to the still shoreline: depth goes with it */
+        var D = d < 18 ? 18 : d;
+        var c = C0 * Math.min(1.08, Math.sqrt(D / D0));          /* c ~ sqrt(g h) */
+        if (!o.br[j]) {
+          c *= 1 + 0.1 * (o.a[j] - 1);                           /* taller waves run a touch faster */
+          var hgt = o.a[j] * Math.min(2.4, Math.pow(D0 / D, 0.25));   /* Green's law */
+          if (hgt * KB > d) { o.br[j] = 1; o.hb[j] = hgt; }
+        }
+        o.s[j] += c * dt;
+        if (d <= 0) {                                            /* the bore reaches the sand: swash */
+          var runup = 30 + 52 * (o.br[j] ? o.hb[j] : o.a[j]);
+          var w0 = Math.sqrt(2 * G * runup);
+          if (swW[j] < w0) swW[j] = w0;
+          o.a[j] = 0;
+        }
+      }
+      if (!alive) swells.splice(k, 1);
+    }
+    /* swells are kept oldest first: a later one that catches the one ahead merges into it */
+    for (k = swells.length - 1; k >= 1; k--) {
+      var back = swells[k], ahead = swells[k - 1];
+      for (j = 0; j < NV; j++) {
+        if (back.a[j] > 0 && ahead.a[j] > 0 && back.s[j] > ahead.s[j] - 16) {
+          ahead.a[j] = Math.min(2.2, Math.sqrt(ahead.a[j] * ahead.a[j] + back.a[j] * back.a[j]));
+          if (back.br[j]) { ahead.br[j] = 1; ahead.hb[j] = Math.max(ahead.hb[j], back.hb[j]); }
+          back.a[j] = 0;
+        }
+      }
+    }
+    /* swash: up the slope against gravity, back down slowed by the sand */
+    for (j = 0; j < NV; j++) {
+      var w = swW[j];
+      w -= (w > 0 ? G : G * 0.6) * dt;
+      if (w < -38) w = -38;
+      var e = swE[j] + w * dt;
+      if (e <= 0) { e = 0; w = 0; }
+      swE[j] = e; swW[j] = w;
+      wet[j] = Math.max(wet[j] - dt * 9, e);                    /* wet sand dries back toward the water */
+    }
+    for (j = 1; j < NV - 1; j++) swE[j] += 0.12 * (swE[j - 1] + swE[j + 1] - 2 * swE[j]);   /* the sheet spreads along the shore */
+    var fk = Math.exp(-dt / 4);
+    for (j = 0; j < foam.length; j++) if (foam[j] > 0.01) foam[j] *= fk; else foam[j] = 0;
   }
 
   function seaOn() { return !document.hidden && cols > 0; }
@@ -296,26 +355,7 @@
     if (sea) {
       seaT += dt;
       stir *= Math.pow(0.4, dt);
-      nextSwell -= dt;
-      if (nextSwell <= 0 && swells.length < 4) { spawnSwell(); nextSwell = 4.5 + Math.random() * 4; }
-      for (var sw = swells.length - 1; sw >= 0; sw--) {
-        var o = swells[sw];
-        o.pos += o.speed * dt * (0.85 + 0.3 * Math.min(1, o.pos / Math.max(1, o.arrive)));   /* a little faster as it shoals */
-        if (o.grow > 0) { var g = Math.min(o.grow, dt * 0.6); o.size += g; o.grow -= g; }   /* swelling after a merge */
-      }
-      /* swells are kept oldest first: a younger one that catches the one ahead
-         (by share of its run to the shore) merges into it instead of passing through */
-      for (sw = swells.length - 1; sw >= 1; sw--) {
-        var ahead = swells[sw - 1], back = swells[sw];
-        if (back.pos / back.arrive >= ahead.pos / ahead.arrive - 0.06) {
-          ahead.grow += back.size * 0.55;
-          ahead.speed = (ahead.speed + back.speed) / 2;
-          swells.splice(sw, 1);
-        }
-      }
-      if (swells.length && swells[0].pos >= swells[0].arrive) { breakSwell(swells[0]); swells.shift(); }
-      if (rising) { seaL += (seaR - seaL) * Math.min(1, dt * 2.4); if (seaR - seaL < 0.02) rising = false; }
-      else seaL += (0 - seaL) * Math.min(1, dt * 0.28);   /* the slow, even draw-back */
+      stepSea(dt);
     }
 
     /* 4. cool every cell (dh/dt = -(0.3 + 1.05h), a little over a second
@@ -323,7 +363,7 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     var live = false, alpha = -1, k1 = dt * 0.3, k2 = dt * 1.05, clock = now / 75;
     var sig = 2 * 120 * 120, tick4 = (seaT * 4) | 0;
-    var run = seaL, nsw = swells.length;
+    var nsw = swells.length;
     for (var r = 0; r < rows; r++) {
       var py = Math.round(r * CELL * dpr);
       for (var c = 0, i = r * cols; c < cols; c++, i++) {
@@ -335,38 +375,63 @@
             var ddx = c * CELL + CELL / 2 - mx, ddy = r * CELL + CELL / 2 - my, dd = ddx * ddx + ddy * ddy;
             if (dd < 4 * sig) u += stir * 90 * Math.exp(-dd / sig);
           }
-          /* the waterline, ragged along the shore */
-          var edge = wMin + wRun * run * (1 + tilt * Math.sin(v * 0.0025 + tiltPh)) + 30 * Math.sin(v * 0.006 + seaT * 0.21) + 14 * Math.sin(v * 0.019 - seaT * 0.37);
-          var d = edge - u;                            /* > 0: in the water, this far from its edge */
-          if (d < 0) continue;                         /* dry sand */
-          var near = 1 - d / (seaSpan * 0.75);            /* 0 far out at sea, 1 at the shore */
-          near = near < 0 ? 0 : near;
+          var fj = (v - vMin) / DV, j0 = fj | 0, ft = fj - j0;
+          if (j0 < 0) { j0 = 0; ft = 0; } else if (j0 >= NV - 1) { j0 = NV - 2; ft = 1; }
+          var jn = ft < 0.5 ? j0 : j0 + 1;
+          var shore = wMin + shoreOff[j0] + (shoreOff[j0 + 1] - shoreOff[j0]) * ft;
+          var reach = swE[j0] + (swE[j0 + 1] - swE[j0]) * ft;
+          var d = shore - u;                           /* > 0: out past the still shoreline */
           var sg = -1, row = WAVE, sa = 0, hot = (seed[i] + tick4 * 37) & 15;
-          var X = c * CELL + CELL / 2, Y = r * CELL + CELL / 2, k = 0;
-          if (d >= 40) {
-            /* the swells: lines across their heading, thicker near the shore */
-            for (var sw = 0; sw < nsw; sw++) {
-              var o = swells[sw];
-              var pxs = X - o.ox, pys = Y - o.oy, along = -pxs * o.sn + pys * o.cs;
-              var dist = Math.abs(pxs * o.cs + pys * o.sn - o.pos - o.bend * Math.sin(along * 0.004 + o.seg));
-              var thick = (18 + 30 * near * near) * o.size * (0.65 + 0.35 * Math.sin(along * 0.007 + o.seg2)) * Math.min(1, o.pos / 140);
-              if (dist < thick) { var kk = 1 - dist / thick; if (kk > k) k = kk; }
-            }
-          }
-          if (d < 40) {                                /* the foam line at the water's edge */
-            sg = d < 14 ? TILDE : d < 28 ? 10 : 7;
-            row = rising && d < 28 && hot < 9 * redShare ? RED : FOAMROW;
-            sa = rising ? 0.85 : 0.5 + 0.3 * run;
+          if (d < -reach) {                            /* dry sand, or wet where the last swash reached */
+            var wt = wet[j0] + (wet[j0 + 1] - wet[j0]) * ft;
+            if (-d < wt && (seed[i] & 7) === 0) { sg = 0; row = WAVE + 1; sa = 0.16 + 0.14 * (1 + (d + wt) / Math.max(1, wt)); }
+            else continue;
+          } else if (d < 0) {                          /* the swash: a thin sheet running up the sand */
+            var de = reach + d;                        /* distance back from its leading edge */
+            if (de < 14) {
+              sg = TILDE;
+              row = swW[jn] > 8 && hot < 9 * redShare ? RED : FOAMROW;
+              sa = swW[jn] > 8 ? 0.85 : 0.55;
+              foam[i] = Math.max(foam[i], 0.7);
+            } else if (foam[i] > 0.1 && (seed[i] & 3) < foam[i] * 5) { sg = (seed[i] & 4) ? 0 : 1; row = FOAMROW; sa = 0.2 + 0.4 * foam[i]; }
+            else if ((hot & 7) === 0) { sg = 0; row = WAVE + 2; sa = 0.3; }
           } else {
-            if (k > 0) {                               /* k: 1 on a crest line */
-              var lv = k * (0.6 + 0.4 * near);
+            /* the swells: a steep face toward the shore, a long gentle back */
+            var k = 0, kb = 0, cap = false;
+            for (var sw = 0; sw < nsw; sw++) {
+              var o = swells[sw], am = o.a[jn];
+              if (am <= 0) continue;
+              var dist = u - (o.s[j0] + (o.s[j0 + 1] - o.s[j0]) * ft);
+              var kk;
+              if (o.br[jn]) {
+                var bh = d / KB; if (bh < 0.3) bh = 0.3;              /* a bore: height held to the depth */
+                kk = dist >= 0 ? 1 - dist / 9 : 1 + dist / (26 + 26 * bh);
+              } else {
+                var hg = am * Math.min(2.4, Math.pow(wMin / Math.max(18, d), 0.25));
+                kk = dist >= 0 ? 1 - dist / (5 + 5 * hg) : 1 + dist / (12 + 22 * hg);
+                kk *= Math.min(1, hg / 1.6);
+              }
+              if (kk > k) {
+                k = kk; kb = o.br[jn];
+                cap = !kb && kk > 0.7 && hg * KB > d * 0.85;           /* about to break: whitecap */
+              }
+            }
+            if (kb && k > 0) {                         /* breaking: turbulent foam */
+              sg = k > 0.7 ? 11 : k > 0.4 ? 10 : TILDE;
+              row = k > 0.55 && hot < 8 * redShare ? RED : FOAMROW;
+              sa = 0.45 + 0.45 * k;
+              if (foam[i] < 0.9 * k) foam[i] = 0.9 * k;
+            } else if (cap) {                          /* a whitecap on a crest about to break */
+              sg = 10; row = hot < 6 * redShare ? RED : FOAMROW; sa = 0.8;
+            } else if (k > 0) {
+              var lv = k;
               sg = RAMP[Math.min(RAMP.length - 1, (lv * RAMP.length) | 0)];
-              row = lv > 0.62 && hot < (3 + near * 9) * redShare ? RED : lv > 0.75 ? FOAMROW : WAVE + Math.min(3, (lv * 4) | 0);
-              sa = 0.3 + 0.55 * lv;
-            } else if (d < 90 && (hot & 3) === 0) {   /* bubbles left behind the foam */
-              sg = 0; row = WAVE + 2; sa = 0.4 * (1 - d / 90);
-            } else if (hot < 2) {                       /* a faint shimmer on open water */
-              sg = hot ? 0 : 1; row = WAVE + 1; sa = 0.26;
+              row = WAVE + Math.min(3, (lv * 4) | 0);
+              sa = 0.3 + 0.5 * lv;
+            } else if (foam[i] > 0.08 && (seed[i] & 3) < foam[i] * 5) {   /* foam left behind, fading */
+              sg = (seed[i] & 4) ? 0 : 1; row = FOAMROW; sa = 0.18 + 0.45 * foam[i];
+            } else if (hot < 2) {                      /* a faint shimmer on open water */
+              sg = hot ? 0 : 1; row = WAVE + 1; sa = 0.24;
             }
           }
           if (sg < 0) continue;

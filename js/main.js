@@ -886,6 +886,50 @@ document.addEventListener('DOMContentLoaded', function () {
     setTimeout(function () { f.remove(); }, 6000);
   }
 
+  /* what it says: a greeting, then a good word about Ryan each time it's clicked */
+  var say = document.createElement('div');
+  say.className = 'walk-say';
+  say.setAttribute('role', 'status');
+  document.body.appendChild(say);
+  var GREETING = 'walk with me along this coastline ~';
+  var LINES = [
+    'his gripper folds from 150 mm down to 5 mm. neat, right?',
+    'it picked a peach in an orchard with no damage at all.',
+    'he presented that gripper at KSME 2026 in Jeju.',
+    'there is a Korean patent pending on it, too.',
+    'he served as an Air Force interpreter. diplomats, generals, the lot.',
+    'english, korean, and soon japanese. he speaks robot as well.',
+    'he designed the battery box and PCBs for a Formula Student car.',
+    'no molds, no tooling: he tunes a gripper in CAD and prints it.',
+    'his air force team made the top 13 of the national startup contest.',
+    'next up: the JLPT N3. ganbatte!',
+    'he builds things to see if they work. most of them do.'
+  ];
+  var sayTimer = 0, typeTimer = 0, li = Math.floor(Math.random() * LINES.length), greeted = false;
+  function speak(text) {
+    clearTimeout(sayTimer); clearInterval(typeTimer);
+    var r = bot.getBoundingClientRect();
+    say.style.left = Math.round(r.left) + 'px';
+    say.style.top = Math.round(r.top - 10) + 'px';
+    say.textContent = '';
+    say.classList.add('is-on');
+    var n = 0;
+    typeTimer = setInterval(function () {
+      n++; say.textContent = text.slice(0, n);
+      if (n >= text.length) clearInterval(typeTimer);
+    }, motion ? 28 : 0);
+    sayTimer = setTimeout(function () { say.classList.remove('is-on'); }, 2600 + text.length * 45);
+  }
+  /* the robot sits under the page, so clicks are caught on the document:
+     a click on its spot that isn't on a link, button or card makes it talk */
+  document.addEventListener('click', function (e) {
+    var r = bot.getBoundingClientRect();
+    if (e.clientX < r.left - 6 || e.clientX > r.right + 6 || e.clientY < r.top - 6 || e.clientY > r.bottom + 6) return;
+    if (e.target.closest && e.target.closest('a, button, [role="button"], input, .blur-on-hover, .modal')) return;
+    speak(LINES[li]); li = (li + 1) % LINES.length;
+  });
+  setTimeout(function () { if (!greeted) { greeted = true; speak(GREETING); } }, 1800);
+
   draw(false);
   if (!motion) return;
 
