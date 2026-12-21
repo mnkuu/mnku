@@ -8,13 +8,17 @@
    then  :  and a dot in drafting blue, and vanish. Glyphs are pre-drawn
    into a small sprite atlas, so a frame is a few hundred image copies,
    and the loop sleeps whenever the field is empty.
-   Under the ink runs the sea: water lies in the top right corner and its
-   waves wash toward the bottom left like surf on a beach. Three foam lines
-   rush forward, then slowly draw back, each a beat behind the one before.
-   Foam is drawn in grey  ~  -  over a scatter of dots for the water, and the
-   leading edge carries a few red flecks at its furthest reach. The water
-   draws back from the pointer. The sea draws at most 30 frames a second,
-   and stops while the tab is hidden or a detail sheet is open. */
+   Under the ink runs the sea: an ASCII ocean seen in perspective, filling
+   the lower half of the window from a horizon line down to the viewer.
+   Three swells of different length roll in toward the bottom of the screen;
+   each cell reads the water's height and picks a glyph from a density ramp
+   .  :  -  =  +  *  #  @  (troughs stay blank so text stays readable).
+   Only greys, white and red: the body of the water is four shades of grey,
+   the crests catch white foam (a dark grey on the light theme, where white
+   would vanish), and a few red sparks flicker on the highest crests. Rows
+   fade in from the horizon. The pointer lifts the water under it. The sea
+   draws at most 30 frames a second, and stops while the tab is hidden or a
+   detail sheet is open. Its inks come from the --wave-* tokens. */
 (function () {
   if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
@@ -29,7 +33,6 @@
   /* atlas columns: 0 dot, 1 colon, 2-5 flow  - \ | /  (6 = no direction),
      7-10 warm  + x = *,  11-18 hot scramble */
   var GLYPHS = ['\u00b7', ':', '-', '\\', '|', '/', '+', '+', 'x', '=', '*', '#', '@', '%', '&', '$', '8', '0', '?', '~'];
-  var TILDE = 19;                                  /* the sea's crest glyph */
   var TIERS = 6;                                   /* color steps, drafting blue to signal red */
   var READING = 'p, li';                           /* text blocks get a gentler wake */
 
@@ -42,8 +45,12 @@
   var lastX = null, lastY = null, lastTs = 0, speed = 0;
   var dim = 1, dimTarget = 1;
   var running = false, lastT = 0, needResize = false;
-  var GREY = TIERS, inkLive = false;                                /* atlas row for the sea's grey ink */
-  var seaS = new Float32Array(0), seaP = new Float32Array(0), seaLen = 1, seaT = 0, lastSea = 0, stir = 0, mx = -1e4, my = -1e4;
+  var inkLive = false;
+  /* atlas rows after the ink tiers: four greys (faint to strong), foam, red */
+  var WAVE = TIERS, FOAMROW = TIERS + 4, RED = TIERS + 5;
+  var RAMP = [0, 1, 2, 9, 7, 10, 19];             /* .  :  -  =  +  *  ~  */
+  var seaX = new Float32Array(0), seaD = new Float32Array(0), seaA = new Float32Array(0), seaRow0 = 0;
+  var seaT = 0, lastSea = 0, stir = 0, mx = -1e4, my = -1e4;
 
   function modalOpen() { return document.body.classList.contains('modal-open'); }
 
@@ -66,7 +73,7 @@
     var hot = rgb(token('--field-hot', '#dc143c'));
     strength = parseFloat(token('--field-strength', '1')) || 1;
     atlas.width = GLYPHS.length * S;               /* resizing also resets the context */
-    atlas.height = (TIERS + 1) * S;
+    atlas.height = (TIERS + 6) * S;
     actx.font = '600 ' + (11 * dpr).toFixed(1) + 'px ' + token('--font-label', 'sans-serif');
     actx.textAlign = 'center';
     actx.textBaseline = 'middle';
@@ -77,8 +84,18 @@
         Math.round(cold[2] + (hot[2] - cold[2]) * k) + ')';
       for (var g = 0; g < GLYPHS.length; g++) actx.fillText(GLYPHS[g], g * S + S / 2, t * S + S / 2);
     }
-    actx.fillStyle = token('--ink-soft', '#45607f');
-    for (g = 0; g < GLYPHS.length; g++) actx.fillText(GLYPHS[g], g * S + S / 2, GREY * S + S / 2);
+    /* the sea's inks: greys blended from faint to strong, then foam and red */
+    var lo = rgb(token('--wave-grey-lo', '#a3a3a3')), hi = rgb(token('--wave-grey-hi', '#4a4a4a'));
+    var inks = [];
+    for (t = 0; t < 4; t++) {
+      k = t / 3;
+      inks.push('rgb(' + Math.round(lo[0] + (hi[0] - lo[0]) * k) + ',' + Math.round(lo[1] + (hi[1] - lo[1]) * k) + ',' + Math.round(lo[2] + (hi[2] - lo[2]) * k) + ')');
+    }
+    inks.push(token('--wave-foam', '#262626'), token('--wave-red', '#dc143c'));
+    for (t = 0; t < inks.length; t++) {
+      actx.fillStyle = inks[t];
+      for (g = 0; g < GLYPHS.length; g++) actx.fillText(GLYPHS[g], g * S + S / 2, (WAVE + t) * S + S / 2);
+    }
     atlasReady = true;
   }
 
@@ -109,33 +126,33 @@
   }
 
   /* ---------- the sea ---------- */
-  /* each cell's place on the beach: s runs from the top right corner (open
-     water, 0) to the bottom left (shore, seaLen); p runs along the shore */
+  var HORIZON = 0.5;                               /* the sea starts halfway down the window */
+
+  /* each cell's place on the water: X across, D into the distance (both in
+     the sea's own units, so far rows are squeezed by the perspective), and
+     A how much it fades toward the horizon */
   function measureSea() {
-    var n = cols * rows, dx = -W, dy = H, len = Math.sqrt(dx * dx + dy * dy) || 1;
-    dx /= len; dy /= len; seaLen = len;
-    seaS = new Float32Array(n); seaP = new Float32Array(n);
-    for (var r = 0, i = 0; r < rows; r++) {
-      var y = r * CELL + CELL / 2;
-      for (var c = 0; c < cols; c++, i++) {
-        var x = c * CELL + CELL / 2 - W;
-        seaS[i] = x * dx + y * dy;
-        seaP[i] = -x * dy + y * dx;
+    var n = cols * rows, top = H * HORIZON, span = Math.max(1, H - top);
+    seaX = new Float32Array(n); seaD = new Float32Array(n); seaA = new Float32Array(n);
+    seaRow0 = Math.max(0, Math.floor(top / CELL));
+    for (var r = seaRow0; r < rows; r++) {
+      var z = (r * CELL + CELL / 2 - top) / span;
+      if (z <= 0) continue;
+      var p = 0.1 + 0.9 * Math.min(1, z), fade = Math.min(1, z * 2.5);
+      for (var c = 0, i = r * cols; c < cols; c++, i++) {
+        seaX[i] = (c * CELL + CELL / 2 - W / 2) / p;
+        seaD[i] = 260 / p;
+        seaA[i] = fade * fade;
       }
     }
   }
 
-  /* how far a foam line has run up the beach: a quick rush, then a slow draw-back */
-  function surge(ph) {
-    ph -= Math.floor(ph);
-    if (ph < 0.3) { var a = ph / 0.3; return 1 - (1 - a) * (1 - a); }
-    var b = (ph - 0.3) / 0.7; return 1 - b * b * (3 - 2 * b);
+  /* the water's height at a cell, -1..1: three swells rolling toward the viewer */
+  function swell(X, D, t) {
+    return 0.55 * Math.sin(X * 0.0022 + D * 0.024 + t * 1.1) +
+      0.3 * Math.sin(-X * 0.004 + D * 0.037 + t * 1.6 + 1.3) +
+      0.15 * Math.sin(X * 0.009 + D * 0.055 + t * 2.3 + 4.1);
   }
-
-  /* three foam lines, front to back: where each rests, how far it runs, its lag */
-  var FOAM = [{ at: 0.5, run: 0.2, lag: 0 }, { at: 0.36, run: 0.11, lag: 0.3 }, { at: 0.24, run: 0.08, lag: 0.6 }];
-  var PERIOD = 7.5;                                /* seconds per wave */
-  var edges = [0, 0, 0];
 
   function seaOn() { return !document.hidden && !modalOpen() && cols > 0; }
 
@@ -252,43 +269,37 @@
       if (rad >= q.max) ripples.splice(k, 1);
     }
 
-    /* 3. move the sea: where each foam line has run to this frame */
-    var sea = seaOn() && seaS.length === cols * rows;
+    /* 3. move the sea on */
+    var sea = seaOn() && seaA.length === cols * rows;
     if (sea) {
       seaT += dt;
       stir *= Math.pow(0.4, dt);
-      for (k = 0; k < FOAM.length; k++) edges[k] = seaLen * (FOAM[k].at + FOAM[k].run * surge(seaT / PERIOD - FOAM[k].lag));
     }
 
     /* 4. cool every cell (dh/dt = -(0.3 + 1.05h), a little over a second
           from hot to gone) and draw the ones still warm */
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     var live = false, alpha = -1, k1 = dt * 0.3, k2 = dt * 1.05, clock = now / 75;
-    var sig = 2 * 120 * 120, tick4 = (seaT * 3) | 0, reach = surge(seaT / PERIOD);
+    var sig = 2 * 120 * 120, tick4 = (seaT * 4) | 0;
     for (var r = 0; r < rows; r++) {
       var py = Math.round(r * CELL * dpr);
       for (var c = 0, i = r * cols; c < cols; c++, i++) {
         var h = heat[i];
         if (h === 0) {
           if (!sea) continue;
-          var ps = seaP[i], ss = seaS[i];
-          if (stir > 0.05) {                           /* the water draws back from the pointer */
+          if (r < seaRow0 || seaA[i] === 0) continue;
+          var v = (swell(seaX[i], seaD[i], seaT) + 1) / 2;
+          if (stir > 0.05) {                           /* the pointer lifts the water under it */
             var ddx = c * CELL + CELL / 2 - mx, ddy = r * CELL + CELL / 2 - my, dd = ddx * ddx + ddy * ddy;
-            if (dd < 4 * sig) ss += stir * 70 * Math.exp(-dd / sig);
+            if (dd < 4 * sig) v += stir * 0.35 * Math.exp(-dd / sig);
           }
-          var sg = -1, sa = 0, row = GREY;
-          for (var q = 0; q < 3; q++) {
-            /* a ragged edge that wanders along the shore */
-            var d = edges[q] + 26 * Math.sin(ps * 0.011 + seaT * 0.35 + q * 2.1) + 11 * Math.sin(ps * 0.029 - seaT * 0.6 + q) - ss;
-            if (d < 0) continue;
-            if (d < 24) { sg = TILDE; sa = 0.72 - q * 0.12; if (!q && reach > 0.9 && (seed[i] & 7) === 0) row = TIERS - 1; break; }
-            if (d < 52) { sg = 2; sa = 0.48 - q * 0.08; break; }
-          }
-          if (sg < 0) {
-            /* open water behind the front line: a sparse shimmer of dots */
-            if (edges[0] - ss < 0 || ((seed[i] + tick4 * 37) & 7) !== 0) continue;
-            sg = 0; sa = 0.34;
-          }
+          v = v > 1 ? 1 : v;
+          if (v < 0.38) continue;                      /* troughs stay blank */
+          var lv = v > 0.86 ? 1 : (v - 0.38) / 0.48;
+          var sg = RAMP[Math.min(RAMP.length - 1, (lv * RAMP.length) | 0)];
+          var row = WAVE + Math.min(3, (lv * 4) | 0);
+          if (v > 0.82) row = ((seed[i] + tick4 * 37) & 15) === 0 ? RED : FOAMROW;
+          var sa = seaA[i] * (0.14 + 0.38 * lv);
           sa = Math.round(sa * strength * 32) / 32;
           if (sa !== alpha) { ctx.globalAlpha = sa; alpha = sa; }
           ctx.drawImage(atlas, sg * S, row * S, S, S, Math.round(c * CELL * dpr), py, S, S);

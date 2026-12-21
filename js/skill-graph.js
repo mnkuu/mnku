@@ -157,6 +157,7 @@
       { name: 'Languages', kids: [
         { name: 'English', r: 5, d: 'Born and raised in Maryland. IELTS 8.5, TOEIC 990.', u: ['mlo'] },
         { name: 'Korean', r: 5, d: 'Secondary and post-secondary education in Seoul.' },
+        { name: 'Japanese', r: 2, d: 'Preparing for the JLPT N3, expected July 2027.' },
         { name: 'Interpretation', r: 4.5, d: 'Korean-English military interpreter for the ROK Air Force.', u: ['mlo'] },
         { name: 'Military protocol', r: 4, d: 'Protocol for visiting foreign officers and Korean officials at Incheon Airport.', u: ['mlo'] }
       ] },

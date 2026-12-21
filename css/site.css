@@ -72,6 +72,10 @@
   --field-cold: #1e4a8a;          /* ink field: cooled glyphs, drafting blue */
   --field-hot: var(--accent-3);   /* ink field: hot glyphs match the cursor dot */
   --field-strength: 1;            /* ink field: opacity multiplier */
+  --wave-grey-lo: #a6a6a6;        /* ASCII sea: faintest water */
+  --wave-grey-hi: #4d4d4d;        /* ASCII sea: strongest water */
+  --wave-foam: #262626;           /* ASCII sea: crests (white would vanish on light paper) */
+  --wave-red: var(--accent-3);    /* ASCII sea: sparks on the highest crests */
   --tick: rgba(11, 29, 48, 0.55);
   --tick-faint: rgba(11, 29, 48, 0.2);
   --glass: rgba(255, 255, 255, 0.58);
@@ -106,6 +110,9 @@
   --accent-3: #ff4d6d;
   --field-cold: #7aacff;
   --field-strength: 1.45;         /* light-on-dark glyphs need more opacity to read the same */
+  --wave-grey-lo: #4a4a4a;
+  --wave-grey-hi: #b3b3b3;
+  --wave-foam: #ffffff;
   --tick: rgba(191, 223, 255, 0.6);
   --tick-faint: rgba(191, 223, 255, 0.22);
   --glass: rgba(13, 27, 46, 0.62);
@@ -2174,8 +2181,9 @@ hr.title-spacer.rule-wait.is-in { transform: none; }
    content, divided into 14px cells. The red dot heats the cells it passes;
    they cool from scrambled glyphs in signal red, through flow strokes
    pointing along the motion, to specks in drafting blue. Presses send a
-   ripple, and the paper pings softly on its own. Colors come from
-   --field-hot and --field-cold.
+   ripple. Colors come from --field-hot and --field-cold. Under the ink an
+   ASCII sea rolls across the lower half of the window, in greys with white
+   (dark theme) or dark grey (light theme) crests and red sparks: --wave-*.
    -------------------------------------------------------------------------- */
 .ink-field {
   position: fixed;
