@@ -835,3 +835,12 @@ document.addEventListener('DOMContentLoaded', function () {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
   remeasure();
 })();
+
+/* ---------- No copying ----------
+   Text can't be selected (user-select in the stylesheet), and copying,
+   cutting, dragging and the right-click menu are blocked. */
+(function () {
+  ['copy', 'cut', 'dragstart', 'contextmenu', 'selectstart'].forEach(function (type) {
+    document.addEventListener(type, function (e) { e.preventDefault(); });
+  });
+})();

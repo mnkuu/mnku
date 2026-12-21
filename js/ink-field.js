@@ -39,7 +39,7 @@
 
   var atlas = document.createElement('canvas');
   var actx = atlas.getContext('2d');
-  var atlasReady = false, strength = 1;
+  var atlasReady = false, strength = 1, waveStrength = 1;
   var dpr = 1, S = CELL, W = 0, H = 0, cols = 0, rows = 0;
   var heat = new Float32Array(0), warm = new Float32Array(0), dir = new Uint8Array(0), seed = new Uint8Array(0);
   var ripples = [], path = [];                     /* path: x, y, time triples */
@@ -73,6 +73,7 @@
     var cold = rgb(token('--field-cold', '#1e4a8a'));
     var hot = rgb(token('--field-hot', '#dc143c'));
     strength = parseFloat(token('--field-strength', '1')) || 1;
+    waveStrength = parseFloat(token('--wave-strength', '1')) || 1;
     atlas.width = GLYPHS.length * S;               /* resizing also resets the context */
     atlas.height = (TIERS + 6) * S;
     actx.font = '600 ' + (11 * dpr).toFixed(1) + 'px ' + token('--font-label', 'sans-serif');
@@ -130,7 +131,7 @@
   /* the swells travel along TRAVEL (screen y points down): leftward, a little upward */
   var TX = -0.97, TY = -0.24;
   var PERIOD = 9;                                  /* seconds per swell: one rush up the sand, one slow draw-back */
-  var SHORE = 0.4, REACH = 0.2;                    /* the water's lowest point and how far each rush runs, as shares of the window */
+  var SHORE = 0.6, REACH = 0.15;                    /* the water's lowest point and how far each rush runs, as shares of the window */
   var WAVELEN = 230;                               /* px between swells out at sea */
   var seaSpan = 1, wMin = 0, wRun = 0;
 
@@ -357,7 +358,7 @@
             }
           }
           if (sg < 0) continue;
-          sa = Math.round(sa * strength * 32) / 32;
+          sa = Math.round(Math.min(0.95, sa * waveStrength) * 32) / 32;
           if (sa !== alpha) { ctx.globalAlpha = sa; alpha = sa; }
           ctx.drawImage(atlas, sg * S, row * S, S, S, Math.round(c * CELL * dpr), py, S, S);
           continue;

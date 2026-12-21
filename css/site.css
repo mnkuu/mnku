@@ -72,9 +72,10 @@
   --field-cold: #1e4a8a;          /* ink field: cooled glyphs, drafting blue */
   --field-hot: var(--accent-3);   /* ink field: hot glyphs match the cursor dot */
   --field-strength: 1;            /* ink field: opacity multiplier */
-  --wave-grey-lo: #a6a6a6;        /* ASCII sea: faintest water */
-  --wave-grey-hi: #4d4d4d;        /* ASCII sea: strongest water */
-  --wave-foam: #262626;           /* ASCII sea: crests (white would vanish on light paper) */
+  --wave-grey-lo: #7d7d7d;        /* ASCII sea: faintest water (charcoal on the light paper) */
+  --wave-grey-hi: #262626;        /* ASCII sea: strongest water */
+  --wave-foam: #0d0d0d;           /* ASCII sea: foam (white would vanish on light paper) */
+  --wave-strength: 1.75;          /* ASCII sea: opacity multiplier, higher on light paper */
   --wave-red: var(--accent-3);    /* ASCII sea: sparks on the highest crests */
   --tick: rgba(11, 29, 48, 0.55);
   --tick-faint: rgba(11, 29, 48, 0.2);
@@ -113,6 +114,7 @@
   --wave-grey-lo: #4a4a4a;
   --wave-grey-hi: #b3b3b3;
   --wave-foam: #ffffff;
+  --wave-strength: 1.45;
   --tick: rgba(191, 223, 255, 0.6);
   --tick-faint: rgba(191, 223, 255, 0.22);
   --glass: rgba(13, 27, 46, 0.62);
@@ -124,6 +126,15 @@
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+
+/* text can't be selected or dragged out of the page (see "No copying" in main.js) */
+html {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+img, video { -webkit-user-drag: none; }
 
 body {
   font-family: var(--font-sans);
@@ -294,7 +305,7 @@ button:focus-visible,
   gap: 0.9rem;
   margin-bottom: 1.1rem;
   font-family: var(--font-label);
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   font-weight: 500;
   letter-spacing: 0;
   text-transform: lowercase;
@@ -912,7 +923,7 @@ hr.title-spacer::after  { right: 0; }
 
 .hero-interests {
   font-family: var(--font-label);
-  font-size: 1rem;
+  font-size: 1.15rem;
   color: var(--ink-soft);
   margin: 1rem 0 0.3rem;
 }
