@@ -127,7 +127,7 @@
   --card-shadow-hover: 0 22px 40px rgba(0, 0, 0, 0.55);
 }
 
-html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+html { scroll-behavior: smooth; scroll-padding-top: 5.75rem; }
 
 /* text can't be selected or dragged out of the page (see "No copying" in main.js) */
 html {
@@ -316,7 +316,7 @@ button:focus-visible,
 .site-nav {
   --bs-navbar-nav-link-padding-x: 0.85rem;   /* expanded menu */
   position: sticky;
-  top: 0;
+  top: 1rem;                       /* floats a little below the top edge while pinned, the same gap as at rest */
   z-index: 1030;
   margin: 1rem auto 0;
   width: min(1100px, calc(100% - 2rem));
@@ -2510,7 +2510,7 @@ html,
    22. Small screens and reduced motion
    -------------------------------------------------------------------------- */
 @media (max-width: 576px) {
-  .site-nav { width: calc(100% - 1rem); margin-top: 0.5rem; border-radius: 16px; }
+  .site-nav { width: calc(100% - 1rem); margin-top: 0.5rem; top: 0.5rem; border-radius: 16px; }
   .site-nav .navbar-brand { font-size: 0.9rem; }
   .site-nav .navbar-collapse { padding: 0.5rem 0.35rem; }
 
