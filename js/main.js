@@ -848,12 +848,14 @@ document.addEventListener('DOMContentLoaded', function () {
 /* ---------- Walking robot ----------
    A small ASCII robot walks the dry sand on the left as the page scrolls:
    scrolling down it walks toward you (face showing), scrolling up it walks
-   away (its back showing). Every step leaves a footprint in the sand that
-   scrolls away with the page and fades, so it reads as a walk along the
-   coastline. Standing still, it blinks. Hidden on phones.
+   away (its back showing), its antenna swaying with each step. Every step
+   leaves a footprint that scrolls away with the page and fades. At the very
+   bottom it finds a treasure chest half buried in the sand.
+   On wider screens it also talks, in a bubble: a greeting, a line about Ryan
+   when clicked, an ice-breaker when left alone, a word when the page is
+   flung past too fast, and a note at the end. On phones it walks in silence.
    (styles: "Walking robot") */
 (function () {
-  if (window.matchMedia && window.matchMedia('(max-width: 767.98px)').matches) return;
   var bot = document.createElement('pre');
   bot.className = 'walk-bot';
   bot.setAttribute('aria-hidden', 'true');
@@ -863,15 +865,44 @@ document.addEventListener('DOMContentLoaded', function () {
   prints.setAttribute('aria-hidden', 'true');
   document.body.appendChild(prints);
 
+  /* the treasure, half buried in a strip of open beach below the footer;
+     at the end of the page the robot walks down to the bottom edge to meet it */
+  var beach = document.createElement('div');
+  beach.className = 'walk-end';
+  beach.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(beach);
+  var chest = document.createElement('pre');
+  chest.className = 'walk-chest';
+  chest.setAttribute('aria-hidden', 'true');
+  chest.innerHTML = [
+    "   <b>*</b>   .   <b>*</b>",
+    "  .-=======-.",
+    " /___________\\",
+    " |    [<b>o</b>]    |",
+    " |___________|",
+    ".:'.:.'.:'.:.'.:"
+  ].join('\n');
+  beach.appendChild(chest);
+
   var HEAD = { down: ' [o_o] ', up: ' [___] ', blink: ' [-_-] ' };
   var BODY = { down: ' /|=|\\ ', up: ' /|  |\\' };
   var LEGS = ['  / \\  ', '  | \\  ', '  / \\  ', '  / |  '];
+  /* the antenna: tip and stem, leaning left, upright or right */
+  var ANT = {
+    '-1': ['  o    ', '   \\   '],
+    '0':  ['   o   ', '   |   '],
+    '1':  ['    o  ', '   /   ']
+  };
+  var SWAY = [0, 1, 0, -1];
   var motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
-  var dir = 'down', step = 0, walked = 0, lastY = window.scrollY, idle = 0, side = 0;
+  var small = window.matchMedia && window.matchMedia('(max-width: 767.98px)');
+  var dir = 'down', step = 0, walked = 0, lastY = window.scrollY, idle = 0, side = 0, lean = 0;
 
   function draw(blink) {
+    var a = ANT[String(lean)];
     var body = BODY[dir].replace('=', '<span class="bot-red">=</span>');
-    bot.innerHTML = (blink ? HEAD.blink : HEAD[dir]) + '\n' + body + '\n' + LEGS[step % 4];
+    bot.innerHTML = a[0].replace('o', '<span class="bot-red">o</span>') + '\n' + a[1] + '\n' +
+      (blink ? HEAD.blink : HEAD[dir]) + '\n' + body + '\n' + LEGS[step % 4];
     bot.classList.toggle('is-step', step % 2 === 1);
   }
 
@@ -886,73 +917,134 @@ document.addEventListener('DOMContentLoaded', function () {
     setTimeout(function () { f.remove(); }, 6000);
   }
 
-  /* what it says: a greeting, then a good word about Ryan each time it's clicked */
+  function placeChest() {
+    var r = bot.getBoundingClientRect();
+    chest.style.left = Math.round(r.right + 4) + 'px';
+  }
+  /* down to the bottom edge, beside the chest, and back */
+  function toEnd(on) {
+    bot.classList.toggle('at-end', on);
+    if (!on) { bot.style.setProperty('--end-dy', '0px'); return; }
+    bot.style.setProperty('--end-dy', '0px');
+    var r = bot.getBoundingClientRect();
+    var c = chest.getBoundingClientRect();
+    bot.style.setProperty('--end-dy', Math.round(c.bottom - r.bottom) + 'px');
+  }
+
+  /* ---- what it says ---- */
   var say = document.createElement('div');
   say.className = 'walk-say';
-  say.setAttribute('role', 'status');
+  say.setAttribute('aria-hidden', 'true');
   document.body.appendChild(say);
   var GREETING = 'walk with me along this coastline ~';
-  var LINES = [
-    'his gripper folds from 150 mm down to 5 mm. neat, right?',
-    'it picked a peach in an orchard with no damage at all.',
-    'he presented that gripper at KSME 2026 in Jeju.',
-    'there is a Korean patent pending on it, too.',
-    'he served as an Air Force interpreter. diplomats, generals, the lot.',
-    'english, korean, and soon japanese. he speaks robot as well.',
-    'he designed the battery box and PCBs for a Formula Student car.',
-    'no molds, no tooling: he tunes a gripper in CAD and prints it.',
-    'his air force team made the top 13 of the national startup contest.',
-    'next up: the JLPT N3. ganbatte!',
-    'he builds things to see if they work. most of them do.'
+  var ABOUT = [
+    'he likes machines that bend instead of break.',
+    'he builds grippers gentle enough to hold fruit. i asked for a hug. still waiting.',
+    'his designs fold up small. unlike my laundry.',
+    'he has talked with generals and with robots. i am the better listener.',
+    'english, korean, a little japanese. i only speak binary, but fluently.',
+    'he once wired up a race car. now it has feelings.',
+    'if it can be 3D printed, he has probably printed it twice.',
+    'curious, careful, a little stubborn. the good kind.',
+    'he asks why it works even after it works. rare trait.',
+    'he prototypes fast and fails politely.',
+    'he has a patent pending. i have an update pending.',
+    'he could build a better robot than me. please don\'t tell him.'
   ];
-  var sayTimer = 0, typeTimer = 0, li = Math.floor(Math.random() * LINES.length), greeted = false;
-  function speak(text) {
+  var ICE = [
+    'nice weather for scrolling, huh?',
+    'do you come here often?',
+    'psst. you can click me.',
+    'why did the robot go to the beach? to recharge.',
+    'what\'s a robot\'s favourite snack? micro-chips.',
+    'i was counting waves. lost count. again.',
+    'the sea keeps coming back. so should you.',
+    'still there? i\'ll just stand here, looking busy.',
+    'i tried surfing once. rusted.'
+  ];
+  var FAST = 'hey, slow down! are you gonna skip all this content?';
+  var END = 'we\'ve reached the end. look, treasure!';
+  var sayTimer = 0, typeTimer = 0, quietUntil = 0;
+  var ai = Math.floor(Math.random() * ABOUT.length), ii = Math.floor(Math.random() * ICE.length);
+
+  function speak(text, hold) {
+    if (small && small.matches) return;               /* walks in silence on phones */
     clearTimeout(sayTimer); clearInterval(typeTimer);
     var r = bot.getBoundingClientRect();
     say.style.left = Math.round(r.left) + 'px';
     say.style.top = Math.round(r.top - 10) + 'px';
     say.textContent = '';
     say.classList.add('is-on');
-    var n = 0;
-    typeTimer = setInterval(function () {
+    var n = motion ? 0 : text.length;
+    say.textContent = text.slice(0, n);
+    if (n < text.length) typeTimer = setInterval(function () {
       n++; say.textContent = text.slice(0, n);
       if (n >= text.length) clearInterval(typeTimer);
-    }, motion ? 28 : 0);
-    sayTimer = setTimeout(function () { say.classList.remove('is-on'); }, 2600 + text.length * 45);
+    }, 28);
+    var ms = hold || 2600 + text.length * 45;
+    quietUntil = Date.now() + ms;
+    sayTimer = setTimeout(function () { say.classList.remove('is-on'); }, ms);
   }
+  function busy() { return Date.now() < quietUntil; }
+
   /* the robot sits under the page, so clicks are caught on the document:
      a click on its spot that isn't on a link, button or card makes it talk */
   document.addEventListener('click', function (e) {
     var r = bot.getBoundingClientRect();
-    if (e.clientX < r.left - 6 || e.clientX > r.right + 6 || e.clientY < r.top - 6 || e.clientY > r.bottom + 6) return;
+    if (e.clientX < r.left - 8 || e.clientX > r.right + 8 || e.clientY < r.top - 8 || e.clientY > r.bottom + 8) return;
     if (e.target.closest && e.target.closest('a, button, [role="button"], input, .blur-on-hover, .modal')) return;
-    speak(LINES[li]); li = (li + 1) % LINES.length;
+    idle = 0;
+    speak(ABOUT[ai]); ai = (ai + 1) % ABOUT.length;
   });
-  setTimeout(function () { if (!greeted) { greeted = true; speak(GREETING); } }, 1800);
+  setTimeout(function () { if (!busy()) speak(GREETING); }, 1800);
 
   draw(false);
-  if (!motion) return;
+  placeChest();
+  window.addEventListener('resize', function () { placeChest(); if (atEnd) toEnd(true); });
+
+  /* scroll speed, smoothed: px per second */
+  var speed = 0, lastT = performance.now(), fastWarned = 0;
+  var atEnd = false;
 
   window.addEventListener('scroll', function () {
-    var y = window.scrollY, dy = y - lastY;
+    var y = window.scrollY, dy = y - lastY, t = performance.now();
     lastY = y;
     if (!dy) return;
+    var dt = Math.max(8, t - lastT); lastT = t;
+    speed = speed * 0.7 + 0.3 * Math.abs(dy) / dt * 1000;
+    idle = 0;
+
+    var end = document.documentElement.scrollHeight - window.innerHeight;
+    if (y >= end - 4) {
+      if (!atEnd) { atEnd = true; toEnd(true); setTimeout(function () { if (atEnd) speak(END, 4200); }, 900); }
+    } else if (y < end - 160 && atEnd) { atEnd = false; toEnd(false); }
+
+    if (speed > 5000 && Date.now() - fastWarned > 20000 && !atEnd) {
+      fastWarned = Date.now();
+      speak(FAST, 3200);
+    }
+
+    if (!motion) return;
     var d = dy > 0 ? 'down' : 'up';
     if (d !== dir) { dir = d; walked = 0; }
     walked += Math.abs(dy);
-    idle = 0;
     while (walked > 34) {                     /* one step per 34px of scrolling */
       walked -= 34;
       step++;
       footprint();
     }
+    lean = SWAY[step % 4];
     draw(false);
   }, { passive: true });
 
-  /* standing still: a blink now and then */
+  /* standing still: the antenna settles, a blink now and then, and after a
+     while an ice-breaker */
   setInterval(function () {
     if (document.hidden) return;
     idle++;
-    if (idle > 3 && idle % 6 === 0) { draw(true); setTimeout(function () { draw(false); }, 180); }
+    speed *= 0.5;
+    if (idle === 2 && lean !== 0) { lean = 0; draw(false); }
+    if (motion && idle > 3 && idle % 6 === 0) { draw(true); setTimeout(function () { draw(false); }, 180); }
+    if (idle > 0 && idle % 30 === 0 && !busy()) { speak(ICE[ii]); ii = (ii + 1) % ICE.length; }   /* every 15 s left alone */
   }, 500);
 })();

@@ -131,8 +131,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 
 /* text can't be selected or dragged out of the page (see "No copying" in main.js) */
 html {
-  overflow-x: hidden;            /* fallback for browsers without clip */
-  overflow-x: clip;              /* decorative layers poke past the right edge: never let the page slide sideways */
+  overflow-x: hidden;            /* goes to the window: decorative layers poke past the right edge, never let the page slide sideways */
+  overflow-y: scroll;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -146,8 +146,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   color: var(--ink);
-  overflow-x: hidden;
-  overflow-y: scroll;
+  overflow-x: clip;              /* clip, not hidden: body must not become its own scroll box, or the sticky nav scrolls away */
   background: linear-gradient(135deg, var(--paper-a), var(--paper-b), var(--paper-c));
   transition: color 500ms ease-in-out;
 }
@@ -213,6 +212,7 @@ button:focus-visible,
    under the page content, just above the sea. Footprints are placed in page
    coordinates, so they scroll away behind it, and fade. */
 .walk-bot,
+.walk-chest,
 .walk-prints span {
   font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
   color: var(--ink);
@@ -228,12 +228,32 @@ button:focus-visible,
   font-size: 20px;
   line-height: 1.12;
   opacity: 0.85;
+  transform: translateY(var(--end-dy, 0px));
   transition: transform 120ms ease;
 }
 
-
-.walk-bot.is-step { transform: translateY(-1px); }
+.walk-bot.is-step { transform: translateY(calc(var(--end-dy, 0px) - 1px)); }
+.walk-bot.at-end { transition: transform 900ms cubic-bezier(0.4, 0, 0.2, 1); }
 .walk-bot .bot-red { color: var(--accent); }
+
+/* the strip of open beach below the footer, and the treasure in it */
+.walk-end {
+  position: relative;
+  height: 9rem;
+  pointer-events: none;
+}
+
+.walk-chest {
+  position: absolute;
+  bottom: 14px;
+  z-index: -1;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.12;
+  opacity: 0.8;
+}
+
+.walk-chest b { font-weight: 400; color: var(--accent); }
 
 .walk-prints {
   position: absolute;
@@ -278,11 +298,15 @@ button:focus-visible,
 
 .walk-say.is-on { opacity: 1; transform: translateY(-100%); }
 
+/* phones: smaller, and silent */
 @media (max-width: 767.98px) {
-  .walk-bot, .walk-prints, .walk-say { display: none; }
+  .walk-bot { font-size: 12px; left: 4px; opacity: 0.6; }
+  .walk-chest { font-size: 10px; }
+  .walk-end { height: 6rem; }
+  .walk-say { display: none; }
 }
 
-@media print { .walk-bot, .walk-prints { display: none; } }
+@media print { .walk-bot, .walk-prints, .walk-end, .walk-say { display: none; } }
 
 /* --------------------------------------------------------------------------
    2. Nav, hero, section structure
