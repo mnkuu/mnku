@@ -131,6 +131,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 
 /* text can't be selected or dragged out of the page (see "No copying" in main.js) */
 html {
+  overflow-x: hidden;            /* fallback for browsers without clip */
+  overflow-x: clip;              /* decorative layers poke past the right edge: never let the page slide sideways */
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -1915,13 +1917,20 @@ hr.title-spacer::after  { right: 0; }
 }
 
 .modal-title {
+  flex: 1 1 auto;
+  min-width: 0;                   /* a long title wraps instead of running under the close button */
+  margin-right: 0.75rem;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.35rem;
+  line-height: 1.25;
   letter-spacing: var(--track-title);
   display: flex;
   align-items: center;
+  overflow-wrap: anywhere;
 }
+
+.modal .btn-close { flex: 0 0 auto; }
 
 /* red index diamond before every modal title, echoing the timeline nodes */
 .modal-title::before {
@@ -2452,7 +2461,13 @@ html,
       0 0 0 5px var(--rule),
       0 18px 40px rgba(10, 20, 40, 0.4);
   }
-  .modal-body { font-size: 1rem; }
+  .modal-body { font-size: 1rem; padding: 1rem 1.1rem 1.25rem; }
+  .modal-header { padding: 0.85rem 1rem 0.85rem 1.1rem; }
+  .modal-title { font-size: 1.15rem; }
+
+  /* phones have no scrollbar to make room for: drop Bootstrap's 20px pad, and center the sheet */
+  .modal { padding-right: 0 !important; }
+  .modal-dialog { margin-inline: auto; width: calc(100% - 1.5rem); }
 
   #updatesModal .timeline-item { padding-left: 36px; }
   #updatesModal .timeline::before { left: 10px; }
