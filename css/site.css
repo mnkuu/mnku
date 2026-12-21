@@ -216,7 +216,7 @@ button:focus-visible,
 .site-nav .navbar-brand {
   font-family: "Host Grotesk", "Hahmlet Name", sans-serif;   /* Hahmlet only draws the Korean name */
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 1.1rem;
   letter-spacing: var(--track-caps);
   color: var(--ink);
 }
@@ -228,7 +228,7 @@ button:focus-visible,
   color: var(--ink);
   font-family: var(--font-label);
   font-weight: 500;
-  font-size: 0.84rem;
+  font-size: 0.98rem;
   letter-spacing: 0;
   text-transform: lowercase;
   transition: background 220ms ease, color 220ms ease, transform 220ms ease;
@@ -294,7 +294,7 @@ button:focus-visible,
   gap: 0.9rem;
   margin-bottom: 1.1rem;
   font-family: var(--font-label);
-  font-size: 0.82rem;
+  font-size: 0.95rem;
   font-weight: 500;
   letter-spacing: 0;
   text-transform: lowercase;
@@ -649,20 +649,20 @@ hr.title-spacer::after  { right: 0; }
   overflow: hidden;
   white-space: pre;
   text-overflow: ellipsis;
-  color: rgba(255, 255, 255, 0.92);
+  color: #fff;
   font-family: var(--font-label);
-  font-size: 0.8rem;
-  font-weight: 500;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7), 0 0 12px rgba(0, 0, 0, 0.35);
 }
 
 .blur-on-hover::after {
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 5rem;
+  height: 6rem;
   z-index: 1;
-  background: linear-gradient(rgba(5, 11, 17, 0.55), transparent);
+  background: linear-gradient(rgba(5, 11, 17, 0.72), transparent);
   pointer-events: none;
 }
 
@@ -688,11 +688,12 @@ hr.title-spacer::after  { right: 0; }
 
 .overlay-text .tag {
   font-family: var(--font-label);
-  font-size: 0.84rem;
+  font-size: 0.98rem;
   line-height: 1;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.78);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
   letter-spacing: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 /* tags read as one line of text, split by middle dots */
@@ -814,10 +815,10 @@ hr.title-spacer::after  { right: 0; }
   height: 1.75rem;
   margin: -0.3rem 0 -0.3rem 0.5rem;
   padding: 0;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--accent);
   border-radius: 50%;
   background: transparent;
-  color: var(--ink);
+  color: var(--accent);
   font-size: 0.85rem;
   line-height: 1;
   vertical-align: middle;
@@ -833,9 +834,8 @@ hr.title-spacer::after  { right: 0; }
 
 .pub-photo:hover,
 .pub-photo:focus-visible {
-  background: var(--panel);
-  border-color: var(--ink);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--accent-contrast);
   transform: translateY(-1px);
 }
 
@@ -890,9 +890,9 @@ hr.title-spacer::after  { right: 0; }
   align-items: center;
   gap: 0.35rem;
   padding: 0.28rem 0.7rem;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--accent);
   border-radius: 8px;
-  color: var(--ink);
+  color: var(--accent);
   font-family: var(--font-label);
   font-size: 0.8rem;
   font-weight: 600;
@@ -912,7 +912,7 @@ hr.title-spacer::after  { right: 0; }
 
 .hero-interests {
   font-family: var(--font-label);
-  font-size: 0.86rem;
+  font-size: 1rem;
   color: var(--ink-soft);
   margin: 1rem 0 0.3rem;
 }

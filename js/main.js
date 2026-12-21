@@ -747,20 +747,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
 /* ---------- Hero absorbed into the nav ----------
    As the page scrolls, the big name and the hero's two buttons shrink and
-   fade as they slide under the nav. Once the name is gone, the nav brand
-   scrambles from "RMC" into the full name (hovering it shows the Korean
-   name), and once the buttons are gone, their shortcuts (.nav-action)
+   fade as they slide under the nav. The nav brand stays empty until the
+   name is gone; then the name scrambles into the nav and keeps trading
+   places with the Korean name every few seconds. Once the buttons are gone, their shortcuts (.nav-action)
    slide into the nav. Scrolling back up undoes all of it.
    To change the names, edit NAMES. */
 (function () {
   var nav = document.querySelector('.site-nav');
   var frame = document.querySelector('.name-frame');
   var actions = document.querySelector('.hero-actions');
-  var brandLink = nav && nav.querySelector('.navbar-brand');
   var brand = nav && nav.querySelector('.brand-text');
   if (!nav || !frame || !actions || !brand) return;
 
-  var NAMES = { rest: 'RMC', full: 'Ryan Minkyu Chung', short: 'Ryan Chung', hover: '\uC815\uBBFC\uADDC' };   /* hover: 정민규 */
+  var NAMES = { rest: '', full: 'Ryan Minkyu Chung', short: 'Ryan Chung', korean: '\uC815\uBBFC\uADDC' };   /* korean: 정민규 */
+  var SWAP_MS = 3500;                      /* how long each name stays before the other takes its place */
   var motionOK = window.matchMedia('(prefers-reduced-motion: no-preference)');
   var narrow = window.matchMedia('(max-width: 575.98px)');
 
@@ -770,7 +770,7 @@ document.addEventListener('DOMContentLoaded', function () {
     { el: frame, range: 240, lead: 0.6, shrink: 0.3, s0: 0, s1: 1, p: -1 },
     { el: actions, range: 200, lead: 0.5, shrink: 0.2, s0: 0, s1: 1, p: -1 }
   ];
-  var named = false, hovering = false, want = NAMES.rest, ticking = false;
+  var named = false, korean = false, swapTimer = 0, want = NAMES.rest, ticking = false;
 
   function measure() {
     var navH = nav.offsetHeight;
@@ -782,7 +782,18 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  function nameFor() { return hovering ? NAMES.hover : narrow.matches ? NAMES.short : NAMES.full; }
+  function nameFor() { return korean ? NAMES.korean : narrow.matches ? NAMES.short : NAMES.full; }
+
+  /* the English and Korean names take turns while the brand is showing */
+  function startSwap() {
+    if (swapTimer) return;
+    swapTimer = setInterval(function () {
+      if (document.hidden) return;
+      korean = !korean;
+      setBrand(nameFor());
+    }, SWAP_MS);
+  }
+  function stopSwap() { clearInterval(swapTimer); swapTimer = 0; korean = false; }
 
   /* swap the brand's words, waiting for a scramble in progress to finish first */
   function setBrand(text) {
@@ -791,7 +802,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (brand._decoding) { setTimeout(apply, 60); return; }
       if (brand.textContent === want) return;
       brand.textContent = want;
-      if (window.siteDecode) window.siteDecode(brand);
+      if (want && window.siteDecode) window.siteDecode(brand);
     })();
   }
 
@@ -807,8 +818,8 @@ document.addEventListener('DOMContentLoaded', function () {
       o.el.style.pointerEvents = p > 0.85 ? 'none' : '';
     });
     var t = parts[0].p, a = parts[1].p;
-    if (!named && t >= 0.95) { named = true; nav.classList.add('is-named'); setBrand(nameFor()); }
-    else if (named && t < 0.7) { named = false; nav.classList.remove('is-named'); setBrand(NAMES.rest); }
+    if (!named && t >= 0.95) { named = true; nav.classList.add('is-named'); setBrand(nameFor()); startSwap(); }
+    else if (named && t < 0.7) { named = false; nav.classList.remove('is-named'); stopSwap(); setBrand(NAMES.rest); }
     if (a >= 0.9) nav.classList.add('has-actions');
     else if (a < 0.6) nav.classList.remove('has-actions');
   }
@@ -816,30 +827,11 @@ document.addEventListener('DOMContentLoaded', function () {
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
   function remeasure() { measure(); update(); }
 
-  /* The Korean name is narrower than the English one, so swapping it in would
-     shrink the link out from under the pointer, fire pointerleave, swap back
-     and loop. Hold the link at its width while hovered so its hitbox never moves. */
-  brandLink.addEventListener('pointerenter', function (e) {
-    if (e.pointerType === 'touch') return;
-    brandLink.style.minWidth = brandLink.getBoundingClientRect().width + 'px';
-    hovering = true;
-    if (named) setBrand(nameFor());
-    else if (window.siteDecode && !brand._decoding) window.siteDecode(brand);
-  });
-  brandLink.addEventListener('pointerleave', function (e) {
-    if (e.pointerType === 'touch') return;
-    brandLink.style.minWidth = '';
-    hovering = false;
-    if (named) setBrand(nameFor());
-  });
   if (narrow.addEventListener) narrow.addEventListener('change', function () { if (named) setBrand(nameFor()); });
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', remeasure);
   window.addEventListener('load', remeasure);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
-    remeasure();
-    if (!named && window.siteDecode) window.siteDecode(brand);   /* the brand's opening scramble, as the other nav labels get */
-  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
   remeasure();
 })();
