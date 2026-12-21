@@ -844,3 +844,53 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener(type, function (e) { e.preventDefault(); });
   });
 })();
+
+/* ---------- Beach robot ----------
+   A robot dozing under an umbrella with a drink, on the dry sand in the
+   hero's top left corner (styles: "Beach robot"). Its z's float up one by
+   one, its chest light glows red, and now and then it opens its eyes. */
+(function () {
+  var el = document.querySelector('.beach-bot');
+  if (!el) return;
+  var ART = [
+    "     _.-~~~~~~~-._",
+    "   .'  '   .   '  '.",
+    "  '-------.||.------'",
+    "           ||",
+    "           ||",
+    "  \\        ||",
+    " [_]       ||  [-_-]",
+    " |_|       ||  /|=|\\___",
+    " |_|       || //|_| \\_ \\",
+    ".:.:.:.:.:.||.:.:.:.:.:.:."
+  ];
+  var ZS = [[5, 20, 'z'], [4, 23, 'z'], [3, 26, 'Z']];   /* row, column, letter: lowest first */
+  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  function draw(zCount, awake) {
+    var rows = ART.map(function (line) { return line.split(''); });
+    for (var k = 0; k < zCount; k++) {
+      var z = ZS[k], row = rows[z[0]];
+      while (row.length < z[1]) row.push(' ');
+      row[z[1]] = '\u0001' + z[2];
+    }
+    var html = rows.map(function (row, r) {
+      var line = row.join('');
+      if (r === 6 && awake) line = line.replace('[-_-]', '[o_o]');
+      line = esc(line);
+      if (r === 7) line = line.replace('|=|', '|<span class="bot-red">=</span>|');
+      return line.replace(/\u0001(.)/g, '<span class="bot-z">$1</span>');
+    }).join('\n');
+    el.innerHTML = html;
+  }
+
+  draw(2, false);
+  if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  var step = 0;
+  setInterval(function () {
+    if (document.hidden) return;
+    step++;
+    var awake = step % 17 === 0;                 /* a quick peek every dozen seconds or so */
+    draw(awake ? 0 : step % 5 > 3 ? 0 : step % 5, awake);
+  }, 750);
+})();

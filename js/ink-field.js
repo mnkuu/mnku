@@ -10,15 +10,15 @@
    and the loop sleeps whenever the field is empty.
    Under the ink runs the sea, seen from above: a beach with the water on
    the right. Swells roll in from the right edge, all from one direction, as
-   ASCII lines that thicken and turn red as they reach the shore. Each swell
-   rushes up the sand as a foam line, then slowly draws back, once every
-   PERIOD seconds. Only greys, white and red: water in four greys, foam in
-   white (a dark grey on the light theme, where white would vanish), and red
-   on the breaking crests and the foam's leading edge.
-   The water draws back from the pointer, and it breaks against the cards,
-   panels and open detail sheets: foam laps along their edges, flaring red
-   when a crest hits. The sea draws at most 30 frames a second and stops
-   while the tab is hidden. Its inks come from the --wave-* tokens. */
+   ASCII lines that thicken as they reach the shore, then rush up the sand as
+   a foam line and slowly draw back. No two swells are alike: each one gets
+   its own length (7-12 s), reach, and a tilt along the shore. Only greys,
+   white and red: water in four greys, foam in white (charcoal on the light
+   theme), and red on the breaking crests and the rushing foam edge, less of
+   it on the dark theme (--wave-red-share). The water draws back from the
+   pointer and runs under everything else on the page. The sea draws at most
+   30 frames a second and stops while the tab is hidden. Its inks come from
+   the --wave-* tokens. */
 (function () {
   if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
@@ -39,7 +39,7 @@
 
   var atlas = document.createElement('canvas');
   var actx = atlas.getContext('2d');
-  var atlasReady = false, strength = 1, waveStrength = 1;
+  var atlasReady = false, strength = 1, waveStrength = 1, redShare = 1;
   var dpr = 1, S = CELL, W = 0, H = 0, cols = 0, rows = 0;
   var heat = new Float32Array(0), warm = new Float32Array(0), dir = new Uint8Array(0), seed = new Uint8Array(0);
   var ripples = [], path = [];                     /* path: x, y, time triples */
@@ -50,7 +50,7 @@
   /* atlas rows after the ink tiers: four greys (faint to strong), foam, red */
   var WAVE = TIERS, FOAMROW = TIERS + 4, RED = TIERS + 5;
   var RAMP = [0, 1, 2, 9, 7, 10, 19];             /* .  :  -  =  +  *  ~  */
-  var seaU = new Float32Array(0), seaV = new Float32Array(0), rocks = new Uint8Array(0), rockAge = 1e9;
+  var seaU = new Float32Array(0), seaV = new Float32Array(0);
   var seaT = 0, lastSea = 0, stir = 0, mx = -1e4, my = -1e4;
 
   function modalOpen() { return document.body.classList.contains('modal-open'); }
@@ -74,6 +74,8 @@
     var hot = rgb(token('--field-hot', '#dc143c'));
     strength = parseFloat(token('--field-strength', '1')) || 1;
     waveStrength = parseFloat(token('--wave-strength', '1')) || 1;
+    redShare = parseFloat(token('--wave-red-share', '1'));
+    if (isNaN(redShare)) redShare = 1;
     atlas.width = GLYPHS.length * S;               /* resizing also resets the context */
     atlas.height = (TIERS + 6) * S;
     actx.font = '600 ' + (11 * dpr).toFixed(1) + 'px ' + token('--font-label', 'sans-serif');
@@ -130,8 +132,17 @@
   /* ---------- the sea ---------- */
   /* the swells travel along TRAVEL (screen y points down): leftward, a little upward */
   var TX = -0.97, TY = -0.24;
-  var PERIOD = 9;                                  /* seconds per swell: one rush up the sand, one slow draw-back */
-  var SHORE = 0.6, REACH = 0.15;                    /* the water's lowest point and how far each rush runs, as shares of the window */
+  /* each swell: one rush up the sand, one slow draw-back, with its own
+     length (seconds), reach (share of REACH) and tilt along the shore */
+  var swPh = 0, swPeriod = 9, swReach = 1, swTilt = 0, swTiltPh = 0;
+  function newSwell() {
+    swPeriod = 7 + Math.random() * 5;
+    swReach = 0.5 + Math.random() * 0.6;          /* never past ~75% of the window: the robot's corner stays dry */
+    swTilt = (Math.random() - 0.5) * 0.5;
+    swTiltPh = Math.random() * 6.28;
+  }
+  newSwell();
+  var SHORE = 0.55, REACH = 0.15;                    /* the water's lowest point and how far each rush runs, as shares of the window */
   var WAVELEN = 230;                               /* px between swells out at sea */
   var seaSpan = 1, wMin = 0, wRun = 0;
 
@@ -139,7 +150,7 @@
      of the sea (0) toward the shore; V runs along the shore */
   function measureSea() {
     var n = cols * rows;
-    seaU = new Float32Array(n); seaV = new Float32Array(n); rocks = new Uint8Array(n); rockAge = 1e9;
+    seaU = new Float32Array(n); seaV = new Float32Array(n);
     var u0 = Math.min(0, W * TX) + Math.min(0, H * TY);        /* the most upstream corner */
     seaSpan = Math.abs(W * TX) + Math.abs(H * TY);
     wMin = seaSpan * SHORE; wRun = seaSpan * REACH;
@@ -149,26 +160,6 @@
         var x = c * CELL + CELL / 2;
         seaU[i] = x * TX + y * TY - u0;
         seaV[i] = -x * TY + y * TX;
-      }
-    }
-  }
-
-  /* the cards, panels and open detail sheets the water breaks against:
-     1 = under one (nothing drawn), 2 = the band of foam along its edge */
-  var ROCKS = '.blur-on-hover, .pub-dock, .sg, .title-block, .name-frame, .site-nav, .modal.show .modal-content';
-  function mapRocks() {
-    rocks.fill(0);
-    var els = document.querySelectorAll(ROCKS), HALO = 2;
-    for (var k = 0; k < els.length; k++) {
-      var b = els[k].getBoundingClientRect();
-      if (b.bottom < 0 || b.top > H || b.right < 0 || b.left > W || !b.width) continue;
-      var c0 = Math.floor(b.left / CELL), c1 = Math.floor((b.right - 1) / CELL);
-      var r0 = Math.floor(b.top / CELL), r1 = Math.floor((b.bottom - 1) / CELL);
-      for (var r = Math.max(0, r0 - HALO); r <= Math.min(rows - 1, r1 + HALO); r++) {
-        for (var c = Math.max(0, c0 - HALO); c <= Math.min(cols - 1, c1 + HALO); c++) {
-          var i = r * cols + c, inside = r >= r0 && r <= r1 && c >= c0 && c <= c1;
-          if (inside) rocks[i] = 1; else if (!rocks[i]) rocks[i] = 2;
-        }
       }
     }
   }
@@ -300,8 +291,8 @@
     if (sea) {
       seaT += dt;
       stir *= Math.pow(0.4, dt);
-      rockAge += dt;
-      if (rockAge > 0.2) { rockAge = 0; mapRocks(); }    /* cards move on hover and scroll */
+      swPh += dt / swPeriod;
+      if (swPh >= 1) { swPh -= 1; newSwell(); }       /* the last one has fully drawn back */
     }
 
     /* 4. cool every cell (dh/dt = -(0.3 + 1.05h), a little over a second
@@ -309,23 +300,21 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     var live = false, alpha = -1, k1 = dt * 0.3, k2 = dt * 1.05, clock = now / 75;
     var sig = 2 * 120 * 120, tick4 = (seaT * 4) | 0;
-    var ph = seaT / PERIOD, run = surge(ph), rising = (ph - Math.floor(ph)) < 0.32;
-    var crest0 = wMin + WAVELEN * (ph - Math.floor(ph));   /* the swell arriving now: it meets the low water as the rush begins */
+    var run = surge(swPh) * swReach, rising = swPh < 0.32;
+    var crest0 = wMin + WAVELEN * swPh;   /* the swell arriving now: it meets the low water as the rush begins */
     for (var r = 0; r < rows; r++) {
       var py = Math.round(r * CELL * dpr);
       for (var c = 0, i = r * cols; c < cols; c++, i++) {
         var h = heat[i];
         if (h === 0) {
           if (!sea) continue;
-          var rk = rocks[i];
-          if (rk === 1) continue;                      /* under a card */
           var u = seaU[i], v = seaV[i];
           if (stir > 0.05) {                           /* the water draws back from the pointer */
             var ddx = c * CELL + CELL / 2 - mx, ddy = r * CELL + CELL / 2 - my, dd = ddx * ddx + ddy * ddy;
             if (dd < 4 * sig) u += stir * 90 * Math.exp(-dd / sig);
           }
           /* the waterline, ragged along the shore */
-          var edge = wMin + wRun * run + 30 * Math.sin(v * 0.006 + seaT * 0.21) + 14 * Math.sin(v * 0.019 - seaT * 0.37);
+          var edge = wMin + wRun * run * (1 + swTilt * Math.sin(v * 0.0025 + swTiltPh)) + 30 * Math.sin(v * 0.006 + seaT * 0.21) + 14 * Math.sin(v * 0.019 - seaT * 0.37);
           var d = edge - u;                            /* > 0: in the water, this far from its edge */
           if (d < 0) continue;                         /* dry sand */
           var near = 1 - d / (seaSpan * 0.75);            /* 0 far out at sea, 1 at the shore */
@@ -333,7 +322,7 @@
           var sg = -1, row = WAVE, sa = 0, hot = (seed[i] + tick4 * 37) & 15;
           if (d < 40) {                                /* the foam line at the water's edge */
             sg = d < 14 ? TILDE : d < 28 ? 10 : 7;
-            row = rising && d < 28 && hot < 9 ? RED : FOAMROW;
+            row = rising && d < 28 && hot < 9 * redShare ? RED : FOAMROW;
             sa = rising ? 0.85 : 0.5 + 0.3 * run;
           } else {
             /* the swells: lines parallel to the shore, thicker as they come in */
@@ -344,17 +333,12 @@
               var k = 1 - q / thick;                   /* 1 on the crest line */
               var lv = k * (0.6 + 0.4 * near);
               sg = RAMP[Math.min(RAMP.length - 1, (lv * RAMP.length) | 0)];
-              row = lv > 0.62 && hot < 3 + near * 9 ? RED : lv > 0.75 ? FOAMROW : WAVE + Math.min(3, (lv * 4) | 0);
+              row = lv > 0.62 && hot < (3 + near * 9) * redShare ? RED : lv > 0.75 ? FOAMROW : WAVE + Math.min(3, (lv * 4) | 0);
               sa = 0.3 + 0.55 * lv;
             } else if (d < 90 && (hot & 3) === 0) {   /* bubbles left behind the foam */
               sg = 0; row = WAVE + 2; sa = 0.4 * (1 - d / 90);
             } else if (hot < 2) {                       /* a faint shimmer on open water */
               sg = hot ? 0 : 1; row = WAVE + 1; sa = 0.26;
-            }
-            if (rk === 2) {                            /* breaking against a card: foam laps its edge, red when a crest hits */
-              var lap = 0.5 + 0.5 * Math.sin(seaT * 1.6 + v * 0.05 + (seed[i] & 7));
-              if (q < thick * 1.6) { sg = 10; row = hot < 10 ? RED : FOAMROW; sa = 0.85; }
-              else if (lap > 0.45) { sg = TILDE; row = FOAMROW; sa = 0.3 + 0.4 * lap * (0.4 + 0.6 * near); }
             }
           }
           if (sg < 0) continue;

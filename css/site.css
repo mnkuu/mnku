@@ -76,6 +76,7 @@
   --wave-grey-hi: #262626;        /* ASCII sea: strongest water */
   --wave-foam: #0d0d0d;           /* ASCII sea: foam (white would vanish on light paper) */
   --wave-strength: 1.75;          /* ASCII sea: opacity multiplier, higher on light paper */
+  --wave-red-share: 1;            /* ASCII sea: how much of the foam and crests turn red */
   --wave-red: var(--accent-3);    /* ASCII sea: sparks on the highest crests */
   --tick: rgba(11, 29, 48, 0.55);
   --tick-faint: rgba(11, 29, 48, 0.2);
@@ -115,6 +116,7 @@
   --wave-grey-hi: #b3b3b3;
   --wave-foam: #ffffff;
   --wave-strength: 1.45;
+  --wave-red-share: 0.35;         /* red glows on the dark sheet, so use far less of it */
   --tick: rgba(191, 223, 255, 0.6);
   --tick-faint: rgba(191, 223, 255, 0.22);
   --glass: rgba(13, 27, 46, 0.62);
@@ -203,6 +205,30 @@ button:focus-visible,
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+
+/* Beach robot: a small ASCII robot resting under an umbrella in the hero's
+   top left corner, on the dry sand the waves never reach. Drawn by "Beach
+   robot" in main.js; only on screens wide enough to keep it clear of the name. */
+.hero { position: relative; }
+
+.beach-bot {
+  position: absolute;
+  top: 0.5rem;
+  left: 0;
+  margin: 0;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: left;
+  color: var(--ink);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.beach-bot .bot-red { color: var(--accent); }
+.beach-bot .bot-z { color: var(--ink); opacity: 0.7; }
+
+@media (max-width: 1319.98px) { .beach-bot { display: none; } }
 
 /* --------------------------------------------------------------------------
    2. Nav, hero, section structure
@@ -341,10 +367,33 @@ button:focus-visible,
   content: "";
   position: absolute;
   inset: 0;
+  z-index: -1;
   border: 1px solid var(--rule);
   border-radius: 28px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 8px 25px rgba(16, 42, 74, 0.1);
   pointer-events: none;
 }
+
+.name-frame { isolation: isolate; }
+
+/* section titles sit on the same frosted plate as the nav, so the waves never run through them */
+.section-heading {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.3rem 1.6rem 0.45rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 8px 25px rgba(16, 42, 74, 0.1);
+}
+
+[data-bs-theme="dark"] .name-frame::before,
+[data-bs-theme="dark"] .section-heading { box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35); }
 
 .hero .display-6 {
   max-width: 42rem;
