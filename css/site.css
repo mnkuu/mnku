@@ -490,6 +490,11 @@ button:focus-visible,
   box-shadow: 0 8px 25px rgba(16, 42, 74, 0.1);
 }
 
+/* holds the card and, beside it, the palm and umbrella: they are positioned
+   against this box, which is the card's size, not against the card itself,
+   which shrinks under the nav on scroll */
+.hero-stage { position: relative; max-width: 100%; }
+
 .name-frame { display: block; }
 .name-frame .display-1 { margin: 0; }
 
