@@ -315,7 +315,6 @@ button:focus-visible,
   transform-origin: 50% 100%;
 }
 
-.hero-palm b,
 .hero-umbrella b { font-weight: 400; color: var(--accent); }
 
 /* the umbrella and towel: lower down, between the palm and the card */
