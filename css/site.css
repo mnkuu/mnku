@@ -236,6 +236,13 @@ button:focus-visible,
 .walk-bot.is-step { transform: translateY(calc(var(--end-dy, 0px) - 1px)); }
 .walk-bot.at-end { transition: transform 900ms cubic-bezier(0.4, 0, 0.2, 1); }
 .walk-bot .bot-red { color: var(--accent); }
+/* the antenna, drawn smaller than the body and centred over the head */
+.walk-bot .bot-ant {
+  display: block;
+  font-size: 0.6em;
+  line-height: 1;
+  text-align: center;
+}
 
 /* the strip of open beach below the footer, and the treasure in it */
 .walk-end {
@@ -303,12 +310,44 @@ button:focus-visible,
 /* phones: smaller, and silent */
 @media (max-width: 767.98px) {
   .walk-bot { font-size: 12px; left: 4px; opacity: 0.6; }
-  .walk-chest { font-size: 9px; }
-  .walk-end { height: 6rem; }
+  .walk-end { display: none; }     /* no treasure on phones */
   .walk-say { display: none; }
 }
 
-@media print { .walk-bot, .walk-prints, .walk-end, .walk-say { display: none; } }
+@media print { .walk-bot, .walk-prints, .walk-end, .walk-say, .hero-palm { display: none; } }
+
+/* Palm tree: an ASCII palm beside the hero card, saying "beach". The fronds
+   sway on the trunk and the whole tree leans a little with them. Only on wide
+   screens, where there is room beside the card. */
+.hero-palm {
+  display: none;
+  position: absolute;
+  left: calc(100% + 1.25rem);
+  bottom: -0.25rem;
+  margin: 0;
+  overflow: visible;               /* a <pre>: Bootstrap gives it a scrollbar otherwise */
+  font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.12;
+  text-align: left;
+  color: var(--ink);
+  opacity: 0.8;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+}
+
+.hero-palm b { font-weight: 400; color: var(--accent); }
+.hero-palm .palm-top { display: inline-block; transform-origin: 50% 100%; }
+
+@media (min-width: 1200px) { .hero-palm { display: block; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-palm { animation: palm-lean 5s ease-in-out infinite alternate; }
+  .hero-palm .palm-top { animation: palm-sway 2.5s ease-in-out infinite alternate; }
+}
+
+@keyframes palm-lean { from { transform: rotate(-1deg); } to { transform: rotate(1.5deg); } }
+@keyframes palm-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 
 /* --------------------------------------------------------------------------
    2. Nav, hero, section structure

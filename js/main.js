@@ -850,7 +850,7 @@ document.addEventListener('DOMContentLoaded', function () {
    scrolling down it walks toward you (face showing), scrolling up it walks
    away (its back showing), its antenna swaying with each step. Every step
    leaves a footprint that scrolls away with the page and fades. At the very
-   bottom it finds a treasure chest half buried in the sand.
+   bottom it finds a treasure chest half buried in the sand (not on phones).
    On wider screens it also talks, in a bubble: a greeting, a line about Ryan
    when clicked, an ice-breaker when left alone, a word when the page is
    flung past too fast, and a note at the end. On phones it walks in silence.
@@ -901,7 +901,8 @@ document.addEventListener('DOMContentLoaded', function () {
   function draw(blink) {
     var a = ANT[String(lean)];
     var body = BODY[dir].replace('=', '<span class="bot-red">=</span>');
-    bot.innerHTML = a[0].replace('o', '<span class="bot-red">o</span>') + '\n' + a[1] + '\n' +
+    /* the antenna is drawn in a smaller block of its own (styles: .bot-ant) */
+    bot.innerHTML = '<span class="bot-ant">' + a[0].replace('o', '<span class="bot-red">o</span>') + '\n' + a[1] + '</span>' +
       (blink ? HEAD.blink : HEAD[dir]) + '\n' + body + '\n' + LEGS[step % 4];
     bot.classList.toggle('is-step', step % 2 === 1);
   }
@@ -923,6 +924,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   /* down to the bottom edge, beside the chest, and back */
   function toEnd(on) {
+    if (small && small.matches) on = false;          /* no chest on phones, so no walk down to it */
     bot.classList.toggle('at-end', on);
     if (!on) { bot.style.setProperty('--end-dy', '0px'); return; }
     bot.style.setProperty('--end-dy', '0px');
