@@ -292,8 +292,8 @@ button:focus-visible,
 
 @media print { .walk-bot, .walk-prints, .walk-say, .hero-palm, .hero-umbrella { display: none; } }
 
-/* Palm tree: an ASCII palm left of the hero card, saying "beach", and on very
-   wide screens a beach umbrella and towel below it. The fronds sway on the
+/* Palm tree: an ASCII palm left of the hero card, saying "beach", and a
+   beach umbrella and towel below it. The fronds sway on the
    trunk and the whole tree leans a little with them. Only on wide screens,
    where there is room beside the card. */
 .hero-palm {
@@ -317,12 +317,14 @@ button:focus-visible,
 
 .hero-umbrella b { font-weight: 400; color: var(--accent); }
 
-/* the umbrella and towel: lower down, between the palm and the card */
+/* the umbrella and towel: under the card, midway between the robot's speech
+   bubble (which ends about 270px in) and the ring round the portrait */
 .hero-umbrella {
   display: none;
   position: absolute;
-  right: calc(100% + 1.75rem);
-  top: 11rem;                      /* just under the palm, clear of the robot's speech bubble */
+  left: calc(50% - 25vw + 52px);
+  top: calc(100% + 2rem);
+  transform: translateX(-50%);
   margin: 0;
   overflow: visible;
   font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
@@ -334,8 +336,19 @@ button:focus-visible,
   pointer-events: none;
 }
 
-/* full-HD width and up: narrower, and the towel runs into the robot's speech bubble */
-@media (min-width: 1880px) { .hero-umbrella { display: block; } }
+@media (min-width: 1200px) { .hero-umbrella { display: block; } }
+@media (max-width: 1365.98px) { .hero-umbrella { font-size: 12px; } }
+
+/* full-HD width and up: room beside the card, just under the palm. Any narrower
+   and the towel would run into the robot's speech bubble there */
+@media (min-width: 1880px) {
+  .hero-umbrella {
+    left: auto;
+    right: calc(100% + 1.75rem);
+    top: 11rem;
+    transform: none;
+  }
+}
 
 .hero-palm .palm-top { display: inline-block; transform-origin: 50% 100%; }
 
