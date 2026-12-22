@@ -849,8 +849,7 @@ document.addEventListener('DOMContentLoaded', function () {
    A small ASCII robot walks the dry sand on the left as the page scrolls:
    scrolling down it walks toward you (face showing), scrolling up it walks
    away (its back showing), its antenna swaying with each step. Every step
-   leaves a footprint that scrolls away with the page and fades. At the very
-   bottom it finds a treasure chest half buried in the sand (not on phones).
+   leaves a footprint that scrolls away with the page and fades.
    On wider screens it also talks, in a bubble: a greeting, a line about Ryan
    when clicked, an ice-breaker when left alone, a word when the page is
    flung past too fast, and a note at the end. On phones it walks in silence.
@@ -864,25 +863,6 @@ document.addEventListener('DOMContentLoaded', function () {
   prints.className = 'walk-prints';
   prints.setAttribute('aria-hidden', 'true');
   document.body.appendChild(prints);
-
-  /* the treasure, half buried in a strip of open beach below the footer;
-     at the end of the page the robot walks down to the bottom edge to meet it */
-  var beach = document.createElement('div');
-  beach.className = 'walk-end';
-  beach.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(beach);
-  var chest = document.createElement('pre');
-  chest.className = 'walk-chest';
-  chest.setAttribute('aria-hidden', 'true');
-  chest.innerHTML = [
-    "   <b>*</b>   .   <b>*</b>",
-    "  .-=======-.",
-    " /___________\\",
-    " |    [<b>o</b>]    |",
-    " |___________|",
-    ".:'.:.'.:'.:.'.:"
-  ].join('\n');
-  beach.appendChild(chest);
 
   var HEAD = { down: ' [o_o] ', up: ' [___] ', blink: ' [-_-] ' };
   var BODY = { down: ' /|=|\\ ', up: ' /|  |\\' };
@@ -916,21 +896,6 @@ document.addEventListener('DOMContentLoaded', function () {
     prints.appendChild(f);
     side = 1 - side;
     setTimeout(function () { f.remove(); }, 6000);
-  }
-
-  function placeChest() {
-    var r = bot.getBoundingClientRect();
-    chest.style.left = Math.round(r.right + 4) + 'px';
-  }
-  /* down to the bottom edge, beside the chest, and back */
-  function toEnd(on) {
-    if (small && small.matches) on = false;          /* no chest on phones, so no walk down to it */
-    bot.classList.toggle('at-end', on);
-    if (!on) { bot.style.setProperty('--end-dy', '0px'); return; }
-    bot.style.setProperty('--end-dy', '0px');
-    var r = bot.getBoundingClientRect();
-    var c = chest.getBoundingClientRect();
-    bot.style.setProperty('--end-dy', Math.round(c.bottom - r.bottom) + 'px');
   }
 
   /* ---- what it says ---- */
@@ -975,7 +940,7 @@ document.addEventListener('DOMContentLoaded', function () {
     'light mode. bold choice. i respect it.'
   ];
   var FAST = 'hey, slow down! are you gonna skip all this content?';
-  var END = 'we\'ve reached the end. look, treasure!';
+  var END = 'phew, that was a long walk down.';
   var sayTimer = 0, typeTimer = 0, quietUntil = 0;
   var ai = Math.floor(Math.random() * ABOUT.length), ii = Math.floor(Math.random() * ICE.length);
 
@@ -1024,8 +989,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   draw(false);
-  placeChest();
-  window.addEventListener('resize', function () { placeChest(); if (atEnd) toEnd(true); });
 
   /* scroll speed, smoothed: px per second */
   var speed = 0, lastT = performance.now(), fastWarned = 0;
@@ -1041,8 +1004,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var end = document.documentElement.scrollHeight - window.innerHeight;
     if (y >= end - 4) {
-      if (!atEnd) { atEnd = true; toEnd(true); setTimeout(function () { if (atEnd) speak(END, 4200); }, 900); }
-    } else if (y < end - 160 && atEnd) { atEnd = false; toEnd(false); }
+      if (!atEnd) { atEnd = true; setTimeout(function () { if (atEnd) speak(END, 4200); }, 300); }
+    } else if (y < end - 160 && atEnd) { atEnd = false; }
 
     if (speed > 5000 && Date.now() - fastWarned > 20000 && !atEnd) {
       fastWarned = Date.now();
