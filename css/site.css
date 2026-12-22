@@ -232,6 +232,12 @@ button:focus-visible,
 }
 
 .walk-bot.is-step { transform: translateY(-1px); }
+/* under the mouse: full strength and one small hop (see main.js) */
+.walk-bot.is-hover { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .walk-bot.is-hover { animation: walk-hop 320ms ease-out; }
+}
+@keyframes walk-hop { 40% { transform: translateY(-6px); } }
 .walk-bot .bot-red { color: var(--accent); }
 /* the antenna, drawn smaller than the body and centred over the head */
 .walk-bot .bot-ant {
@@ -2381,9 +2387,11 @@ hr.title-spacer.rule-wait.is-in { transform: none; }
     transition: opacity 220ms ease;
   }
 
-  .cursor-ring.is-engaged .cursor-disc { transform: scale(1); }
+  .cursor-ring.is-engaged .cursor-disc,
+  .cursor-ring.is-on-bot .cursor-disc { transform: scale(1); }
 
-  .cursor-ring.is-engaged .cursor-disc::before {
+  .cursor-ring.is-engaged .cursor-disc::before,
+  .cursor-ring.is-on-bot .cursor-disc::before {
     opacity: 0.32;
     animation: cursorPulse 1.6s ease-in-out infinite;
   }

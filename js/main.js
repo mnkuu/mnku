@@ -865,7 +865,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.body.appendChild(prints);
 
   var HEAD = { down: ' [o_o] ', up: ' [___] ', blink: ' [-_-] ' };
-  var BODY = { down: ' /|=|\\ ', up: ' /|  |\\' };
+  var BODY = { down: ' /|=|\\ ', up: ' /|  |\\', wave: ' \\|=|\\ ' };
   var LEGS = ['  / \\  ', '  | \\  ', '  / \\  ', '  / |  '];
   /* the antenna: tip and stem, leaning left, upright or right */
   var ANT = {
@@ -876,14 +876,14 @@ document.addEventListener('DOMContentLoaded', function () {
   var SWAY = [0, 1, 0, -1];
   var motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
   var small = window.matchMedia && window.matchMedia('(max-width: 767.98px)');
-  var dir = 'down', step = 0, walked = 0, lastY = window.scrollY, idle = 0, side = 0, lean = 0;
+  var dir = 'down', step = 0, walked = 0, lastY = window.scrollY, idle = 0, side = 0, lean = 0, hover = false;
 
   function draw(blink) {
     var a = ANT[String(lean)];
-    var body = BODY[dir].replace('=', '<span class="bot-red">=</span>');
+    var body = BODY[hover ? 'wave' : dir].replace('=', '<span class="bot-red">=</span>');
     /* the antenna is drawn in a smaller block of its own (styles: .bot-ant) */
     bot.innerHTML = '<span class="bot-ant">' + a[0].replace('o', '<span class="bot-red">o</span>') + '\n' + a[1] + '</span>' +
-      (blink ? HEAD.blink : HEAD[dir]) + '\n' + body + '\n' + LEGS[step % 4];
+      (blink ? HEAD.blink : HEAD[hover ? 'down' : dir]) + '\n' + body + '\n' + LEGS[step % 4];
     bot.classList.toggle('is-step', step % 2 === 1);
   }
 
@@ -903,7 +903,7 @@ document.addEventListener('DOMContentLoaded', function () {
   say.className = 'walk-say';
   say.setAttribute('aria-hidden', 'true');
   document.body.appendChild(say);
-  var GREETING = 'walk with me along this coastline ~';
+  var GREETING = 'walk with me along this coastline ~ (click me!)';
   var ABOUT = [
     'he likes machines that bend instead of break.',
     'he builds grippers gentle enough to hold fruit. i asked for a hug. still waiting.',
@@ -966,10 +966,30 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* the robot sits under the page, so clicks are caught on the document:
      a click on its spot that isn't on a link, button or card makes it talk */
-  document.addEventListener('click', function (e) {
+  function onBot(e) {
     var r = bot.getBoundingClientRect();
-    if (e.clientX < r.left - 8 || e.clientX > r.right + 8 || e.clientY < r.top - 8 || e.clientY > r.bottom + 8) return;
-    if (e.target.closest && e.target.closest('a, button, [role="button"], input, .blur-on-hover, .modal')) return;
+    if (e.clientX < r.left - 8 || e.clientX > r.right + 8 || e.clientY < r.top - 8 || e.clientY > r.bottom + 8) return false;
+    return !(e.target.closest && e.target.closest('a, button, [role="button"], input, .blur-on-hover, .modal'));
+  }
+  /* under the mouse it faces you, raises an arm and hops, and the cursor
+     disc grows as it does over a button (a hand cursor where the custom one is
+     off), to show it can be clicked. Not on phones, where it is silent */
+  var disc = document.querySelector('.cursor-ring');
+  function setHover(on) {
+    if (on === hover) return;
+    hover = on;
+    bot.classList.toggle('is-hover', on);
+    if (disc) disc.classList.toggle('is-on-bot', on);
+    document.documentElement.style.cursor = on ? 'pointer' : '';
+    draw(false);
+  }
+  document.addEventListener('pointermove', function (e) {
+    setHover(e.pointerType === 'mouse' && !(small && small.matches) && onBot(e));
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', function () { setHover(false); });
+
+  document.addEventListener('click', function (e) {
+    if (!onBot(e)) return;
     idle = 0;
     speak(ABOUT[ai]); ai = (ai + 1) % ABOUT.length;
   });
