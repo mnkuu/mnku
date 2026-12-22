@@ -316,14 +316,14 @@ button:focus-visible,
 
 @media print { .walk-bot, .walk-prints, .walk-end, .walk-say, .hero-palm { display: none; } }
 
-/* Palm tree: an ASCII palm beside the hero card, saying "beach". The fronds
+/* Palm tree: an ASCII palm left of the hero card, saying "beach". The fronds
    sway on the trunk and the whole tree leans a little with them. Only on wide
    screens, where there is room beside the card. */
 .hero-palm {
   display: none;
   position: absolute;
-  left: calc(100% + 1.25rem);
-  bottom: -0.25rem;
+  right: calc(100% + 1.25rem);    /* left of the card, on the dry sand, clear of the sea */
+  top: 0.25rem;                    /* level with the card's top, clear of the robot's speech bubble */
   margin: 0;
   overflow: visible;               /* a <pre>: Bootstrap gives it a scrollbar otherwise */
   font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
