@@ -27,8 +27,9 @@
      - The dry sand has a faint grain that scrolls with the page.
    Only greys, white and red: water in four greys, foam in white (charcoal
    on the light theme), red on breaking crests and the uprushing edge, less
-   of it on the dark theme (--wave-red-share). The pointer pushes the water
-   back. At most 30 frames a second; stops while the tab is hidden. */
+   of it on the dark theme (--wave-red-share). The pointer never moves the
+   water: where its trail crosses the sea it churns up foam, which lingers,
+   and which a swell passing through picks up on its crest. At most 30 frames a second; stops while the tab is hidden. */
 (function () {
   if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
@@ -61,7 +62,8 @@
   var WAVE = TIERS, FOAMROW = TIERS + 4, RED = TIERS + 5;
   var RAMP = [0, 1, 2, 9, 7, 10, 19];             /* .  :  -  =  +  *  ~  */
   var seaU = new Float32Array(0), seaV = new Float32Array(0);
-  var seaT = 0, lastSea = 0, stir = 0, mx = -1e4, my = -1e4;
+  var seaT = 0, lastSea = 0;
+  var churn = new Float32Array(0);                 /* foam the pointer's trail leaves on the water */
 
   function modalOpen() { return document.body.classList.contains('modal-open'); }
 
@@ -157,7 +159,7 @@
      of the sea toward the shore; V runs along the shore */
   function measureSea() {
     var n = cols * rows;
-    seaU = new Float32Array(n); seaV = new Float32Array(n); foam = new Float32Array(n);
+    seaU = new Float32Array(n); seaV = new Float32Array(n); foam = new Float32Array(n); churn = new Float32Array(n);
     var u0 = Math.min(0, W * TX) + Math.min(0, H * TY);        /* the most upstream corner */
     seaSpan = Math.abs(W * TX) + Math.abs(H * TY);
     wMin = seaSpan * SHORE;
@@ -245,6 +247,8 @@
     for (j = 1; j < NV - 1; j++) swE[j] += 0.12 * (swE[j - 1] + swE[j + 1] - 2 * swE[j]);   /* the sheet spreads along the shore */
     var fk = Math.exp(-dt / 4);
     for (j = 0; j < foam.length; j++) if (foam[j] > 0.01) foam[j] *= fk; else foam[j] = 0;
+    var ck = Math.exp(-dt / 2.5);
+    for (j = 0; j < churn.length; j++) if (churn[j] > 0.01) churn[j] *= ck; else churn[j] = 0;
   }
 
   function seaOn() { return !document.hidden && cols > 0; }
@@ -278,6 +282,7 @@
         if (d2 >= R2) continue;
         var f = 1 - d2 / R2, v = amp * f * f, i = r * cols + c;
         if (v > heat[i]) { heat[i] = v; warm[i] = 1; dir[i] = d; }
+        if (churn[i] < v * 1.6) churn[i] = Math.min(1, v * 1.6);
       }
     }
   }
@@ -355,7 +360,6 @@
     var sea = seaOn() && seaU.length === cols * rows;
     if (sea) {
       seaT += dt;
-      stir *= Math.pow(0.4, dt);
       stepSea(dt);
     }
 
@@ -374,10 +378,6 @@
         if (h === 0) {
           if (!sea) continue;
           var u = seaU[i], v = seaV[i];
-          if (stir > 0.05) {                           /* the water draws back from the pointer */
-            var ddx = c * CELL + CELL / 2 - mx, ddy = r * CELL + CELL / 2 - my, dd = ddx * ddx + ddy * ddy;
-            if (dd < 4 * sig) u += stir * 90 * Math.exp(-dd / sig);
-          }
           var fj = (v - vMin) / DV, j0 = fj | 0, ft = fj - j0;
           if (j0 < 0) { j0 = 0; ft = 0; } else if (j0 >= NV - 1) { j0 = NV - 2; ft = 1; }
           var jn = ft < 0.5 ? j0 : j0 + 1;
@@ -441,6 +441,9 @@
               sg = RAMP[Math.min(RAMP.length - 1, (lv * RAMP.length) | 0)];
               row = WAVE + Math.min(3, (lv * 4) | 0);
               sa = 0.3 + 0.5 * lv;
+              if (churn[i] > 0.15 && lv > 0.35) { sg = TILDE; row = FOAMROW; sa += 0.35 * churn[i]; }   /* the swell picks up the churned foam */
+            } else if (churn[i] > 0.1 && (seed[i] & 7) < churn[i] * 9) {  /* foam in the pointer's wake */
+              sg = (seed[i] & 8) ? TILDE : 1; row = FOAMROW; sa = 0.15 + 0.45 * churn[i];
             } else if (foam[i] > 0.08 && (seed[i] & 3) < foam[i] * 5) {   /* foam left behind, fading */
               sg = (seed[i] & 4) ? 0 : 1; row = FOAMROW; sa = 0.18 + 0.45 * foam[i];
             } else if (hot < 2) {                      /* a faint shimmer on open water */
@@ -478,8 +481,6 @@
       if (e.pointerType === 'touch') return;
       if (modalOpen()) { lastX = null; path.length = 0; return; }   /* a detail sheet is open: the paper rests */
       path.push(e.clientX, e.clientY, e.timeStamp || performance.now());
-      if (mx > -1e4) stir = Math.min(1, stir + Math.sqrt((e.clientX - mx) * (e.clientX - mx) + (e.clientY - my) * (e.clientY - my)) / 150);
-      mx = e.clientX; my = e.clientY;
       wake();
     }, { passive: true });
 

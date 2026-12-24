@@ -72,16 +72,16 @@
   --field-cold: #1e4a8a;          /* ink field: cooled glyphs, drafting blue */
   --field-hot: var(--accent-3);   /* ink field: hot glyphs match the cursor dot */
   --field-strength: 1;            /* ink field: opacity multiplier */
-  --wave-grey-lo: #7d7d7d;        /* ASCII sea: faintest water (charcoal on the light paper) */
-  --wave-grey-hi: #262626;        /* ASCII sea: strongest water */
-  --wave-foam: #0d0d0d;           /* ASCII sea: foam (white would vanish on light paper) */
-  --wave-strength: 1.75;          /* ASCII sea: opacity multiplier, higher on light paper */
-  --wave-red-share: 1;            /* ASCII sea: how much of the foam and crests turn red */
+  --wave-grey-lo: #8f9aa8;        /* ASCII sea: faintest water (charcoal on the light paper) */
+  --wave-grey-hi: #4d5b6c;        /* ASCII sea: strongest water */
+  --wave-foam: #33404f;           /* ASCII sea: foam (white would vanish on light paper) */
+  --wave-strength: 1.05;          /* ASCII sea: opacity multiplier, higher on light paper */
+  --wave-red-share: 0.5;          /* ASCII sea: how much of the foam and crests turn red */
   --wave-red: var(--accent-3);    /* ASCII sea: sparks on the highest crests */
   --tick: rgba(11, 29, 48, 0.55);
   --tick-faint: rgba(11, 29, 48, 0.2);
-  --glass: rgba(255, 255, 255, 0.58);
-  --panel: rgba(255, 255, 255, 0.86);   /* big panels: no live blur, so the moving background costs nothing */
+  --glass: rgba(247, 250, 254, 0.86);
+  --panel: rgba(255, 255, 255, 0.97);   /* big panels: no live blur, so the moving background costs nothing */
   --glass-border: rgba(255, 255, 255, 0.78);
   --modal-bg: #ffffff;
   --card-shadow: 0 14px 30px rgba(16, 42, 74, 0.14);
@@ -115,12 +115,12 @@
   --wave-grey-lo: #4a4a4a;
   --wave-grey-hi: #b3b3b3;
   --wave-foam: #ffffff;
-  --wave-strength: 1.45;
+  --wave-strength: 0.95;
   --wave-red-share: 0.35;         /* red glows on the dark sheet, so use far less of it */
   --tick: rgba(191, 223, 255, 0.6);
   --tick-faint: rgba(191, 223, 255, 0.22);
-  --glass: rgba(13, 27, 46, 0.62);
-  --panel: rgba(12, 25, 43, 0.9);
+  --glass: rgba(13, 27, 46, 0.88);
+  --panel: rgba(12, 25, 43, 0.97);
   --glass-border: rgba(125, 211, 252, 0.36);
   --modal-bg: #0f172a;
   --card-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
@@ -1050,6 +1050,14 @@ hr.title-spacer::after  { right: 0; }
   .pub-body { grid-column: 1 / -1; grid-row: 2; }
 }
 
+/* two docked projects side by side: the shorter dock stretches, so both end level */
+.dock-col { display: flex; flex-direction: column; }
+.dock-col .blur-on-hover { flex: 0 0 auto; }
+.dock-col .pub-dock { flex: 1 0 auto; }
+
+/* mini projects: shorter cards than the main ones */
+#mini-projects .blur-on-hover { height: 240px; }
+
 .reveal .pub-dock {
   opacity: 0;
   transform: translateY(-20px);
@@ -1905,7 +1913,7 @@ hr.title-spacer::after  { right: 0; }
   transition: background 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Publications box under the research cards. Each part of an entry has its own
+/* Publications box under the two research projects. Each part of an entry has its own
    style so the eye can sort them: kind = outlined chip, status = dot (red while
    in progress), title = ink, venue = italic, year = small caps, my role = red chip. */
 .pub-block .tb-rev { border-bottom: 0; padding-top: 0.4rem; }
@@ -1985,6 +1993,23 @@ hr.title-spacer::after  { right: 0; }
   line-height: 1.4;
   color: var(--ink);
   overflow-wrap: anywhere;
+}
+
+.pubs-authors {
+  margin: 0 0 0.35rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.pubs-authors strong { font-weight: 700; color: var(--ink); }
+
+.pubs-note {
+  margin: 0;
+  padding: 0.6rem 0 0.2rem;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
 }
 
 .pubs-meta { margin: 0; font-size: 0.82rem; color: var(--ink-soft); }

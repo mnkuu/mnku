@@ -890,8 +890,8 @@ document.addEventListener('DOMContentLoaded', function () {
   function footprint() {
     var r = bot.getBoundingClientRect();
     var f = document.createElement('span');
-    f.textContent = side ? ':' : '.';
-    f.style.left = (r.left + r.width / 2 + (side ? 6 : -10)) + 'px';
+    f.textContent = ':';
+    f.style.left = (r.left + r.width / 2 + (side ? 4 : -12)) + 'px';
     f.style.top = (window.scrollY + r.bottom - 6) + 'px';
     prints.appendChild(f);
     side = 1 - side;

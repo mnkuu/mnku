@@ -43,7 +43,7 @@
     <link rel="icon" type="image/png" href="media/favicon-32x32.png">
     <link rel="preload" href="fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/site.css?v=20261224a">
+    <link rel="stylesheet" href="css/site.css?v=20261224b">
   </head>
   <body>
     <a class="skip-link" href="#top">Skip to content</a>
@@ -76,8 +76,7 @@
       <div class="collapse navbar-collapse" id="siteNav">
         <ul class="navbar-nav ms-auto align-items-md-center gap-md-2 me-md-2">
           <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
-          <li class="nav-item"><a class="nav-link" href="#research">Research</a></li>
-          <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+          <li class="nav-item"><a class="nav-link" href="#projects">Projects &amp; Research</a></li>
           <li class="nav-item"><a class="nav-link" href="#skills">Skills</a></li>
           <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
         </ul>
@@ -242,7 +241,7 @@
 
     <hr class="title-spacer">
 
-    <!-- ==================== RESEARCH ==================== -->
+    <!-- ==================== PROJECTS AND RESEARCH (cards + their modals) ==================== -->
     <!-- MEDIA SLOTS. The <div class="media-slot"> boxes inside the detail sheets (here and in the
          project sections) mark where a photo, clip or figure belongs. Visitors never see them;
          open the page as index.html?draft to show them. To fill one, replace the whole div with
@@ -253,13 +252,15 @@
            </figure>
          For a photo or a figure, leave out sheet-clip and put
          <img loading="lazy" decoding="async" src="..." class="rounded w-100" alt="..."> where the <video> is. -->
-    <section id="research" class="pt-3">
+    <section id="projects" class="pt-3">
       <div class="text-center">
-        <h2 class="display-6 section-heading">research</h2>
+        <h2 class="display-6 section-heading">projects and research</h2>
       </div>
+
+      <!-- Research: the two lab projects side by side, each with its dock, then the publications they led to -->
       <div class="container">
-        <div class="row justify-content-center">
-          <div class="col-lg-8 col-12 mb-4">
+        <div class="row" id="research">
+          <div class="col-lg-6 col-12 mb-4 dock-col">
             <div class="blur-on-hover has-dock" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalDG" data-location="MEKATEKA, independent research" data-date="Jan 2026 - Present">
               <img loading="lazy" decoding="async" src="media/deployable-gripper/cover.webp" alt="Deployable agri-gripper" width="665" height="376">
               <div class="overlay-text"><span class="tag-row"><span class="tag">Robotic Manipulation</span><span class="tag">Deployable Structures</span><span class="tag">CAD</span><span class="tag">3D Printing</span></span>Deployable Agri-Gripper</div>
@@ -275,7 +276,7 @@
               <ul class="pub-list">
                 <li class="pub-item">
                   <span class="pub-kind">Paper</span>
-                  <span class="pub-body">R. M. Chung et al., &#8220;A parametrically scalable compliant gripper for fruit harvesting: Mold-free additive manufacturing with reduced material and process waste&#8221;<span class="pub-meta">IJ-PEMGT, 2026<a class="pub-btn" href="https://drive.google.com/file/d/1-P-cxjxBw9ptroi5lK6ZzIkiCHFYMHXt/view?usp=sharing" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Preprint</a></span></span>
+                  <span class="pub-body"><strong>R. M. Chung</strong> et al., &#8220;A parametrically scalable compliant gripper for fruit harvesting: Mold-free additive manufacturing with reduced material and process waste&#8221;<span class="pub-meta">IJ-PEMGT, 2026<a class="pub-btn" href="https://drive.google.com/file/d/1-P-cxjxBw9ptroi5lK6ZzIkiCHFYMHXt/view?usp=sharing" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Preprint</a></span></span>
                   <span class="pub-status is-open">Under review</span>
                 </li>
                 <li class="pub-item">
@@ -291,12 +292,32 @@
               </ul>
             </div>
           </div>
-        </div>
-        <div class="row justify-content-center">
-          <div class="col-lg-8 col-12 mb-4">
-            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalABLE" data-location="MEKATEKA, nationally funded project" data-date="Jun 2026 - Present">
+          <div class="col-lg-6 col-12 mb-4 dock-col">
+            <div class="blur-on-hover has-dock" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalABLE" data-location="MEKATEKA, nationally funded project" data-date="May 2026 - Present">
               <img loading="lazy" decoding="async" src="media/self-driving-lab/cover.webp" alt="Self-driving lab hardware" width="1206" height="669">
               <div class="overlay-text"><span class="tag-row"><span class="tag">Robotic Manipulation</span><span class="tag">Lab Automation</span><span class="tag">Gripper Design(CAD)</span></span>Self-Driving Lab</div>
+            </div>
+            <div class="pub-dock" role="group" aria-label="The Self-Driving Lab project at a glance">
+              <div class="pub-dock-head">
+                <span class="pub-dock-title">At a glance</span>
+                <span>As of Dec 2026</span>
+              </div>
+              <ul class="pub-list">
+                <li class="pub-item">
+                  <span class="pub-kind">Gripper</span>
+                  <span class="pub-body">A multifunctional gripper that handles 96-well plates and spin coaters<span class="pub-meta">My main role: end-effector design</span></span>
+                  <span class="pub-status is-open">Ongoing</span>
+                </li>
+                <li class="pub-item">
+                  <span class="pub-kind">Control</span>
+                  <span class="pub-body">A robot-arm procedure that automates microfabrication experiments for at least 8 hours<span class="pub-meta">Co-designed</span></span>
+                  <span class="pub-status is-open">Ongoing</span>
+                </li>
+                <li class="pub-item">
+                  <span class="pub-kind">Funding</span>
+                  <span class="pub-body">National Research Foundation of Korea<span class="pub-meta">Nationally funded project</span></span>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
@@ -304,8 +325,8 @@
              Newest first, numbered as on the CV. Each part of a row has its own style:
              kind (outlined chip), status (dot; red .is-open = still in progress), title,
              venue (italic), year, my contribution (red chip). -->
-        <div class="row justify-content-center">
-          <div class="col-lg-8 col-12 mb-4">
+        <div class="row">
+          <div class="col-12 mb-4">
             <div class="title-block pub-block">
               <div class="tb-head">
                 <h3 class="tb-title">publications summary</h3>
@@ -318,6 +339,7 @@
                     <div class="pubs-body">
                       <div class="pubs-tags"><span class="pubs-kind">Journal</span><span class="pubs-status is-open">Under Review</span></div>
                       <p class="pubs-title">Retractable silicone pins for tunable soft-rigid contact in robotic grippers</p>
+                      <p class="pubs-authors">J. Soh, W. Kim, J. Yoon, <strong>R. M. Chung</strong>, B. Choi, W. Kim, K. Kim*, G. X. Gu*, and D. D. Lim*</p>
                       <p class="pubs-meta"><span class="pubs-venue">Advanced Intelligent Systems</span><span class="pubs-year">2026</span><span class="pubs-role">Co-author</span></p>
                     </div>
                   </li>
@@ -326,6 +348,7 @@
                     <div class="pubs-body">
                       <div class="pubs-tags"><span class="pubs-kind">Journal</span><span class="pubs-status is-open">Under Review</span></div>
                       <p class="pubs-title">Prehensile tail-inspired normally locked joints for selective and power-free shape reconfiguration</p>
+                      <p class="pubs-authors">J. Yoon, H. Choi, J. Soh, <strong>R. M. Chung</strong>, W. Kim, B. Choi, W. Kim, J. Park, S. Lee*, J. Min*, G. X. Gu*, and D. D. Lim*</p>
                       <p class="pubs-meta"><span class="pubs-venue">Advanced Science</span><span class="pubs-year">2026</span><span class="pubs-role">Co-author</span></p>
                     </div>
                   </li>
@@ -334,6 +357,7 @@
                     <div class="pubs-body">
                       <div class="pubs-tags"><span class="pubs-kind">Journal</span><span class="pubs-status is-open">Under Review</span></div>
                       <p class="pubs-title">A parametrically scalable compliant gripper for fruit harvesting: Mold-free additive manufacturing with reduced material and process waste</p>
+                      <p class="pubs-authors"><strong>R. M. Chung</strong>&#8225;, B. Choi&#8225;, J. Soh, J. Yoon, Won. Kim, Woo. Kim, K. Kim*, and D. D. Lim*</p>
                       <p class="pubs-meta"><span class="pubs-venue">Int. J. of Precision Engineering and Manufacturing-Green Technology</span><span class="pubs-year">2026</span><span class="pubs-role">Co-first author</span><a class="pub-btn" href="https://drive.google.com/file/d/1-P-cxjxBw9ptroi5lK6ZzIkiCHFYMHXt/view?usp=sharing" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Preprint</a></p>
                     </div>
                   </li>
@@ -342,6 +366,7 @@
                     <div class="pubs-body">
                       <div class="pubs-tags"><span class="pubs-kind">Conference</span><span class="pubs-status">Oral Presentation</span></div>
                       <p class="pubs-title">A parametrically modifiable, waste-minimized compliant gripper for fruit harvesting</p>
+                      <p class="pubs-authors"><strong>R. M. Chung</strong>, B. Choi, and D. D. Lim*</p>
                       <p class="pubs-meta"><span class="pubs-venue">KSME Annual Meeting, International Session, Jeju</span><span class="pubs-year">Nov 2026</span><span class="pubs-role">First author</span></p>
                     </div>
                   </li>
@@ -350,10 +375,12 @@
                     <div class="pubs-body">
                       <div class="pubs-tags"><span class="pubs-kind">Patent</span><span class="pubs-status is-open">Pending</span></div>
                       <p class="pubs-title">Compliant gripper for fruit harvesting and method of manufacturing the same</p>
+                      <p class="pubs-authors"><strong>R. M. Chung</strong>, B. Choi, and D. D. Lim</p>
                       <p class="pubs-meta"><span class="pubs-venue">Korean Patent Application No. 10-2026-0219607</span><span class="pubs-year">Filed Nov 2026</span><span class="pubs-role">Inventor</span></p>
                     </div>
                   </li>
                 </ul>
+                <p class="pubs-note">&#8225; Co-first authors &nbsp; * Corresponding authors</p>
               </div>
             </div>
           </div>
@@ -389,7 +416,7 @@
               </div>
 
               <h6 class="sheet-h">One number to resize it</h6>
-              <p>The gripper's biggest advantage compared to convential parallel grippers is the data-driven reparameterization process. The ratio between the two halves of each scissor linkage decides how wide the gripper opens, and that relationship fits in one closed-form curve. To fit a new crop, you look up the size distribution, read the aperture of the gripper off the curve, change the parameter in the CAD model, and print. No molds, no tooling, and a finished gripper in under a day.</p>
+              <p>The gripper's biggest advantage compared to conventional parallel grippers is the data-driven reparameterization process. The ratio between the two halves of each scissor linkage decides how wide the gripper opens, and that relationship fits in one closed-form curve. To fit a new crop, you look up the size distribution, read the aperture of the gripper off the curve, change the parameter in the CAD model, and print. No molds, no tooling, and a finished gripper in under a day.</p>
               
               <h6 class="sheet-h">Results, and what's next</h6>
               <p>In testing, each strip applied a grip force of at most 4.16 N, below the damage thresholds reported for our target crops, while the grip held against a 19.4 N pull. The area where an off-center grasp still works is up to 8.9 times that of a commercial parallel gripper, and in an orchard trial with no camera feedback it picked a peach with no visible damage. The paper is under review, a Korean patent is pending, and next I want to take the same scissor-linkage ideas toward wider applications, like deployable space structures and biomedical stents. This experience in deployable mechanism design sparked my interest in applications of deployable structures in aerospace as well!</p>
@@ -479,90 +506,8 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <hr class="title-spacer">
-
-    <!-- ==================== SELECTED PROJECTS (cards + their modals) ==================== -->
-    <section id="projects" class="pt-3">
-      <div class="text-center">
-        <h2 class="display-6 section-heading">selected projects</h2>
-      </div>
 
       <!-- Row 1 -->
-      <div class="container">
-        <div class="row">
-          <div class="col-md-6 col-12 mb-4">
-            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalHearo" data-location="Korea Economic Daily HQ" data-date="Mar 2024 - Jul 2024">
-              <img loading="lazy" decoding="async" src="media/hearo/cover.webp" alt="Hearo wearable bracelet" width="1600" height="838">
-              <div class="overlay-text"><span class="tag-row"><span class="tag">Startup</span><span class="tag">CAD</span><span class="tag">Pitching</span></span>ROKAF National Startup Competition</div>
-            </div>
-          </div>
-          <div class="col-md-6 col-12 mb-4">
-            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalMLO" data-location="Incheon International Airport" data-date="Jan 2024 - Oct 2025">
-              <img loading="lazy" decoding="async" src="media/mlo/cover.webp" alt="Military Liaison Office" width="1600" height="1600">
-              <div class="overlay-text"><span class="tag-row"><span class="tag">Interpretation</span><span class="tag">Protocol</span></span>Military Liaison Office</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Row 1 modals -->
-      <div class="modal fade" id="modalHearo" tabindex="-1" aria-labelledby="modalHearoLabel" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title" id="modalHearoLabel">Hearo</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-              <p>Hearo is a concept for a bracelet that helps deaf and hard-of-hearing people catch the sounds that matter. We came up with it for the Republic of Korea Air Force (ROKAF) National Startup Competition (공군창업경진대회), as a team of active-duty airmen.</p>
-              <p>The idea came from our own lives. During noisy activities like shooting practice, it's hard to hear anyone calling you, and we wanted a fix. Hearo uses an Arduino Nano BLE Sense, which has a microphone built in, running a custom sound-recognition AI we set up to pick out specific sounds, like the wearer's name. When it hears one, the bracelet vibrates and shows which direction the sound came from.</p>
-              <div class="media-slot" data-kind="Video"><strong>HRO-1: The demo</strong><span>The Arduino picking up a name and buzzing, even as a rough phone clip. It turns &#8220;concept&#8221; into &#8220;we got it working&#8221;.</span><code>media/hearo/demo.mp4</code></div>
-              <p>Being in the military shaped the whole project. We had limited internet, hardly any materials, and only our evening free time. So we didn't chase a polished prototype. We put the effort where it could count: getting the sound recognition to work, a realistic manufacturing plan, and a profit model, including the government policies and subsidies that could support it down the road.</p>
-              <figure class="sheet-fig">
-                <img loading="lazy" decoding="async" src="media/hearo/cad.webp" class="rounded" alt="Hearo bracelet CAD model" width="500" height="425">
-                <figcaption class="fig-caption">A CAD model of the bracelet, made under limited conditions</figcaption>
-              </figure>
-              <p>We wrote a business plan and pitched it to a panel of judges, who liked the approach and where it could go. We made the top 13 teams and were invited to the award ceremony at &#8220;The Korea Economic Daily (한국경제신문사)&#8221; headquarters in Seoul.</p>
-              <div class="row g-3 justify-content-center sheet-figs">
-                <figure class="col-md-6 sheet-fig">
-                  <img loading="lazy" decoding="async" src="media/hearo/news.webp" class="rounded w-100" alt="Online news coverage of the ceremony" width="696" height="677">
-                  <figcaption class="fig-caption">A screenshot of South Korea's online news on the day of the ceremony.</figcaption>
-                </figure>
-                <figure class="col-md-6 sheet-fig">
-                  <img loading="lazy" decoding="async" src="media/hearo/award.webp" class="rounded" alt="Award ceremony" width="400" height="533">
-                  <figcaption class="fig-caption">We placed in 10th out of 441 teams and were awarded Honorable Mention (장려상). That's me when I was an Airman First Class (일등병).</figcaption>
-                </figure>
-              </div>
-              <p>It was my first taste of building something as a business and not only as a gadget: who makes it, what it costs, and who pays for it. It also showed me how much you can get done with a microcontroller and your evenings.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="modal fade" id="modalMLO" tabindex="-1" aria-labelledby="modalMLOLabel" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title" id="modalMLOLabel">Military Liaison Office</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-              <p>For my Korean military service, I decided to put my English skills to good use. I applied for the Korean-English military interpreter (어학병) enlistment program for the Republic of Korea Air Force.</p>
-              <p>After a translation and interpretation test as well as a series of interviews, I was officially recruited as an airman starting January of 2024. After basic training, I was stationed at one of the biggest international airports on the globe, Incheon International Airport (ICN).</p>
-              <p>My main role was to assist the Chief of Military Protocol when high-ranking foreign military officials required English translation aid and protocol. I also conducted protocol for Korean officials on their way to and from their business trips. Spending my time here, I experienced international diplomacy firsthand and had the honor of making countless precious memories talking to diplomats and generals coming to Korea from across the world.</p>
-              <p>P.S. Spending about a year and a half inside an airport, it feels like you're Tom Hanks from the movie 'The Terminal' (2004).</p>
-              <figure class="sheet-fig">
-                <img loading="lazy" decoding="async" src="media/mlo/sunset.webp" class="rounded" alt="Sunset at Incheon International Airport" width="500" height="375">
-                <figcaption class="fig-caption">The beautiful sunset of ICN Airport</figcaption>
-              </figure>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Row 2 -->
       <div class="container">
         <div class="row">
           <div class="col-md-6 col-12 mb-4">
@@ -580,7 +525,7 @@
         </div>
       </div>
 
-      <!-- Row 2 modals -->
+      <!-- Row 1 modals -->
       <div class="modal fade" id="modalJGS" tabindex="-1" aria-labelledby="modalJGSLabel" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
           <div class="modal-content">
@@ -659,7 +604,7 @@
         </div>
       </div>
 
-      <!-- Row 3 -->
+      <!-- Row 2 -->
       <div class="container">
         <div class="row">
           <div class="col-md-6 col-12 mb-4">
@@ -677,7 +622,7 @@
         </div>
       </div>
 
-      <!-- Row 3 modals -->
+      <!-- Row 2 modals -->
       <div class="modal fade" id="modal23EoulBB" tabindex="-1" aria-labelledby="modal23EoulBBLabel" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
           <div class="modal-content">
@@ -750,28 +695,93 @@
       </div>
       <div class="container">
         <div class="row justify-content-center">
-          <div class="col-lg-4 col-md-6 col-12 mb-4">
+          <div class="col-md-6 col-12 mb-4">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalHearo" data-location="Korea Economic Daily HQ" data-date="Mar 2024 - Jul 2024">
+              <img loading="lazy" decoding="async" src="media/hearo/cover.webp" alt="Hearo wearable bracelet" width="1600" height="838">
+              <div class="overlay-text"><span class="tag-row"><span class="tag">Startup</span><span class="tag">CAD</span><span class="tag">Pitching</span></span>ROKAF National Startup Competition</div>
+            </div>
+          </div>
+          <div class="col-md-6 col-12 mb-4">
             <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalESafe" data-location="Korea University" data-date="Sep 2025 - Feb 2026">
               <img loading="lazy" decoding="async" src="media/esafe/cover.webp" alt="E-Safe Solutions IMSDC safety module" width="1600" height="1109">
               <div class="overlay-text"><span class="tag-row"><span class="tag">PCB Design</span><span class="tag">Functional Safety</span><span class="tag">Startup</span></span>E-Safe Solutions</div>
             </div>
           </div>
-          <div class="col-lg-4 col-md-6 col-12 mb-4">
-            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalWeb" data-location="Personal project" data-date="Feb 2025 - Mar 2025">
-              <img loading="lazy" decoding="async" src="media/mini-projects/website-cover.webp" alt="Personal website" width="666" height="326">
-              <div class="overlay-text"><span class="tag-row"><span class="tag">HTML/CSS</span><span class="tag">JavaScript</span></span>Making my own Website</div>
+          <div class="col-md-6 col-12 mb-4">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalMLO" data-location="Incheon International Airport" data-date="Jan 2024 - Oct 2025">
+              <img loading="lazy" decoding="async" src="media/mlo/cover.webp" alt="Military Liaison Office" width="1600" height="1600">
+              <div class="overlay-text"><span class="tag-row"><span class="tag">Interpretation</span><span class="tag">Protocol</span></span>Military Liaison Office</div>
             </div>
           </div>
-          <div class="col-lg-4 col-md-6 col-12 mb-4">
+          <div class="col-md-6 col-12 mb-4">
             <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modaleoulmini" data-location="Korea University" data-date="Mar 2023 - Dec 2023">
               <img loading="lazy" decoding="async" src="media/mini-projects/eoul-cover.webp" alt="E-Formula team seminars" width="1080" height="1440">
               <div class="overlay-text"><span class="tag-row"><span class="tag">CATIA</span><span class="tag">SolidWorks</span><span class="tag">Teaching</span></span>E-Formula Team Seminars</div>
+            </div>
+          </div>
+          <div class="col-md-6 col-12 mb-4">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalWeb" data-location="Personal project" data-date="Feb 2025 - Mar 2025">
+              <img loading="lazy" decoding="async" src="media/mini-projects/website-cover.webp" alt="Personal website" width="666" height="326">
+              <div class="overlay-text"><span class="tag-row"><span class="tag">HTML/CSS</span><span class="tag">JavaScript</span></span>Making my own Website</div>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Mini project modals -->
+      <div class="modal fade" id="modalHearo" tabindex="-1" aria-labelledby="modalHearoLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modalHearoLabel">Hearo</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p>Hearo is a concept for a bracelet that helps deaf and hard-of-hearing people catch the sounds that matter. We came up with it for the Republic of Korea Air Force (ROKAF) National Startup Competition (공군창업경진대회), as a team of active-duty airmen.</p>
+              <p>The idea came from our own lives. During noisy activities like shooting practice, it's hard to hear anyone calling you, and we wanted a fix. Hearo uses an Arduino Nano BLE Sense, which has a microphone built in, running a custom sound-recognition AI we set up to pick out specific sounds, like the wearer's name. When it hears one, the bracelet vibrates and shows which direction the sound came from.</p>
+              <div class="media-slot" data-kind="Video"><strong>HRO-1: The demo</strong><span>The Arduino picking up a name and buzzing, even as a rough phone clip. It turns &#8220;concept&#8221; into &#8220;we got it working&#8221;.</span><code>media/hearo/demo.mp4</code></div>
+              <p>Being in the military shaped the whole project. We had limited internet, hardly any materials, and only our evening free time. So we didn't chase a polished prototype. We put the effort where it could count: getting the sound recognition to work, a realistic manufacturing plan, and a profit model, including the government policies and subsidies that could support it down the road.</p>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/hearo/cad.webp" class="rounded" alt="Hearo bracelet CAD model" width="500" height="425">
+                <figcaption class="fig-caption">A CAD model of the bracelet, made under limited conditions</figcaption>
+              </figure>
+              <p>We wrote a business plan and pitched it to a panel of judges, who liked the approach and where it could go. We made the top 13 teams and were invited to the award ceremony at &#8220;The Korea Economic Daily (한국경제신문사)&#8221; headquarters in Seoul.</p>
+              <div class="row g-3 justify-content-center sheet-figs">
+                <figure class="col-md-6 sheet-fig">
+                  <img loading="lazy" decoding="async" src="media/hearo/news.webp" class="rounded w-100" alt="Online news coverage of the ceremony" width="696" height="677">
+                  <figcaption class="fig-caption">A screenshot of South Korea's online news on the day of the ceremony.</figcaption>
+                </figure>
+                <figure class="col-md-6 sheet-fig">
+                  <img loading="lazy" decoding="async" src="media/hearo/award.webp" class="rounded" alt="Award ceremony" width="400" height="533">
+                  <figcaption class="fig-caption">We placed in 10th out of 441 teams and were awarded Honorable Mention (장려상). That's me when I was an Airman First Class (일등병).</figcaption>
+                </figure>
+              </div>
+              <p>It was my first taste of building something as a business and not only as a gadget: who makes it, what it costs, and who pays for it. It also showed me how much you can get done with a microcontroller and your evenings.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal fade" id="modalMLO" tabindex="-1" aria-labelledby="modalMLOLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modalMLOLabel">Military Liaison Office</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p>For my Korean military service, I decided to put my English skills to good use. I applied for the Korean-English military interpreter (어학병) enlistment program for the Republic of Korea Air Force.</p>
+              <p>After a translation and interpretation test as well as a series of interviews, I was officially recruited as an airman starting January of 2024. After basic training, I was stationed at one of the biggest international airports on the globe, Incheon International Airport (ICN).</p>
+              <p>My main role was to assist the Chief of Military Protocol when high-ranking foreign military officials required English translation aid and protocol. I also conducted protocol for Korean officials on their way to and from their business trips. Spending my time here, I experienced international diplomacy firsthand and had the honor of making countless precious memories talking to diplomats and generals coming to Korea from across the world.</p>
+              <p>P.S. Spending about a year and a half inside an airport, it feels like you're Tom Hanks from the movie 'The Terminal' (2004).</p>
+              <figure class="sheet-fig">
+                <img loading="lazy" decoding="async" src="media/mlo/sunset.webp" class="rounded" alt="Sunset at Incheon International Airport" width="500" height="375">
+                <figcaption class="fig-caption">The beautiful sunset of ICN Airport</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="modal fade" id="modalESafe" tabindex="-1" aria-labelledby="modalESafeLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
           <div class="modal-content">
@@ -1021,12 +1031,12 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
     <!-- ==================== SITE SCRIPTS ==================== -->
-    <script src="js/main.js?v=20261224a"></script>
+    <script src="js/main.js?v=20261224b"></script>
 
     <!-- ==================== SKILL GRAPH (data, radial layout, bloom, filters, bars, detail panel) ==================== -->
-    <script src="js/skill-graph.js?v=20261224a"></script>
+    <script src="js/skill-graph.js?v=20261224b"></script>
 
     <!-- ==================== INK FIELD (ASCII layer over the sheet background; skipped for reduced motion) ==================== -->
-    <script src="js/ink-field.js?v=20261224a"></script>
+    <script src="js/ink-field.js?v=20261224b"></script>
   </body>
 </html>
