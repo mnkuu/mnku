@@ -281,9 +281,7 @@
      section titles  once, when they scroll into view (with the dimension
                      line above the section drawing outward)
      sheet titles    every time a detail sheet opens
-     card titles     typed in when the card scrolls into view, scrambled
-                     in place again on hover
-     buttons         on hover only, so labels read from the first frame
+   Cards and buttons stay readable: their labels never scramble.
    Skipped for visitors who asked for reduced motion. */
 (function () {
   if (!('IntersectionObserver' in window)) return;
@@ -291,10 +289,7 @@
 
   var TITLES = '.section-heading';
   var SHEET_TITLES = '.modal-title';
-  var CARDS = '.blur-on-hover';          /* the title is the loose text in the card's .overlay-text, after its tags */
-  var BUTTONS = '.updates-btn, .site-nav .nav-link, .pub-btn, .dial-badge';   /* the nav brand is run by "Hero absorbed into the nav" */
-  var HOVER_REPLAY = true;               /* false: buttons and cards decode once, when they come into view */
-  var BUTTON_SPEED = 0.6;                /* buttons run in this share of a title's time */
+  var BUTTON_SPEED = 0.6;                /* the nav brand runs in this share of a title's time */
 
   var HOT = '#$80&?', WARM = '+x=*';     /* glyphs the ink field cools through, minus the widest ones */
   var SLIM = '|/\\!';                    /* for narrow letters (i, j, l, t...), so glyphs do not pile up */
@@ -318,15 +313,6 @@
     var parent = found.parentNode;
     if (parent !== el && parent.childNodes.length === 1 && !parent.classList.contains('mag-in')) return parent;
     return wrap(found);
-  }
-
-  /* the same for a card: its title is the text that sits directly in the
-     overlay, next to the row of tags */
-  function looseTextOf(el) {
-    for (var node = el && el.firstChild; node; node = node.nextSibling) {
-      if (node.nodeType === 3 && node.nodeValue.trim()) return wrap(node);
-    }
-    return null;
   }
 
   function wrap(textNode) {
@@ -459,24 +445,6 @@
       });
     });
 
-    /* cards: the title types in with the card, and scrambles in place on hover */
-    Array.prototype.forEach.call(document.querySelectorAll(CARDS), function (card) {
-      var label = looseTextOf(card.querySelector('.overlay-text'));
-      if (!label) return;
-      label.classList.add('title-wait');
-      watch(card, function () { decode(label, { typed: true }); });
-      if (HOVER_REPLAY) card.addEventListener('pointerenter', function (e) {
-        if (e.pointerType !== 'touch' && !label.classList.contains('title-wait')) decode(label, { speed: BUTTON_SPEED });
-      });
-    });
-
-    /* buttons */
-    Array.prototype.forEach.call(document.querySelectorAll(BUTTONS), function (el) {
-      var label = labelOf(el), host = el.closest('a, button') || el;
-      if (!label) return;
-      function run() { decode(label, { speed: BUTTON_SPEED }); }
-      if (HOVER_REPLAY) host.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') run(); });
-    });
   }
 
   /* letter widths are measured, so wait for the web fonts */
@@ -941,11 +909,31 @@ document.addEventListener('DOMContentLoaded', function () {
   ];
   var FAST = 'hey, slow down! are you gonna skip all this content?';
   var END = 'phew, that was a long walk down.';
-  var sayTimer = 0, typeTimer = 0, quietUntil = 0;
+  var sayTimer = 0, typeTimer = 0, quietUntil = 0, saying = '';
   var ai = Math.floor(Math.random() * ABOUT.length), ii = Math.floor(Math.random() * ICE.length);
+
+  /* true if the bubble, holding this text, would sit on top of the page's content */
+  var CONTENT = '.hero-card, .updates-btn, .btnSwitch, .section-heading, .blur-on-hover, .pub-dock, .title-block, .sg';
+  function covers(text) {
+    var was = say.textContent;
+    say.textContent = text;
+    var b = bot.getBoundingClientRect(), x0 = b.left, x1 = x0 + say.offsetWidth, y1 = b.top - 10, y0 = y1 - say.offsetHeight;
+    say.textContent = was;
+    return Array.prototype.some.call(document.querySelectorAll(CONTENT), function (el) {
+      var r = el.getBoundingClientRect();
+      return r.width && r.left < x1 && r.right > x0 && r.top < y1 && r.bottom > y0;
+    });
+  }
+  function hush() {
+    clearTimeout(sayTimer); clearInterval(typeTimer);
+    say.classList.remove('is-on');
+    quietUntil = 0;
+  }
 
   function speak(text, hold) {
     if (small && small.matches) return;               /* walks in silence on phones */
+    if (covers(text)) return;                         /* never talks over the page */
+    saying = text;
     clearTimeout(sayTimer); clearInterval(typeTimer);
     var r = bot.getBoundingClientRect();
     say.style.left = Math.round(r.left) + 'px';
@@ -1018,6 +1006,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var y = window.scrollY, dy = y - lastY, t = performance.now();
     lastY = y;
     if (!dy) return;
+    if (busy() && covers(saying)) hush();             /* content has scrolled under the bubble */
     var dt = Math.max(8, t - lastT); lastT = t;
     speed = speed * 0.7 + 0.3 * Math.abs(dy) / dt * 1000;
     idle = 0;

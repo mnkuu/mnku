@@ -43,7 +43,7 @@
     <link rel="icon" type="image/png" href="media/favicon-32x32.png">
     <link rel="preload" href="fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/site.css?v=20261224b">
+    <link rel="stylesheet" href="css/site.css?v=20261225a">
   </head>
   <body>
     <a class="skip-link" href="#top">Skip to content</a>
@@ -76,7 +76,8 @@
       <div class="collapse navbar-collapse" id="siteNav">
         <ul class="navbar-nav ms-auto align-items-md-center gap-md-2 me-md-2">
           <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
-          <li class="nav-item"><a class="nav-link" href="#projects">Projects &amp; Research</a></li>
+          <li class="nav-item"><a class="nav-link" href="#research">Research</a></li>
+          <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
           <li class="nav-item"><a class="nav-link" href="#skills">Skills</a></li>
           <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
         </ul>
@@ -241,7 +242,7 @@
 
     <hr class="title-spacer">
 
-    <!-- ==================== PROJECTS AND RESEARCH (cards + their modals) ==================== -->
+    <!-- ==================== RESEARCH ==================== -->
     <!-- MEDIA SLOTS. The <div class="media-slot"> boxes inside the detail sheets (here and in the
          project sections) mark where a photo, clip or figure belongs. Visitors never see them;
          open the page as index.html?draft to show them. To fill one, replace the whole div with
@@ -252,15 +253,13 @@
            </figure>
          For a photo or a figure, leave out sheet-clip and put
          <img loading="lazy" decoding="async" src="..." class="rounded w-100" alt="..."> where the <video> is. -->
-    <section id="projects" class="pt-3">
+    <section id="research" class="pt-3">
       <div class="text-center">
-        <h2 class="display-6 section-heading">projects and research</h2>
+        <h2 class="display-6 section-heading">research</h2>
       </div>
-
-      <!-- Research: the two lab projects side by side, each with its dock, then the publications they led to -->
       <div class="container">
-        <div class="row" id="research">
-          <div class="col-lg-6 col-12 mb-4 dock-col">
+        <div class="row justify-content-center">
+          <div class="col-lg-8 col-12 mb-4">
             <div class="blur-on-hover has-dock" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalDG" data-location="MEKATEKA, independent research" data-date="Jan 2026 - Present">
               <img loading="lazy" decoding="async" src="media/deployable-gripper/cover.webp" alt="Deployable agri-gripper" width="665" height="376">
               <div class="overlay-text"><span class="tag-row"><span class="tag">Robotic Manipulation</span><span class="tag">Deployable Structures</span><span class="tag">CAD</span><span class="tag">3D Printing</span></span>Deployable Agri-Gripper</div>
@@ -287,37 +286,17 @@
                 <li class="pub-item">
                   <span class="pub-kind">Talk</span>
                   <span class="pub-body">KSME Annual Conference 2026<button type="button" class="pub-photo" data-bs-toggle="modal" data-bs-target="#modalKSME" aria-label="See photos from the KSME talk" title="See photos from the talk"><i class="bi bi-image" aria-hidden="true"></i></button><span class="pub-meta">Jeju ICC, Nov 11, 2026</span></span>
-                  <span class="pub-status">Oral Presentation</span>
+                  <span class="pub-status">Oral presentation</span>
                 </li>
               </ul>
             </div>
           </div>
-          <div class="col-lg-6 col-12 mb-4 dock-col">
-            <div class="blur-on-hover has-dock" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalABLE" data-location="MEKATEKA, nationally funded project" data-date="May 2026 - Present">
+        </div>
+        <div class="row justify-content-center">
+          <div class="col-lg-8 col-12 mb-4">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalABLE" data-location="MEKATEKA, nationally funded project" data-date="May 2026 - Present">
               <img loading="lazy" decoding="async" src="media/self-driving-lab/cover.webp" alt="Self-driving lab hardware" width="1206" height="669">
               <div class="overlay-text"><span class="tag-row"><span class="tag">Robotic Manipulation</span><span class="tag">Lab Automation</span><span class="tag">Gripper Design(CAD)</span></span>Self-Driving Lab</div>
-            </div>
-            <div class="pub-dock" role="group" aria-label="The Self-Driving Lab project at a glance">
-              <div class="pub-dock-head">
-                <span class="pub-dock-title">At a glance</span>
-                <span>As of Dec 2026</span>
-              </div>
-              <ul class="pub-list">
-                <li class="pub-item">
-                  <span class="pub-kind">Gripper</span>
-                  <span class="pub-body">A multifunctional gripper that handles 96-well plates and spin coaters<span class="pub-meta">My main role: end-effector design</span></span>
-                  <span class="pub-status is-open">Ongoing</span>
-                </li>
-                <li class="pub-item">
-                  <span class="pub-kind">Control</span>
-                  <span class="pub-body">A robot-arm procedure that automates microfabrication experiments for at least 8 hours<span class="pub-meta">Co-designed</span></span>
-                  <span class="pub-status is-open">Ongoing</span>
-                </li>
-                <li class="pub-item">
-                  <span class="pub-kind">Funding</span>
-                  <span class="pub-body">National Research Foundation of Korea<span class="pub-meta">Nationally funded project</span></span>
-                </li>
-              </ul>
             </div>
           </div>
         </div>
@@ -325,8 +304,8 @@
              Newest first, numbered as on the CV. Each part of a row has its own style:
              kind (outlined chip), status (dot; red .is-open = still in progress), title,
              venue (italic), year, my contribution (red chip). -->
-        <div class="row">
-          <div class="col-12 mb-4">
+        <div class="row justify-content-center">
+          <div class="col-lg-8 col-12 mb-4">
             <div class="title-block pub-block">
               <div class="tb-head">
                 <h3 class="tb-title">publications summary</h3>
@@ -337,7 +316,7 @@
                   <li class="pubs-row">
                     <span class="pubs-no">J3</span>
                     <div class="pubs-body">
-                      <div class="pubs-tags"><span class="pubs-kind">Journal</span><span class="pubs-status is-open">Under Review</span></div>
+                      <div class="pubs-tags"><span class="pubs-kind">Journal</span><span class="pubs-status is-open">Under review</span></div>
                       <p class="pubs-title">Retractable silicone pins for tunable soft-rigid contact in robotic grippers</p>
                       <p class="pubs-authors">J. Soh, W. Kim, J. Yoon, <strong>R. M. Chung</strong>, B. Choi, W. Kim, K. Kim*, G. X. Gu*, and D. D. Lim*</p>
                       <p class="pubs-meta"><span class="pubs-venue">Advanced Intelligent Systems</span><span class="pubs-year">2026</span><span class="pubs-role">Co-author</span></p>
@@ -346,7 +325,7 @@
                   <li class="pubs-row">
                     <span class="pubs-no">J2</span>
                     <div class="pubs-body">
-                      <div class="pubs-tags"><span class="pubs-kind">Journal</span><span class="pubs-status is-open">Under Review</span></div>
+                      <div class="pubs-tags"><span class="pubs-kind">Journal</span><span class="pubs-status is-open">Under review</span></div>
                       <p class="pubs-title">Prehensile tail-inspired normally locked joints for selective and power-free shape reconfiguration</p>
                       <p class="pubs-authors">J. Yoon, H. Choi, J. Soh, <strong>R. M. Chung</strong>, W. Kim, B. Choi, W. Kim, J. Park, S. Lee*, J. Min*, G. X. Gu*, and D. D. Lim*</p>
                       <p class="pubs-meta"><span class="pubs-venue">Advanced Science</span><span class="pubs-year">2026</span><span class="pubs-role">Co-author</span></p>
@@ -355,7 +334,7 @@
                   <li class="pubs-row">
                     <span class="pubs-no">J1</span>
                     <div class="pubs-body">
-                      <div class="pubs-tags"><span class="pubs-kind">Journal</span><span class="pubs-status is-open">Under Review</span></div>
+                      <div class="pubs-tags"><span class="pubs-kind">Journal</span><span class="pubs-status is-open">Under review</span></div>
                       <p class="pubs-title">A parametrically scalable compliant gripper for fruit harvesting: Mold-free additive manufacturing with reduced material and process waste</p>
                       <p class="pubs-authors"><strong>R. M. Chung</strong>&#8225;, B. Choi&#8225;, J. Soh, J. Yoon, Won. Kim, Woo. Kim, K. Kim*, and D. D. Lim*</p>
                       <p class="pubs-meta"><span class="pubs-venue">Int. J. of Precision Engineering and Manufacturing-Green Technology</span><span class="pubs-year">2026</span><span class="pubs-role">Co-first author</span><a class="pub-btn" href="https://drive.google.com/file/d/1-P-cxjxBw9ptroi5lK6ZzIkiCHFYMHXt/view?usp=sharing" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Preprint</a></p>
@@ -364,7 +343,7 @@
                   <li class="pubs-row">
                     <span class="pubs-no">C1</span>
                     <div class="pubs-body">
-                      <div class="pubs-tags"><span class="pubs-kind">Conference</span><span class="pubs-status">Oral Presentation</span></div>
+                      <div class="pubs-tags"><span class="pubs-kind">Conference</span><span class="pubs-status">Oral presentation</span></div>
                       <p class="pubs-title">A parametrically modifiable, waste-minimized compliant gripper for fruit harvesting</p>
                       <p class="pubs-authors"><strong>R. M. Chung</strong>, B. Choi, and D. D. Lim*</p>
                       <p class="pubs-meta"><span class="pubs-venue">KSME Annual Meeting, International Session, Jeju</span><span class="pubs-year">Nov 2026</span><span class="pubs-role">First author</span></p>
@@ -403,7 +382,7 @@
               <p class="sheet-lede">A 3D-printed robot end-effector for harvesting produce without bruising it. Using scissor linkages, it opens to about a diameter of 150 mm, closes down to 5 mm, and wraps around the fruit from three sides using a single linear actuator.</p>
 
               <h6 class="sheet-h">How it works</h6>
-              <p>It works like a bird's talon: no careful aiming, it just closes from every side at once. Three scissor linkages, set 120&#176; apart, are driven by one small linear actuator, and the only thing that touches the fruit are the soft silicone resin strips lining each arm. Because it closes from all sides, it pulls the fruit to the center even when the robot's aim is off. I quantified this data with a grasp-centering experiment comparing the centering rate of my gripper compared to a regular parallel gripper. (You can check the figure out in the pre-print! The button is down below)</p>
+              <p>It works like a bird's talon: no careful aiming, it just closes from every side at once. Three scissor linkages, set 120&#176; apart, are driven by one small linear actuator, and the only thing that touches the fruit are the soft silicone resin strips lining each arm. Because it closes from all sides, it pulls the fruit to the center even when the robot's aim is off. I quantified this data with a grasp-centering experiment comparing the centering rate of my gripper compared to a regular parallel gripper. The figure is in the preprint, linked below.</p>
               <div class="row g-3 justify-content-center sheet-figs">
                 <figure class="col-md-6 sheet-fig">
                   <img loading="lazy" decoding="async" src="media/deployable-gripper/open.webp" class="rounded w-100" alt="Deployable gripper, open" width="1600" height="1067">
@@ -419,7 +398,7 @@
               <p>The gripper's biggest advantage compared to conventional parallel grippers is the data-driven reparameterization process. The ratio between the two halves of each scissor linkage decides how wide the gripper opens, and that relationship fits in one closed-form curve. To fit a new crop, you look up the size distribution, read the aperture of the gripper off the curve, change the parameter in the CAD model, and print. No molds, no tooling, and a finished gripper in under a day.</p>
               
               <h6 class="sheet-h">Results, and what's next</h6>
-              <p>In testing, each strip applied a grip force of at most 4.16 N, below the damage thresholds reported for our target crops, while the grip held against a 19.4 N pull. The area where an off-center grasp still works is up to 8.9 times that of a commercial parallel gripper, and in an orchard trial with no camera feedback it picked a peach with no visible damage. The paper is under review, a Korean patent is pending, and next I want to take the same scissor-linkage ideas toward wider applications, like deployable space structures and biomedical stents. This experience in deployable mechanism design sparked my interest in applications of deployable structures in aerospace as well!</p>
+              <p>In testing, each strip applied a grip force of at most 4.16 N, below the damage thresholds reported for our target crops, while the grip held against a 19.4 N pull. The area where an off-center grasp still works is up to 8.9 times that of a commercial parallel gripper, and in an orchard trial with no camera feedback it picked a peach with no visible damage. The paper is under review, a Korean patent is pending, and next I want to take the same scissor-linkage ideas toward wider applications, like deployable space structures and biomedical stents. This experience in deployable mechanism design sparked my interest in applications of deployable structures in aerospace as well.</p>
               <!-- The clip plays by itself while it is on screen (script: "Clips in detail sheets").
                    To move it, move this whole <figure>. -->
               <figure class="sheet-fig sheet-clip">
@@ -505,6 +484,15 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <hr class="title-spacer">
+
+    <!-- ==================== SELECTED PROJECTS (cards + their modals) ==================== -->
+    <section id="projects" class="pt-3">
+      <div class="text-center">
+        <h2 class="display-6 section-heading">selected projects</h2>
       </div>
 
       <!-- Row 1 -->
@@ -695,31 +683,31 @@
       </div>
       <div class="container">
         <div class="row justify-content-center">
-          <div class="col-md-6 col-12 mb-4">
-            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalHearo" data-location="Korea Economic Daily HQ" data-date="Mar 2024 - Jul 2024">
+          <div class="col-lg-4 col-md-6 col-12 mb-4">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalHearo" data-location="Korea Economic Daily" data-date="Mar 2024 - Jul 2024">
               <img loading="lazy" decoding="async" src="media/hearo/cover.webp" alt="Hearo wearable bracelet" width="1600" height="838">
               <div class="overlay-text"><span class="tag-row"><span class="tag">Startup</span><span class="tag">CAD</span><span class="tag">Pitching</span></span>ROKAF National Startup Competition</div>
             </div>
           </div>
-          <div class="col-md-6 col-12 mb-4">
+          <div class="col-lg-4 col-md-6 col-12 mb-4">
             <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalESafe" data-location="Korea University" data-date="Sep 2025 - Feb 2026">
               <img loading="lazy" decoding="async" src="media/esafe/cover.webp" alt="E-Safe Solutions IMSDC safety module" width="1600" height="1109">
               <div class="overlay-text"><span class="tag-row"><span class="tag">PCB Design</span><span class="tag">Functional Safety</span><span class="tag">Startup</span></span>E-Safe Solutions</div>
             </div>
           </div>
-          <div class="col-md-6 col-12 mb-4">
-            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalMLO" data-location="Incheon International Airport" data-date="Jan 2024 - Oct 2025">
+          <div class="col-lg-4 col-md-6 col-12 mb-4">
+            <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalMLO" data-location="Incheon Airport" data-date="Jan 2024 - Oct 2025">
               <img loading="lazy" decoding="async" src="media/mlo/cover.webp" alt="Military Liaison Office" width="1600" height="1600">
               <div class="overlay-text"><span class="tag-row"><span class="tag">Interpretation</span><span class="tag">Protocol</span></span>Military Liaison Office</div>
             </div>
           </div>
-          <div class="col-md-6 col-12 mb-4">
+          <div class="col-lg-4 col-md-6 col-12 mb-4">
             <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modaleoulmini" data-location="Korea University" data-date="Mar 2023 - Dec 2023">
               <img loading="lazy" decoding="async" src="media/mini-projects/eoul-cover.webp" alt="E-Formula team seminars" width="1080" height="1440">
               <div class="overlay-text"><span class="tag-row"><span class="tag">CATIA</span><span class="tag">SolidWorks</span><span class="tag">Teaching</span></span>E-Formula Team Seminars</div>
             </div>
           </div>
-          <div class="col-md-6 col-12 mb-4">
+          <div class="col-lg-4 col-md-6 col-12 mb-4">
             <div class="blur-on-hover" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modalWeb" data-location="Personal project" data-date="Feb 2025 - Mar 2025">
               <img loading="lazy" decoding="async" src="media/mini-projects/website-cover.webp" alt="Personal website" width="666" height="326">
               <div class="overlay-text"><span class="tag-row"><span class="tag">HTML/CSS</span><span class="tag">JavaScript</span></span>Making my own Website</div>
@@ -813,7 +801,7 @@
             <div class="modal-body">
               <p>As a corporal in the Air Force, I had nothing to do during my free time. Of course there was always going to the gym, playing video games with my mates, but none of that was fulfilling to the mind. After deep consideration of how to spend my time, I decided to study the basics of HTML. 'Cause why not? I had nothing else to do anyway.</p>
               <p>After experimenting with some HTML and CSS, I naturally wanted to make my own website. Rather than explaining my projects to every new person I meet, I thought it would be a good way to introduce myself and my projects in a more orderly fashion.<br>Learning Bootstrap helped me a lot in organizing code and adding effects.<br>After a certain point I started building it with AI, because it's much more efficient.<br>This website is the result of my HTML learning journey. I hope you enjoy reading.</p>
-              <p>P.S. I'm still learning so please mind the bugs!!</p>
+              <p>P.S. I'm still learning so please mind the bugs.</p>
               <div class="sheet-row">
                 <figure class="sheet-fig">
                   <img loading="lazy" decoding="async" src="media/mini-projects/website-early.webp" class="rounded" alt="An early version of this website" width="700" height="525">
@@ -1031,12 +1019,12 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
     <!-- ==================== SITE SCRIPTS ==================== -->
-    <script src="js/main.js?v=20261224b"></script>
+    <script src="js/main.js?v=20261225a"></script>
 
     <!-- ==================== SKILL GRAPH (data, radial layout, bloom, filters, bars, detail panel) ==================== -->
-    <script src="js/skill-graph.js?v=20261224b"></script>
+    <script src="js/skill-graph.js?v=20261225a"></script>
 
     <!-- ==================== INK FIELD (ASCII layer over the sheet background; skipped for reduced motion) ==================== -->
-    <script src="js/ink-field.js?v=20261224b"></script>
+    <script src="js/ink-field.js?v=20261225a"></script>
   </body>
 </html>

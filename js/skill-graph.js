@@ -10,7 +10,8 @@
            kids and it shows the average of its kids
      d     one line for the detail panel (optional)
      u     keys from PROJECTS where I used it (optional)
-     kids  sub-skills (optional) */
+     kids  sub-skills (optional)
+     brief on a discipline only: the line phones show in place of the graph */
 (function () {
   var host = document.getElementById('skillGraph');
   if (!host || !document.createElementNS) return;
@@ -40,7 +41,9 @@
 
   /* color: 1 to 6, the --sg-N discipline colors in the stylesheet */
   var TREE = [
-    { name: 'Mechanical', color: 1, d: 'Designing parts and mechanisms, from the first sketch to a CAD model that can be built.', kids: [
+    { name: 'Mechanical', color: 1, 
+      brief: 'CAD (Fusion 360, SolidWorks, CATIA, Siemens NX, PTC Creo), compliant mechanisms, deployable structures, FEA (COMSOL)',
+      d: 'Designing parts and mechanisms, from the first sketch to a CAD model that can be built.', kids: [
       { name: 'CAD', d: '3D modelling across five packages.', kids: [
         { name: 'SolidWorks', r: 4, d: 'Certified SOLIDWORKS Associate (CSWA) since Aug 2025.' },
         { name: 'CATIA', r: 4, d: 'Laid out the 2023 battery box in CATIA and taught the basics to freshmen.', u: ['bb23', 'sem'] },
@@ -63,7 +66,9 @@
       ] }
     ] },
 
-    { name: 'Fabrication', color: 2, d: 'Turning a model into a real part, by printer, laser or grinder.', kids: [
+    { name: 'Fabrication', color: 2, 
+      brief: '3D printing (FFF, SLA, SLS), rapid prototyping, laser cutting, welding, grinding, power tools',
+      d: 'Turning a model into a real part, by printer, laser or grinder.', kids: [
       { name: '3D Printing', kids: [
         { name: 'FFF printing', f: 'FFF printing (also called FDM)', r: 4, d: 'Filament printing: gripper parts, battery-box holsters and most of my prototypes.', u: ['dg', 'bb23', 'sdl'] },
         { name: 'SLA printing', f: 'SLA (resin) printing', r: 4, d: 'Used to evaluate print-in-place fidelity for the agri-gripper.', u: ['dg'] },
@@ -79,7 +84,9 @@
       ] }
     ] },
 
-    { name: 'Robotics', color: 3, d: 'End-effectors, and the testing that shows they work.', kids: [
+    { name: 'Robotics', color: 3, 
+      brief: 'Gripper design, grip force and pull-out tests, field testing, lab automation, robot arm operation',
+      d: 'End-effectors, and the testing that shows they work.', kids: [
       { name: 'End-Effectors', kids: [
         { name: 'Gripper design', r: 4.5, d: 'From the fruit-harvesting gripper to a multi-function hand for lab automation.', u: ['dg', 'sdl'] },
         { name: 'Multi-function tooling', r: 3.5, d: 'One gripper that does several jobs, so the robot rarely stops to swap tools.', u: ['sdl'] },
@@ -97,7 +104,9 @@
       { name: 'Robot arm operation', r: 4, d: 'Running the robot arm my end-effectors are mounted on, mainly by joint-coordinate articulation. Now learning other ways to drive it.', u: ['dg', 'sdl'] }
     ] },
 
-    { name: 'Electronics', color: 4, d: 'Circuits, boards and high-voltage safety, learned over two Formula Student seasons.', kids: [
+    { name: 'Electronics', color: 4, 
+      brief: 'PCB design (EasyEDA), soldering, Arduino, servo and actuator control, EV safety circuits (RTDS, TSAL)',
+      d: 'Circuits, boards and high-voltage safety, learned over two Formula Student seasons.', kids: [
       { name: 'PCB Design', kids: [
         { name: 'EasyEDA', r: 3.5, d: "The tool I drew the 2023 racecar's boards in.", u: ['pcb23'] },
         { name: 'Schematic & layout', f: 'Schematic design & board layout', r: 3.5, d: 'Choosing parts and routing signals so they arrive reliably, as on the RTDS board.', u: ['pcb23'] }
@@ -122,7 +131,9 @@
       ] }
     ] },
 
-    { name: 'Software', color: 5, d: 'Code for robots, for analysis, and for this website.', kids: [
+    { name: 'Software', color: 5, 
+      brief: 'C++, MATLAB, Python, HTML / CSS, JavaScript, Excel modelling',
+      d: 'Code for robots, for analysis, and for this website.', kids: [
       { name: 'C++', r: 4, d: "Controls the linear actuator that opens and closes the agri-gripper. Also the brachiating robot's Arduino firmware.", u: ['dg', 'brach'] },
       { name: 'MATLAB', r: 3.5, d: 'Used in my automation control, finite element method and numerical analysis courses (A in numerical analysis).' },
       { name: 'Python', r: 3.5, d: 'Data-analytics coursework at Korea University, and work at the MEKATEKA lab.' },
@@ -144,7 +155,9 @@
       ] }
     ] },
 
-    { name: 'Communication', color: 6, d: 'Writing it up, presenting it and passing it on, in two languages.', kids: [
+    { name: 'Communication', color: 6, 
+      brief: 'English, Korean, Japanese (studying for JLPT N3), military interpretation, journal writing, conference talks, CAD seminars',
+      d: 'Writing it up, presenting it and passing it on, in two languages.', kids: [
       { name: 'Writing', kids: [
         { name: 'Manuscript & figures', f: 'Journal manuscript & scientific figure design', r: 3.5, d: 'Wrote my first journal paper, under review at IJ-PEMGT, and designed its figures.', u: ['dg'] },
         { name: 'Patent application', r: 3, d: "I wrote the invention description (발명내용 설명서) that the gripper's patent evaluation was based on. Korean application filed Nov 2026.", u: ['dg'] },
@@ -186,7 +199,7 @@
     var n = { id: 'n' + all.length, name: raw.name, full: raw.f || raw.name, desc: raw.d || '', r: raw.r == null ? null : raw.r,
               used: raw.u || [], depth: parent.depth + 1, parent: parent, kids: [] };
     n.disc = parent.depth === 0 ? n : parent.disc;
-    if (parent.depth === 0) n.color = raw.color;
+    if (parent.depth === 0) { n.color = raw.color; n.brief = raw.brief || ''; }
     all.push(n); byId[n.id] = n; parent.kids.push(n);
     (raw.kids || []).forEach(function (k) { make(k, n); });
   }
@@ -305,10 +318,10 @@
     n.el = g; n.text = t;
   });
 
-  /* phones: each discipline with its main skills, in place of the graph (styles: .sg-brief) */
+  /* phones: each discipline with its brief line, in place of the graph (styles: .sg-brief) */
   host.querySelector('.sg-brief-list').innerHTML = root.kids.map(function (d) {
     return '<li><h3 class="sg-brief-name"><i class="sg-swatch" style="--c:' + cvar(d) + '" aria-hidden="true"></i>' + esc(d.name) + '</h3>' +
-      '<p class="sg-brief-skills">' + d.kids.map(function (k) { return esc(k.name); }).join(', ') + '</p></li>';
+      '<p class="sg-brief-skills">' + esc(d.brief || d.kids.map(function (k) { return k.name; }).join(', ')) + '</p></li>';
   }).join('');
 
   /* size the drawing to its longest spoke; runs again once the web fonts have loaded,
