@@ -85,6 +85,7 @@
   --glass-border: rgba(255, 255, 255, 0.78);
   --modal-bg: #ffffff;
   --card-shadow: 0 14px 30px rgba(16, 42, 74, 0.14);
+  --card-shadow-hover: 0 22px 40px rgba(16, 42, 74, 0.22);
   /* Two families, both self-hosted (see @font-face above). The plain sans-serif at the end
      is only the safety net: it shows while a file loads and covers Korean characters. */
   --font-display: "Funnel Display", "Host Grotesk", sans-serif;   /* titles */
@@ -124,6 +125,7 @@
   --glass-border: rgba(125, 211, 252, 0.36);
   --modal-bg: #0f172a;
   --card-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+  --card-shadow-hover: 0 22px 40px rgba(0, 0, 0, 0.55);
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 5.75rem; }
@@ -231,15 +233,19 @@ button:focus-visible,
 }
 
 .walk-bot.is-step { transform: translateY(-1px); }
+/* while the title panel is in view the robot is up there, not here */
+.walk-bot.is-away,
+.walk-bot.is-away.is-hover { opacity: 0; }
 /* under the mouse: full strength and one small hop (see main.js) */
 .walk-bot.is-hover { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .walk-bot.is-hover { animation: walk-hop 320ms ease-out; }
 }
 @keyframes walk-hop { 40% { transform: translateY(-6px); } }
-.walk-bot .bot-red { color: var(--accent); }
+.walk-bot .bot-red, .hero-bot .bot-red { color: var(--accent); }
 /* the antenna, drawn smaller than the body and centred over the head */
-.walk-bot .bot-ant {
+.walk-bot .bot-ant,
+.hero-bot .bot-ant {
   display: block;
   font-size: 0.6em;
   line-height: 1;
@@ -291,7 +297,8 @@ button:focus-visible,
 
 /* phones: smaller, and silent */
 @media (max-width: 767.98px) {
-  .walk-bot { font-size: 12px; left: 4px; opacity: 0.6; }
+  .walk-bot { font-size: 12px; left: 4px; }
+  .walk-bot:not(.is-away) { opacity: 0.6; }
   .walk-say { display: none; }
 }
 
@@ -434,28 +441,8 @@ button:focus-visible,
   justify-content: center;
 }
 
-.hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 0.5rem;
-  font-family: var(--font-label);
-  font-size: 1rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: lowercase;
-  color: var(--ink-soft);
-}
-
-.hero-eyebrow::before,
-.hero-eyebrow::after {
-  content: "";
-  width: 36px;
-  height: 1px;
-  background: var(--rule);
-}
-
 .hero .display-1 {
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: var(--track-title);
@@ -463,30 +450,123 @@ button:focus-visible,
   text-wrap: balance;
 }
 
-/* the overline, the name, the subtitle and the research interests share one
-   frosted card, like the nav, so the waves never run through them */
+/* the title panel, laid out like a drawing sheet (the contact block's sibling):
+   a head row, the name over the robot's line, and the research interests in
+   ruled cells along the bottom edge */
 .hero-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 54rem;
-  padding: 1.5rem 2.75rem 1.5rem;
+  width: 54rem;
+  max-width: 100%;
+  overflow: hidden;
   border: 1px solid var(--rule);
-  border-radius: 24px;
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
+  border-radius: 16px;
+  background: var(--panel);
   box-shadow: 0 8px 25px rgba(16, 42, 74, 0.1);
+  text-align: left;
+}
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 2rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.hero-field { color: var(--ink); }
+
+/* the red index diamond the sheet titles carry */
+.hero-field::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.75rem;
+  background: var(--accent);
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.hero-main { padding: 1rem 2rem; }
+
+/* the robot's line: it stands on the rule, its words beside it, its prints behind it */
+.hero-walk {
+  position: relative;
+  height: 68px;
+  margin: 0.25rem 0 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero-walk .hero-bot,
+.hero-walk .hero-print {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  overflow: visible;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  line-height: 1.12;
+  color: var(--ink);
+}
+
+.hero-walk .hero-bot { font-size: 15px; }
+.hero-walk .hero-print { bottom: -4px; font-size: 12px; animation: walk-print-fade 3s ease-in forwards; }
+
+.hero-walk .hero-say {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 0;
+  width: max-content;
+  max-width: 30rem;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.hero-walk .hero-say.is-on { opacity: 1; }
+
+.hero-interests {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  border-top: 1px solid var(--rule);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.hero-interests-label {
+  margin: 0;
+  padding: 1rem 0 1rem 2rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.hero-interests ul {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-interests li {
+  padding: 1rem;
+  border-left: 1px solid var(--rule);
+  font-weight: 600;
+  color: var(--ink);
 }
 
 /* holds the card and, beside it, the umbrella and towel: they are positioned
    against this box, which is the card's size, not against the card itself,
    which shrinks under the nav on scroll */
 .hero-stage { position: relative; max-width: 100%; }
-
-.name-frame { display: block; }
-.name-frame .display-1 { margin: 0; }
 
 /* section titles: plain type on a small solid backing, so the waves never run through them */
 .section-heading {
@@ -497,23 +577,13 @@ button:focus-visible,
   background: var(--paper-b);
 }
 
-/* inside the card: a hairline between the name and what follows */
-.hero-lede {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--rule);
-  max-width: 44rem;
-}
-
-.hero-lede .display-6 { margin-top: 0; }
 .hero .hero-actions { margin-top: 1rem !important; }
-.hero-lede .hero-interests { margin-bottom: 0; text-wrap: balance; }
 
 [data-bs-theme="dark"] .hero-card { box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35); }
 
 .hero .display-6 {
-  max-width: 42rem;
-  margin: 1rem auto 0;
+  max-width: 36rem;
+  margin: 0;
   line-height: 1.3;
   font-family: var(--font-sans);
   font-size: 1.25rem;
@@ -792,7 +862,7 @@ hr.title-spacer::after  { right: 0; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: filter 180ms ease;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
 }
 
 .blur-on-hover .overlay-text {
@@ -809,6 +879,7 @@ hr.title-spacer::after  { right: 0; }
   text-align: left;
   padding: 2.75rem 1.25rem 1rem;
   background: linear-gradient(transparent, rgba(5, 11, 17, 0.92));
+  transition: padding 280ms ease;
   z-index: 1;
 }
 
@@ -847,11 +918,14 @@ hr.title-spacer::after  { right: 0; }
   pointer-events: none;
 }
 
-.blur-on-hover:hover img { filter: brightness(0.85); }
+.blur-on-hover:hover img { filter: brightness(0.78); transform: scale(1.045); }
+.blur-on-hover:hover .overlay-text { padding-bottom: 1.25rem; }
 
 .blur-on-hover:hover,
 .blur-on-hover:focus-visible {
+  transform: translateY(-6px);
   border-color: var(--accent);
+  box-shadow: var(--card-shadow-hover);
 }
 
 /* --------------------------------------------------------------------------
@@ -1082,13 +1156,6 @@ hr.title-spacer::after  { right: 0; }
   background: var(--accent);
   color: var(--accent-contrast);
   transform: translateY(-1px);
-}
-
-.hero-interests {
-  font-family: var(--font-label);
-  font-size: 1.125rem;
-  color: var(--ink-soft);
-  margin: 0.75rem 0 0.25rem;
 }
 
 .edu-line {
@@ -2475,7 +2542,7 @@ html,
 .site-nav .nav-link:active { transform: scale(0.95); transition-duration: 80ms; }
 .theme-toggle:active { transform: scale(0.92); }
 .updates-btn:active { transform: translateY(-1px) scale(0.97); transition-duration: 90ms; }
-.blur-on-hover:active { transform: scale(0.985); transition-duration: 100ms; }
+.blur-on-hover:active { transform: translateY(-2px) scale(0.985); transition-duration: 100ms; }
 .btnSwitch:active .image-container { transform: translate(-50%, -50%) scale(0.985); transition-duration: 120ms; }
 .modal .btn-close:active { transform: scale(0.9); }
 
@@ -2592,12 +2659,13 @@ html,
 
   .hero { min-height: auto; padding: 1.25rem 1rem 1rem; justify-content: flex-start; }
   .hero .display-1 { font-size: clamp(2.2rem, 11vw, 3.4rem); }
-  .hero .display-6 { font-size: 1.125rem; margin-top: 0; }
-  .hero-eyebrow { font-size: 0.8125rem; gap: 0.5rem; margin-bottom: 0.5rem; }
-  .hero-interests { font-size: 0.875rem; margin-top: 0.75rem; }
-  .hero-eyebrow::before, .hero-eyebrow::after { width: 22px; }
-  .hero-card { padding: 1rem 1rem 1.25rem; border-radius: 24px; }
-  .hero-lede { margin-top: 0.75rem; padding-top: 0.75rem; }
+  .hero .display-6 { font-size: 1.125rem; }
+  .hero-head { padding: 0.75rem 1rem; font-size: 0.8125rem; }
+  .hero-main { padding: 1rem; }
+  .hero-interests { grid-template-columns: minmax(0, 1fr); }
+  .hero-interests-label { padding: 0.75rem 1rem 0.5rem; }
+  .hero-interests ul { grid-template-columns: minmax(0, 1fr); }
+  .hero-interests li { padding: 0.5rem 1rem; border-left: 0; border-top: 1px solid var(--rule); }
   .circle-container { width: min(320px, 86vw); height: min(320px, 86vw); }
 
   .blur-on-hover { height: 240px; }
