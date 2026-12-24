@@ -821,10 +821,7 @@ document.addEventListener('DOMContentLoaded', function () {
    On wider screens it also talks, in a bubble: a greeting, a line about Ryan
    when clicked, an ice-breaker when left alone, a word when the page is
    flung past too fast, and a note at the end. On phones it walks in silence.
-   While the title panel is in view it lives there instead, on the line under
-   the name: it walks in when the page opens, follows the mouse along the
-   line, and says its lines beside itself. Scrolled past, it is back on the sand.
-   (styles: "Walking robot" and "the robot's line") */
+   (styles: "Walking robot") */
 (function () {
   var bot = document.createElement('pre');
   bot.className = 'walk-bot';
@@ -849,26 +846,16 @@ document.addEventListener('DOMContentLoaded', function () {
   var small = window.matchMedia && window.matchMedia('(max-width: 767.98px)');
   var dir = 'down', step = 0, walked = 0, lastY = window.scrollY, idle = 0, side = 0, lean = 0, hover = false;
 
-  /* its place in the title panel */
-  var strip = document.querySelector('.hero-walk'), panel = document.querySelector('.hero-card');
-  var heroBot = document.createElement('pre'), heroSay = document.createElement('div');
-  heroBot.className = 'hero-bot'; heroSay.className = 'hero-say';
-  if (strip) { strip.appendChild(heroBot); strip.appendChild(heroSay); }
-  var home = false;                                  /* true while it is up in the panel */
-  function here() { return home ? heroBot : bot; }
-
   function draw(blink) {
     var a = ANT[String(lean)];
     var body = BODY[hover ? 'wave' : dir].replace('=', '<span class="bot-red">=</span>');
     /* the antenna is drawn in a smaller block of its own (styles: .bot-ant) */
     bot.innerHTML = '<span class="bot-ant">' + a[0].replace('o', '<span class="bot-red">o</span>') + '\n' + a[1] + '</span>' +
       (blink ? HEAD.blink : HEAD[hover ? 'down' : dir]) + '\n' + body + '\n' + LEGS[step % 4];
-    heroBot.innerHTML = bot.innerHTML;
     bot.classList.toggle('is-step', step % 2 === 1);
   }
 
   function footprint() {
-    if (home) return;
     var r = bot.getBoundingClientRect();
     var f = document.createElement('span');
     f.textContent = ':';
@@ -939,40 +926,36 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function hush() {
     clearTimeout(sayTimer); clearInterval(typeTimer);
-    say.classList.remove('is-on'); heroSay.classList.remove('is-on');
+    say.classList.remove('is-on');
     quietUntil = 0;
   }
 
   function speak(text, hold) {
     if (small && small.matches) return;               /* walks in silence on phones */
-    if (!home && covers(text)) return;                /* never talks over the page */
-    hush();
+    if (covers(text)) return;                         /* never talks over the page */
     saying = text;
-    var out = home ? heroSay : say;
-    if (home) placeSay();
-    else {
-      var r = bot.getBoundingClientRect();
-      say.style.left = Math.round(r.left) + 'px';
-      say.style.top = Math.round(r.top - 10) + 'px';
-    }
-    out.textContent = '';
-    out.classList.add('is-on');
+    clearTimeout(sayTimer); clearInterval(typeTimer);
+    var r = bot.getBoundingClientRect();
+    say.style.left = Math.round(r.left) + 'px';
+    say.style.top = Math.round(r.top - 10) + 'px';
+    say.textContent = '';
+    say.classList.add('is-on');
     var n = motion ? 0 : text.length;
-    out.textContent = text.slice(0, n);
+    say.textContent = text.slice(0, n);
     if (n < text.length) typeTimer = setInterval(function () {
-      n++; out.textContent = text.slice(0, n);
+      n++; say.textContent = text.slice(0, n);
       if (n >= text.length) clearInterval(typeTimer);
     }, 28);
     var ms = hold || 2600 + text.length * 45;
     quietUntil = Date.now() + ms;
-    sayTimer = setTimeout(function () { out.classList.remove('is-on'); }, ms);
+    sayTimer = setTimeout(function () { say.classList.remove('is-on'); }, ms);
   }
   function busy() { return Date.now() < quietUntil; }
 
   /* the robot sits under the page, so clicks are caught on the document:
      a click on its spot that isn't on a link, button or card makes it talk */
   function onBot(e) {
-    var r = here().getBoundingClientRect();
+    var r = bot.getBoundingClientRect();
     if (e.clientX < r.left - 8 || e.clientX > r.right + 8 || e.clientY < r.top - 8 || e.clientY > r.bottom + 8) return false;
     return !(e.target.closest && e.target.closest('a, button, [role="button"], input, .blur-on-hover, .modal'));
   }
@@ -1013,80 +996,17 @@ document.addEventListener('DOMContentLoaded', function () {
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
   }
 
-  /* ---- walking the line in the title panel ---- */
-  var PACE = 150, STRIDE = 14;                       /* px a second, px a step */
-  var x = motion ? -90 : 0, goal = 0, stride = 0, walking = 0, walkT = 0;
-
-  /* its words go on whichever side has more room */
-  function placeSay() {
-    var w = heroBot.offsetWidth, W = strip.clientWidth, right = x + w / 2 < W / 2;
-    var room = right ? W - x - w - 14 : x - 14;
-    heroSay.style.maxWidth = Math.min(480, Math.max(80, room)) + 'px';
-    heroSay.style.left = right ? (x + w + 14) + 'px' : 'auto';
-    heroSay.style.right = right ? 'auto' : (W - x + 14) + 'px';
-    heroSay.style.textAlign = right ? 'left' : 'right';
-  }
-  function stand() { heroBot.style.transform = 'translateX(' + x.toFixed(1) + 'px)'; if (strip) placeSay(); }
-
-  function walkOn(now) {
-    var dt = Math.min(0.05, (now - walkT) / 1000), d = goal - x, go = Math.min(Math.abs(d), PACE * dt);
-    walkT = now;
-    x += d < 0 ? -go : go;
-    stride += go;
-    if (stride >= STRIDE) {
-      stride = 0; step++; lean = SWAY[step % 4];
-      if (x >= 0) {
-        var f = document.createElement('span');
-        f.className = 'hero-print'; f.textContent = ':';
-        f.style.left = (x + heroBot.offsetWidth / 2 + (step % 2 ? 4 : -12)) + 'px';
-        strip.appendChild(f);
-        setTimeout(function () { f.remove(); }, 3000);
-      }
-      draw(false);
-    }
-    stand();
-    if (Math.abs(goal - x) > 0.5 && home) walking = requestAnimationFrame(walkOn);
-    else { walking = 0; lean = 0; draw(false); }
-  }
-  function walkTo(to) {
-    goal = Math.max(0, Math.min(strip.clientWidth - heroBot.offsetWidth, to));
-    idle = 0;
-    if (!walking && Math.abs(goal - x) > 6) { walkT = performance.now(); walking = requestAnimationFrame(walkOn); }
-  }
-
-  function checkHome() {
-    var now = !!strip && strip.getBoundingClientRect().top > 90;   /* clear of the nav */
-    if (now === home) return;
-    hush(); setHover(false);
-    home = now;
-    bot.classList.toggle('is-away', home);
-    if (home && motion) walkTo(goal);
-  }
-
   draw(false);
-  checkHome();
-  if (strip) {
-    stand();
-    window.addEventListener('resize', function () { checkHome(); x = Math.min(x, Math.max(0, strip.clientWidth - heroBot.offsetWidth)); goal = Math.min(goal, Math.max(0, x)); stand(); });
-    if (motion) {
-      setTimeout(function () { walkTo(0); }, 300);
-      panel.addEventListener('pointermove', function (e) {
-        if (e.pointerType !== 'mouse' || !home) return;
-        walkTo(e.clientX - strip.getBoundingClientRect().left - heroBot.offsetWidth / 2);
-      }, { passive: true });
-    }
-  }
 
   /* scroll speed, smoothed: px per second */
   var speed = 0, lastT = performance.now(), fastWarned = 0;
   var atEnd = false;
 
   window.addEventListener('scroll', function () {
-    checkHome();
     var y = window.scrollY, dy = y - lastY, t = performance.now();
     lastY = y;
     if (!dy) return;
-    if (busy() && !home && covers(saying)) hush();             /* content has scrolled under the bubble */
+    if (busy() && covers(saying)) hush();             /* content has scrolled under the bubble */
     var dt = Math.max(8, t - lastT); lastT = t;
     speed = speed * 0.7 + 0.3 * Math.abs(dy) / dt * 1000;
     idle = 0;
