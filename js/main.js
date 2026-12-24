@@ -865,7 +865,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.body.appendChild(prints);
 
   var HEAD = { down: ' [o_o] ', up: ' [___] ', blink: ' [-_-] ' };
-  var BODY = { down: ' /|=|\\ ', up: ' /|  |\\', wave: ' \\|=|\\ ' };
+  var BODY = { down: ' /|=|\\ ', up: ' /| |\\ ', wave: ' \\|=|\\ ' };
   var LEGS = ['  / \\  ', '  | \\  ', '  / \\  ', '  / |  '];
   /* the antenna: tip and stem, leaning left, upright or right */
   var ANT = {

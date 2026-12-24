@@ -305,8 +305,18 @@
     n.el = g; n.text = t;
   });
 
-  /* size the drawing to its longest spoke; runs again once the web fonts have loaded */
+  /* phones: each discipline with its main skills, in place of the graph (styles: .sg-brief) */
+  host.querySelector('.sg-brief-list').innerHTML = root.kids.map(function (d) {
+    return '<li><h3 class="sg-brief-name"><i class="sg-swatch" style="--c:' + cvar(d) + '" aria-hidden="true"></i>' + esc(d.name) + '</h3>' +
+      '<p class="sg-brief-skills">' + d.kids.map(function (k) { return esc(k.name); }).join(', ') + '</p></li>';
+  }).join('');
+
+  /* size the drawing to its longest spoke; runs again once the web fonts have loaded,
+     and when the graph first shows after starting hidden (a phone-sized window made wider) */
+  var sized = false;
   function sizeDrawing() {
+    if (!stage.getClientRects().length) return;      /* hidden: the labels have no length yet */
+    sized = true;
     var reach = 0;
     try {
       skills.forEach(function (n) { reach = Math.max(reach, RING[n.depth] + n.rad + 6 + n.text.getComputedTextLength()); });
@@ -713,6 +723,7 @@
 
   window.addEventListener('resize', function () {
     if (stage.hidden) return;
+    if (!sized) sizeDrawing();
     if (isFit) fit(); else { measure(); clampView(); applyView(); }
   });
 

@@ -296,34 +296,13 @@ button:focus-visible,
   .walk-say { display: none; }
 }
 
-@media print { .walk-bot, .walk-prints, .walk-say, .hero-palm, .hero-umbrella { display: none; } }
+@media print { .walk-bot, .walk-prints, .walk-say, .hero-umbrella { display: none; } }
 
-/* Palm tree: an ASCII palm left of the hero card, saying "beach", and a
-   beach umbrella and towel below it. The fronds sway on the
-   trunk and the whole tree leans a little with them. Only on wide screens,
-   where there is room beside the card. */
-.hero-palm {
-  display: none;
-  position: absolute;
-  /* left of the card, on the dry sand, clear of the sea: centred about 40% of
-     the way across the gap left of the card (G = that gap, the tree ~8.5rem wide) */
-  right: calc(100% + clamp(1.25rem, (100vw - 100%) * 0.3 - 4.25rem, (100vw - 100%) / 2 - 9.5rem));
-  top: 0.25rem;                    /* level with the card's top, clear of the robot's speech bubble */
-  margin: 0;
-  overflow: visible;               /* a <pre>: Bootstrap gives it a scrollbar otherwise */
-  font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
-  font-size: 14px;
-  line-height: 1.12;
-  text-align: left;
-  color: var(--ink);
-  opacity: 0.8;
-  pointer-events: none;
-  transform-origin: 50% 100%;
-}
-
+/* Umbrella and towel: an ASCII beach umbrella and towel by the hero card,
+   saying "beach". Only on wide screens, where there is room for them. */
 .hero-umbrella b { font-weight: 400; color: var(--accent); }
 
-/* the umbrella and towel: under the card, midway between the robot's speech
+/* under the card, midway between the robot's speech
    bubble (which ends about 270px in) and the ring round the portrait */
 .hero-umbrella {
   display: none;
@@ -345,7 +324,7 @@ button:focus-visible,
 @media (min-width: 1200px) { .hero-umbrella { display: block; } }
 @media (max-width: 1365.98px) { .hero-umbrella { font-size: 12px; } }
 
-/* full-HD width and up: room beside the card, just under the palm. Any narrower
+/* full-HD width and up: room beside the card. Any narrower
    and the towel would run into the robot's speech bubble there */
 @media (min-width: 1880px) {
   .hero-umbrella {
@@ -355,18 +334,6 @@ button:focus-visible,
     transform: none;
   }
 }
-
-.hero-palm .palm-top { display: inline-block; transform-origin: 50% 100%; }
-
-@media (min-width: 1200px) { .hero-palm { display: block; } }
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-palm { animation: palm-lean 5s ease-in-out infinite alternate; }
-  .hero-palm .palm-top { animation: palm-sway 2.5s ease-in-out infinite alternate; }
-}
-
-@keyframes palm-lean { from { transform: rotate(-1deg); } to { transform: rotate(1.5deg); } }
-@keyframes palm-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 
 /* --------------------------------------------------------------------------
    2. Nav, hero, section structure
@@ -509,7 +476,7 @@ button:focus-visible,
   box-shadow: 0 8px 25px rgba(16, 42, 74, 0.1);
 }
 
-/* holds the card and, beside it, the palm and umbrella: they are positioned
+/* holds the card and, beside it, the umbrella and towel: they are positioned
    against this box, which is the card's size, not against the card itself,
    which shrinks under the nav on scroll */
 .hero-stage { position: relative; max-width: 100%; }
@@ -1775,6 +1742,56 @@ hr.title-spacer::after  { right: 0; }
   font-size: 0.92rem;
   line-height: 1.7;
 }
+
+/* phones, upright or on their side: a short list stands in for the graph */
+.sg-brief { display: none; }
+
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
+  .sg > :not(.sg-brief, noscript) { display: none; }
+  .sg-brief { display: block; }
+}
+
+.sg-brief-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sg-brief-list li {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.sg-brief-list li:first-child { padding-top: 0; }
+
+.sg-brief-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.15rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sg-brief-skills {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.sg-brief-note {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.85rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.sg-brief-note .bi { color: var(--accent); }
 
 /* under 1200px the panel drops below, so the graph keeps the full width */
 @media (max-width: 1199.98px) {
